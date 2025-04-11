@@ -1,0 +1,63 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+Hecho <|-- HechoRegistrado
+Contribuidor <|-- ContribuidorAnonimo
+Contribuidor <|-- ContribuidorRegistrado
+Hecho <- Colecciones
+
+class Administrador{
+    +crearColeccion()
+    +importarHecho()
+    +etiquetarHecho()
+    +revisarSolicitud()
+}
+
+class Visualizador{
+    +visualizarHecho()
+    +visualizarColeccion()
+}
+
+class Colecciones{
+    -titulo string
+    -descripccion string
+    -hechos List<Hecho>
+}
+
+class Hecho{
+    -titulo string
+    -descripccion string
+    -categoria Categoria
+    -latitud int
+    -longitud int
+    -fecha LocalDateTime
+    -fechaDeCarga LocalDateTime
+    -origen string
+
+    -denuncias List<Denuncia>
+}
+
+class HechoRegistrado{
+
+    -nombreContribuidor string
+    -apellidoContribuidor string
+    -edadContribuidor int
+}
+
+abstract class Contribuidor{
+    +DenunciarHecho()
+}
+
+class ContribuidorAnonimo{
+    +aportarHecho()
+    +Registrarse()
+}
+
+class ContribuidorRegistrado{
+    +aportarHecho()
+}
+
+
+
+
+@enduml
