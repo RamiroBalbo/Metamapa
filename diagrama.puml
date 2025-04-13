@@ -1,0 +1,87 @@
+@startuml
+
+' Enumerations
+enum Etiquetas
+
+' Classes
+class Ubicacion {
+  -latitud: Int
+  -longitud: Int
+}
+
+class Contribuyente {
+  -nombre: String
+  -apellido: String
+  -fechaDeNacimiento: LocalDate
+  +aportarHechos()
+  +denunciarHecho(descripcion: String, hecho: Hecho)
+}
+
+class Solicitud {
+  -descripcion: String
+}
+
+class Hecho {
+  -contribuyente: Contribuyente
+  -titulo: String
+  -descripcion: String
+  -categoria: Categoria
+  -ubicacion: Ubicacion
+  -fecha: LocalDate
+  -origen: ??
+  -denuncias: List<Solicitud>
+  -etiqueta: Etiqueta
+  -coleccion: Coleccion
+  +anadirDenuncias()
+  +eliminarHechoDeColeccion()
+}
+
+class Coleccion {
+  -titulo: String
+  -descripcion: String
+  -hechos: List<Hecho>
+  +removerHecho()
+}
+
+class Administrador {
+  +crearColecciones(titulo: String, descripcion: String)
+  +importarHechos(hecho: Hecho)
+  +etiquetar(hecho: Hecho, etiqueta: Etiquetas)
+  +revisarDenuncias(hecho: Hecho)
+  +aceptarDenuncias(Hecho: hecho): Bool
+}
+
+class Visualizador {
+  +visualizarHecho(hecho: Hecho)
+  +visualizarColeccion(coleccion: Coleccion)
+}
+
+class Filtro {
+    -nombreContribuyente String
+    -edadContribuyente int
+    -apellidoContribuyente String
+    -titulo String
+    -categoria String
+    -ubicacion Ubicacion
+    -fecha LocalDate
+    -etiqueta Etiquetas
+}
+
+' Relationships
+Ubicacion <-- Hecho
+Contribuyente ..> Solicitud
+Hecho <--> Coleccion
+Hecho --> Solicitud
+Administrador ..> Hecho
+Administrador ..> Etiquetas
+Administrador --> Solicitud
+Administrador ..> Coleccion
+Visualizador ..> Hecho
+Visualizador ..> Coleccion
+Visualizador ..> Filtro
+Coleccion --> Filtro
+Filtro --> Etiquetas
+Filtro -->Ubicacion
+
+
+@enduml

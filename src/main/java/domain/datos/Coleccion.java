@@ -22,4 +22,13 @@ public class Coleccion {
     public void removerHecho(Hecho hecho) {
         hechos.remove(hecho);
     }
+
+    public List<Hecho> getHechosFiltrados() {
+        return hechos;
+    }
+
+    public List<Hecho> getHechos() {
+        return hechos;
+    }
+
 }
