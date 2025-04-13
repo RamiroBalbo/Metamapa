@@ -1,0 +1,38 @@
+package domain.datos;
+
+import domain.persona.Contribuyente;
+import lombok.Setter;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public class Hecho {
+    private Contribuyente contribuyente;
+    private String titulo;
+    private String descripcion;
+    //private Categoria categoria; //TODO: Fijarse este atributo
+    private Ubicacion ubicacion;
+    private LocalDate fecha;
+    //private  Origen; //TODO: Fijarse este atributo
+    private List<Solicitud> denuncias;
+    private Coleccion coleccion;
+
+    @Setter
+    private Etiquetas etiqueta;
+
+    public Hecho(Contribuyente contribuyente, String titulo, String descripcion, Ubicacion ubicacion, LocalDate fecha) {
+        this.contribuyente = contribuyente;
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.ubicacion = ubicacion;
+        this.fecha = fecha;
+    }
+
+    public void agregarDenuncia(Solicitud denuncia){
+        denuncias.add(denuncia);
+    }
+
+    public void eliminarHechoDeColeccion() {
+        coleccion.removerHecho(this);
+    }
+}

@@ -1,0 +1,46 @@
+package domain.persona;
+
+import domain.datos.Hecho;
+import domain.datos.Solicitud;
+import domain.datos.Ubicacion;
+
+import java.time.LocalDate;
+
+public class Contribuyente {
+    private String nombre;
+    private String apellido;
+    private LocalDate fechaNacimiento;
+
+    public Contribuyente() {
+        this.nombre = "Anónimo";
+    }
+
+    public Contribuyente(String nombre, String ... args) {
+        this.nombre = nombre;
+        this.apellido = args[0];
+        this.fechaNacimiento = LocalDate.ofEpochDay(Integer.parseInt(args[1]));
+    }
+
+    private Boolean esMayorEdad(Boolean confirmar) {
+        return confirmar;
+    }
+
+    //TODO: Faltan los atributos origen y categoria
+    public void aportarHecho(Boolean esMayorEdad, Contribuyente contribuyente, String titulo,
+                             String descripcion, LocalDate fecha, Ubicacion ubicacion) {
+
+        //esMayorEdad(input);
+
+        if (esMayorEdad) {
+            Hecho hecho = new Hecho(contribuyente, titulo,
+                                descripcion, ubicacion, fecha);
+        }
+    }
+
+    public void denunciarHecho(String descripcion, Hecho hecho) {
+        Solicitud denuncia = new Solicitud(descripcion);
+
+        hecho.agregarDenuncia(denuncia);
+    }
+}
+
