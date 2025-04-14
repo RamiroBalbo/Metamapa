@@ -15,7 +15,7 @@ public class Hecho {
     //private Categoria categoria; //TODO: Fijarse este atributo
     private Ubicacion ubicacion;
     private LocalDate fecha;
-    //private  Origen; //TODO: Fijarse este atributo
+    private  Origen origen; //TODO: Fijarse este atributo
     private List<Solicitud> denuncias;
     private Coleccion coleccion;
 

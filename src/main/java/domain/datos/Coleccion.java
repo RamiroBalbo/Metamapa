@@ -8,6 +8,7 @@ import java.util.List;
 public class Coleccion {
     private String titulo;
     private String descripcion;
+    @Getter
     private List<Hecho> hechos;
 
 
@@ -27,10 +28,6 @@ public class Coleccion {
     }
 
     public List<Hecho> getHechosFiltrados() {
-        return hechos;
-    }
-
-    public List<Hecho> getHechos() {
         return hechos;
     }
 
