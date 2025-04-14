@@ -1,7 +1,10 @@
 package domain.datos;
 
+import lombok.Getter;
+
 import java.util.List;
 
+@Getter
 public class Coleccion {
     private String titulo;
     private String descripcion;

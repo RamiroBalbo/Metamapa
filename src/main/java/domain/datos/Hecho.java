@@ -1,11 +1,13 @@
 package domain.datos;
 
 import domain.persona.Contribuyente;
+import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.List;
 
+@Getter
 public class Hecho {
     private Contribuyente contribuyente;
     private String titulo;
