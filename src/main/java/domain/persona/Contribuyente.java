@@ -1,6 +1,7 @@
 package domain.persona;
 
 import domain.datos.Hecho;
+import domain.datos.Origen;
 import domain.datos.Solicitud;
 import domain.datos.Ubicacion;
 import lombok.Getter;
@@ -15,7 +16,6 @@ public class Contribuyente {
     private LocalDate fechaNacimiento;
 
     public Contribuyente() {
-        this.nombre = "Anónimo";
     }
 
     public Contribuyente(String nombre, String ... args) {
@@ -32,15 +32,15 @@ public class Contribuyente {
         return confirmar;
     }
 
-    //TODO: Faltan los atributos origen y categoria
+    //TODO: Faltan los atributos categoria
     public void aportarHecho(Boolean esMayorEdad, Contribuyente contribuyente, String titulo,
-                             String descripcion, LocalDate fecha, Ubicacion ubicacion) {
+                             String descripcion, LocalDate fecha, Ubicacion ubicacion, Origen origen) {
 
         //esMayorEdad(input);
 
         if (esMayorEdad) {
             Hecho hecho = new Hecho(contribuyente, titulo,
-                                descripcion, ubicacion, fecha);
+                                descripcion, ubicacion, fecha, origen);
         }
     }
 
