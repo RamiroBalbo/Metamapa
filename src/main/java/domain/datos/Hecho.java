@@ -12,7 +12,7 @@ public class Hecho {
     private Contribuyente contribuyente;
     private String titulo;
     private String descripcion;
-    //private Categoria categoria; //TODO: Fijarse este atributo
+    private String categoria;
     private Ubicacion ubicacion;
     private LocalDate fecha;
     private  Origen origen;

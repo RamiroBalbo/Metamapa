@@ -5,6 +5,7 @@ import domain.datos.Hecho;
 import domain.filtros.Filtro;
 import domain.filtros.FiltroPorEtiqueta;
 import lombok.Setter;
+import domain.filtros.FiltroPorTitulo;
 
 import java.util.List;
 

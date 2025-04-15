@@ -1,0 +1,22 @@
+package domain.filtros;
+
+import domain.datos.Coleccion;
+import domain.datos.Etiquetas;
+import domain.datos.Hecho;
+import domain.persona.Visualizador;
+
+import java.util.List;
+
+public class FiltroPorTitulo extends Filtro {
+    private String titulo;
+
+    public FiltroPorTitulo(Visualizador visualizador, String titulo) {
+        this.titulo = titulo;
+        visualizador.agregarFiltro(this);
+    }
+
+    public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
+        return hechos.stream().filter(hecho -> hecho.getTitulo().equalsIgnoreCase(titulo)).toList();
+    }
+
+}

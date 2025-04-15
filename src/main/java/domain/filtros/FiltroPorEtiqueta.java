@@ -12,7 +12,6 @@ public class FiltroPorEtiqueta extends Filtro {
 
     public FiltroPorEtiqueta(Visualizador visualizador, Etiquetas etiqueta) {
         this.etiqueta = etiqueta;
-
         visualizador.agregarFiltro(this);    }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
