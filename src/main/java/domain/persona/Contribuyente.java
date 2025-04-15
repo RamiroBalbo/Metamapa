@@ -45,9 +45,8 @@ public class Contribuyente {
     }
 
     public void denunciarHecho(String descripcion, Hecho hecho) {
-        Solicitud denuncia = new Solicitud(descripcion);
-
-        hecho.agregarDenuncia(denuncia);
+        Solicitud denuncia = new Solicitud(hecho,descripcion,"Pendiente");
     }
+    //TODO:Cambiar aca tambien por el enum en denunciarHecho()
 }
 

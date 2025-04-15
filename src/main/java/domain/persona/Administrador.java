@@ -3,6 +3,7 @@ package domain.persona;
 import domain.datos.Coleccion;
 import domain.datos.Etiquetas;
 import domain.datos.Hecho;
+import domain.datos.Solicitud;
 
 public class Administrador {
     //TODO: hacer metodo importarHEchos(){}
@@ -15,14 +16,19 @@ public class Administrador {
         hecho.setEtiqueta(etiqueta);
     }
 
-    public Boolean aceptarDenuncia(Hecho hecho) {
-        //TODO: hacer metodo aceptarDenuncia(){}
-        return true;
+    public Boolean aceptarDenuncia(Solicitud unaSolicitud) {
+        return unaSolicitud.getDescripcion().length() >= 500;
     }
 
-    public void revisarDenuncias(Hecho hecho) {
-        if (aceptarDenuncia(hecho)) {
-            hecho.eliminarHechoDeColeccion();
+    public void revisarDenuncias(Solicitud unaSolicitud) {
+        if(aceptarDenuncia(unaSolicitud)) {
+            unaSolicitud.getHecho().eliminarHechoDeColeccion();
+            unaSolicitud.setDescripcion("Aceptada");
+        }else{
+            unaSolicitud.setDescripcion("Rechazada");
         }
+
     }
+
+    //TODO:Modelar el enum de los estados y modificarlos en revisarDenuncias()
 }

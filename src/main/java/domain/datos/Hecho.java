@@ -15,8 +15,7 @@ public class Hecho {
     private String categoria;
     private Ubicacion ubicacion;
     private LocalDate fecha;
-    private  Origen origen;
-    private List<Solicitud> denuncias;
+    private Origen origen;
     private Coleccion coleccion;
 
     @Setter
@@ -29,10 +28,6 @@ public class Hecho {
         this.ubicacion = ubicacion;
         this.fecha = fecha;
         this.origen = origen;
-    }
-
-    public void agregarDenuncia(Solicitud denuncia){
-        denuncias.add(denuncia);
     }
 
     public void eliminarHechoDeColeccion() {
