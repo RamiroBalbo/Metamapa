@@ -6,7 +6,7 @@ import domain.datos.Hecho;
 import domain.datos.Solicitud;
 
 public class Administrador {
-    //TODO: hacer metodo importarHEchos(){}
+    //TODO: hacer metodo importarHechos(){}
 
     public void crearColeccion(String titulo, String descripcion) {
         Coleccion coleccion = new Coleccion(titulo, descripcion);
@@ -16,6 +16,7 @@ public class Administrador {
         hecho.setEtiqueta(etiqueta);
     }
 
+    //TODO: Rama: cuando se acepta la solicitud se elimina el hecho, charlarlo quizas revisar denuncia esta de mas
     public Boolean aceptarDenuncia(Solicitud unaSolicitud) {
         return unaSolicitud.getDescripcion().length() >= 500;
     }
