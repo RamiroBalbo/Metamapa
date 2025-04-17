@@ -1,6 +1,6 @@
 package domain.datos;
 
 public class Ubicacion {
-    private Integer latitud;
-    private Integer longitud;
+    private float latitud;
+    private float longitud;
 }
