@@ -10,12 +10,11 @@ import lombok.Setter;
 public class Solicitud {
     private Hecho hecho;
     private String descripcion;
-    private String estado;
+    private Estado estado;
 
-    public Solicitud(Hecho unHecho,String descripcion, String estadoAct) {
+    public Solicitud(Hecho unHecho,String descripcion, Estado estadoAct) {
         this.hecho = unHecho;
         this.descripcion = descripcion;
         this.estado = estadoAct;
     }
 }
-// TODO: Cambiar aca tambien por el enum estado
