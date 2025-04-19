@@ -19,6 +19,11 @@ public class Coleccion {
         this.hechos = new ArrayList<Hecho>();
     }
 
+    public void agregarHecho(Hecho hecho){
+        hechos.add(hecho);
+    }
+
+
     public void eliminarHecho(Hecho hecho) {
         hechos.remove(hecho);
     }

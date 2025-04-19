@@ -19,7 +19,6 @@ public class Hecho {
     private LocalDate fecha;
     private LocalDate fechaDeCarga;
     private Origen origen;
-    private Coleccion coleccion;
 
     @Setter
     private Etiquetas etiqueta;
@@ -32,10 +31,5 @@ public class Hecho {
         this.lon = lon;
         this.fecha = fecha;
         this.origen = origen;
-    }
-
-    //TODO: LUCIA: yo creo q esta bidireccionalidad no tiene sentido y es solo para que administrador acepte una denuncia, mas facil pasarle la coleccion y el hecho por parametro
-    public void eliminarHechoDeColeccion() {
-        coleccion.eliminarHecho(this);
     }
 }

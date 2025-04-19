@@ -41,13 +41,12 @@ public class Administrador {
         return unaSolicitud.getDescripcion().length() >= 500;
     }
 
-    public void revisarDenuncias(Solicitud unaSolicitud) {
+    public void revisarDenuncias(Solicitud unaSolicitud, Coleccion coleccionMadre) {
         if(logicaDenuncia(unaSolicitud)) {
-            unaSolicitud.getHecho().eliminarHechoDeColeccion();
+            coleccionMadre.eliminarHecho(unaSolicitud.getHecho());
             unaSolicitud.setEstado(Estado.Aceptada);
         }else{
             unaSolicitud.setEstado(Estado.Rechazada);
         }
-
     }
 }
