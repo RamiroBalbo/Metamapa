@@ -7,14 +7,14 @@ import domain.filtros.Categorias;
 import java.util.List;
 
 public class FiltrosPorCategoria extends Filtro {
-    private Categorias categoria;
+    private String categoria;
 
-    public FiltrosPorCategoria(Visualizador visualizador, Categorias categoria) {
+    public FiltrosPorCategoria(Visualizador visualizador, String categoria) {
         this.categoria = categoria;
         visualizador.agregarFiltro(this);
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        return hechos.stream().filter(hecho -> hecho.getCategoria() == categoria).toList();
+        return hechos.stream().filter(hecho -> hecho.getCategoria().equalsIgnoreCase(categoria)).toList();
     }
 }
