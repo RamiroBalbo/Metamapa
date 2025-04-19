@@ -30,12 +30,7 @@ public class Administrador {
 
 
     private Hecho convertirHechoDTOAHecho(HechoDTO dto) {
-        //TODO: Ver tema de que todos los campos en hecho son obligatorios
-    }
-
-    public void crearColeccion(String titulo, String descripcion) {
-        Coleccion coleccion = new Coleccion(titulo, descripcion);
-        //TODO: Discutir darle un retorno y quizas borrar directamente este metodo
+        //TODO: PASAR ESTO A CONVERTORCSV Y QUE DEVUELTA DIRECTAMENTE UNA LISTA DE HECHOS ALVARO
     }
 
     public void etiquetar(Hecho hecho, Etiquetas etiqueta) {

@@ -15,5 +15,4 @@ public class HechoDTO {
     private int lat;
     private int lon;
     private LocalDate fecha;
-    private Origen origen;
 }
