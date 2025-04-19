@@ -14,7 +14,9 @@ import java.util.List;
 
 public class Administrador {
 
-    public void llenarColeccionConCsv(Coleccion coleccion, String nombrearchivo) throws FileNotFoundException {
+    public void crearColeccionConCsv(String titulo, String descripcion, String nombrearchivo) throws FileNotFoundException {
+
+        Coleccion coleccion = new Coleccion(titulo, descripcion);
 
         List<HechoDTO> hechosDTO = ConvertorDeCSV.conseguirListaDeDTOs(nombrearchivo);
 
