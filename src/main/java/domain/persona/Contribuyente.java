@@ -3,7 +3,6 @@ package domain.persona;
 import domain.datos.Hecho;
 import domain.datos.Origen;
 import domain.datos.Solicitud;
-import domain.datos.Ubicacion;
 import domain.datos.Estado;
 import lombok.Getter;
 

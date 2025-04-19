@@ -13,8 +13,9 @@ public class Hecho {
     private Contribuyente contribuyente;
     private String titulo;
     private String descripcion;
-    private Categorias categoria;//enum no string
-    private Ubicacion ubicacion;
+    private String categoria;
+    private Float lat;
+    private Float lon;
     private LocalDate fecha;
     private LocalDate fechaDeCarga;
     private Origen origen;
@@ -23,11 +24,12 @@ public class Hecho {
     @Setter
     private Etiquetas etiqueta;
 
-    public Hecho(Contribuyente contribuyente, String titulo, String descripcion, Ubicacion ubicacion, LocalDate fecha, Origen origen) {
+    public Hecho(Contribuyente contribuyente, String titulo, String descripcion, Float lat, Float lon, LocalDate fecha, Origen origen) {
         this.contribuyente = contribuyente;
         this.titulo = titulo;
         this.descripcion = descripcion;
-        this.ubicacion = ubicacion;
+        this.lat = lat;
+        this.lon = lon;
         this.fecha = fecha;
         this.origen = origen;
     }

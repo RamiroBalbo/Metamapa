@@ -1,7 +1,6 @@
 package domain.archivos;
 
 import domain.datos.Origen;
-import domain.datos.Ubicacion;
 import lombok.Getter;
 import lombok.Setter;
 

@@ -22,7 +22,7 @@ public class Administrador {
 
         for (HechoDTO dto : hechosDTO){
             Hecho hecho = convertirHechoDTOAHecho(dto);
-            coleccion.aniadirHecho(hecho);
+            coleccion.agregarHecho(hecho);
         }
 
     }
