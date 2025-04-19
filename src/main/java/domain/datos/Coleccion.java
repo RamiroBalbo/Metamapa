@@ -2,6 +2,7 @@ package domain.datos;
 
 import lombok.Getter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -15,15 +16,10 @@ public class Coleccion {
     public Coleccion(String titulo, String descripcion) {
         this.titulo = titulo;
         this.descripcion = descripcion;
+        this.hechos = new ArrayList<Hecho>();
     }
 
-    public Coleccion(String titulo, String descripcion, List<Hecho> hechos) {
-        this.titulo = titulo;
-        this.descripcion = descripcion;
-        this.hechos = hechos;
-    }
-
-    public void removerHecho(Hecho hecho) {
+    public void eliminarHecho(Hecho hecho) {
         hechos.remove(hecho);
     }
 

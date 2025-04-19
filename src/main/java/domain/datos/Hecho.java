@@ -30,7 +30,8 @@ public class Hecho {
         this.origen = origen;
     }
 
+    //TODO: Rama: yo creo q esta bidireccionalidad no tiene sentido y es solo para que administrador acepte una denuncia, mas facil pasarle la coleccion y el hecho por parametro
     public void eliminarHechoDeColeccion() {
-        coleccion.removerHecho(this);
+        coleccion.eliminarHecho(this);
     }
 }
