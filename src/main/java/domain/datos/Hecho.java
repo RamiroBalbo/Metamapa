@@ -1,6 +1,5 @@
 package domain.datos;
 
-import domain.filtros.Categorias;
 import domain.persona.Contribuyente;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,10 +12,9 @@ public class Hecho {
     private Contribuyente contribuyente;
     private String titulo;
     private String descripcion;
-    private Categorias categoria;//enum no string
+    private String categoria;
     private Ubicacion ubicacion;
     private LocalDate fecha;
-    private LocalDate fechaDeCarga;
     private Origen origen;
     private Coleccion coleccion;
 
