@@ -4,6 +4,7 @@ import domain.datos.Hecho;
 import domain.datos.Origen;
 import domain.datos.Solicitud;
 import domain.datos.Ubicacion;
+import domain.datos.Estado;
 import lombok.Getter;
 
 import java.time.LocalDate;
@@ -32,7 +33,7 @@ public class Contribuyente {
         return confirmar;
     }
 
-    //TODO: Faltan los atributos categoria
+    //TODO: Faltan los atributos categoria, code smell muchos atributos
     public void aportarHecho(Boolean esMayorEdad, Contribuyente contribuyente, String titulo,
                              String descripcion, LocalDate fecha, Ubicacion ubicacion, Origen origen) {
 
@@ -45,8 +46,6 @@ public class Contribuyente {
     }
 
     public void denunciarHecho(String descripcion, Hecho hecho) {
-        Solicitud denuncia = new Solicitud(hecho,descripcion,"Pendiente");
+        Solicitud denuncia = new Solicitud(hecho,descripcion, Estado.Pendiente);
     }
-    //TODO:Cambiar aca tambien por el enum en denunciarHecho()
 }
-
