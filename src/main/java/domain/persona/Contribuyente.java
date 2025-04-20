@@ -1,5 +1,7 @@
 package domain.persona;
 
+import domain.Fuente.Fuente;
+import domain.Fuente.FuenteContribuyente;
 import domain.datos.Hecho;
 import domain.datos.Origen;
 import domain.datos.Solicitud;
@@ -33,15 +35,17 @@ public class Contribuyente {
     }
 
     //TODO: Faltan los atributos categoria, code smell muchos atributos
-    public void aportarHecho(Boolean esMayorEdad, Contribuyente contribuyente, String titulo,
-                             String descripcion, LocalDate fecha, Ubicacion ubicacion, Origen origen) {
+    public void aportarHecho(Boolean esMayorEdad, String titulo,
+                             String descripcion, LocalDate fecha, Float lat, Float lon, Origen origen) {
 
-        //esMayorEdad(input);
+        if (!esMayorEdad) { throw new RuntimeException("Tenés que ser mayor de edad para aportar un hecho"); }
 
-        if (esMayorEdad) {
-            Hecho hecho = new Hecho(contribuyente, titulo,
-                                descripcion, ubicacion, fecha, origen);
-        }
+        Hecho hecho = new Hecho(this, titulo,
+                descripcion, lat, lon, fecha, origen);
+
+        FuenteContribuyente fuente = new FuenteContribuyente();
+
+        fuente.agregarHecho(hecho);
     }
 
     public void denunciarHecho(String descripcion, Hecho hecho) {

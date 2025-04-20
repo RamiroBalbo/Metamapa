@@ -1,14 +1,13 @@
 package domain.filtros;
 
 import domain.datos.Hecho;
-import domain.persona.Visualizador;
 
 import java.util.List;
 
-public class FiltrosPorCategoria extends Filtro {
+public class FiltroPorCategoria extends Filtro {
     private String categoria;
 
-    public FiltrosPorCategoria(String categoria) {
+    public FiltroPorCategoria(String categoria) {
         this.categoria = categoria;
     }
 
