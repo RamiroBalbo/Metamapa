@@ -16,6 +16,8 @@ import java.util.List;
 
 public class Administrador {
 
+    private Fuente fuente;
+
     public void crearColeccionConCsv(String titulo, String descripcion, String nombrearchivo) throws FileNotFoundException {
 
         Coleccion coleccion = new Coleccion(titulo, descripcion);
@@ -33,10 +35,7 @@ public class Administrador {
 
     private Hecho convertirHechoDTOAHecho(HechoDTO dto) {
         //TODO: PASAR ESTO A CONVERTORCSV Y QUE DEVUELTA DIRECTAMENTE UNA LISTA DE HECHOS ALVARO
-    }
-
-    public void etiquetar(Hecho hecho, Etiquetas etiqueta) {
-        hecho.setEtiqueta(etiqueta);
+        return null;
     }
 
     private Boolean logicaDenuncia(Solicitud unaSolicitud) {
@@ -45,7 +44,7 @@ public class Administrador {
 
     public void revisarDenuncias(Solicitud unaSolicitud, Coleccion coleccionMadre) {
         if(logicaDenuncia(unaSolicitud)) {
-            coleccionMadre.eliminarHecho(unaSolicitud.getHecho());
+            coleccionMadre.remover(unaSolicitud.getHecho());
             unaSolicitud.setEstado(Estado.Aceptada);
         }else{
             unaSolicitud.setEstado(Estado.Rechazada);
