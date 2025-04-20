@@ -9,7 +9,7 @@ import java.io.FileNotFoundException;
 import java.time.LocalDate;
 import java.util.List;
 
-public abstract class Fuente {
+public abstract class Fuente implements Importador {
     protected Origen origen;
 
     // TODO: Repeticion de codigo con obtenerHechosFiltrados de Visualizador
