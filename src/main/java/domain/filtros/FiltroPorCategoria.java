@@ -12,6 +12,11 @@ public class FiltroPorCategoria extends Filtro {
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        return hechos.stream().filter(hecho -> hecho.getCategoria().equalsIgnoreCase(categoria)).toList();
+        return hechos
+                .stream()
+                .filter(
+                        hecho -> hecho.getCategoria().equalsIgnoreCase(this.categoria)
+                )
+                .toList();
     }
 }

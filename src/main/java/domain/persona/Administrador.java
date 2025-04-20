@@ -16,8 +16,6 @@ import java.util.List;
 
 public class Administrador {
 
-    private Fuente fuente;
-
     private Boolean logicaDenuncia(Solicitud unaSolicitud) {
         return unaSolicitud.getDescripcion().length() >= 500;
     }

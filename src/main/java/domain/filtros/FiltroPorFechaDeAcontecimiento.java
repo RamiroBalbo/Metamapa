@@ -13,6 +13,11 @@ public class FiltroPorFechaDeAcontecimiento extends Filtro {
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        return hechos.stream().filter(hecho -> hecho.getFecha().equals(fecha)).toList();
+        return hechos
+                .stream()
+                .filter(
+                        hecho -> hecho.getFecha().equals(this.fecha)
+                )
+                .toList();
     }
 }

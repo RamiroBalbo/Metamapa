@@ -13,6 +13,11 @@ public class FiltroPorFechaAntetior extends Filtro {
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        return hechos.stream().filter(hecho -> hecho.getFecha().isBefore(fecha)).toList();
+        return hechos
+                .stream()
+                .filter(
+                        hecho -> hecho.getFecha().isBefore(this.fecha)
+                )
+                .toList();
     }
 }

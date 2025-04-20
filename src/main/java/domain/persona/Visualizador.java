@@ -14,13 +14,13 @@ public class Visualizador {
     private List<Filtro> filtros;
 
     public void agregar(Filtro filtro) {
-        filtros.add(filtro);
+        this.filtros.add(filtro);
     }
 
     public List<Hecho> obtenerHechosFiltrados(Coleccion coleccion) {
         List<Hecho> hechosInicial = coleccion.getHechos(); // Lista de hechos inicial
 
-        return filtros
+        return this.filtros
                 .stream()
                 .reduce(hechosInicial,
                         (hechos, filtro) -> filtro.aplicarFiltro(hechos),

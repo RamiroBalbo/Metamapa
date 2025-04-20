@@ -2,6 +2,7 @@ package domain.filtros;
 
 import domain.datos.Coleccion;
 import domain.datos.Hecho;
+import domain.datos.Origen;
 import domain.persona.Visualizador;
 
 import java.util.List;
@@ -22,12 +23,19 @@ public class FiltroPorContribuyente extends Filtro {
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        Stream<Hecho> hechosDeContribuyentes = hechos.stream().filter(hecho -> hecho.getOrigen() == contribuyente);
+        Stream<Hecho> hechosDeContribuyentes = hechos
+                .stream()
+                .filter(
+                        hecho -> hecho.getOrigen() == Origen.contribuyente
+                );
 
-        return hechosDeContribuyentes.filter(hecho ->
+        return hechosDeContribuyentes
+                .filter(
+                        hecho ->
                         Objects.equals(hecho.getContribuyente().getNombre(), this.nombre)
                                 && Objects.equals(hecho.getContribuyente().getApellido(), this.apellido)
-                                && Objects.equals(hecho.getContribuyente().edad(), this.edad))
+                                && Objects.equals(hecho.getContribuyente().edad(), this.edad)
+                )
                 .toList();
     }
 }

@@ -15,6 +15,11 @@ public class FiltroPorEtiqueta extends Filtro {
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        return hechos.stream().filter(hecho -> hecho.getEtiqueta() == etiqueta).toList();
+        return hechos
+                .stream()
+                .filter(
+                        hecho -> hecho.getEtiqueta() == this.etiqueta
+                )
+                .toList();
     }
 }

@@ -40,6 +40,6 @@ public abstract class Fuente {
 
     private void setOrigenDeTodosLos(List<Hecho> hechos) {
         hechos.forEach(h -> {
-            h.setOrigen(origen);
+            h.setOrigen(this.origen);
         });
     }}
