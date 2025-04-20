@@ -10,9 +10,9 @@ import java.util.List;
 public class FiltroPorEtiqueta extends Filtro {
     private Etiquetas etiqueta;
 
-    public FiltroPorEtiqueta(Visualizador visualizador, Etiquetas etiqueta) {
+    public FiltroPorEtiqueta(Etiquetas etiqueta) {
         this.etiqueta = etiqueta;
-        visualizador.agregarFiltro(this);    }
+    }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
         return hechos.stream().filter(hecho -> hecho.getEtiqueta() == etiqueta).toList();

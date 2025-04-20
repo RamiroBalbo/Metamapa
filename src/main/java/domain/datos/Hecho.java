@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Getter
+@Setter
 public class Hecho {
     private Contribuyente contribuyente;
     private String titulo;
@@ -18,8 +19,6 @@ public class Hecho {
     private LocalDate fecha;
     private LocalDate fechaDeCarga;
     private Origen origen;
-
-    @Setter
     private Etiquetas etiqueta;
 
     public Hecho(Contribuyente contribuyente, String titulo, String descripcion, Float lat, Float lon, LocalDate fecha, Origen origen) {

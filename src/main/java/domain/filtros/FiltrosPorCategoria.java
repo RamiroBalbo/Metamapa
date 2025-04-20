@@ -8,9 +8,8 @@ import java.util.List;
 public class FiltrosPorCategoria extends Filtro {
     private String categoria;
 
-    public FiltrosPorCategoria(Visualizador visualizador, String categoria) {
+    public FiltrosPorCategoria(String categoria) {
         this.categoria = categoria;
-        visualizador.agregarFiltro(this);
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {

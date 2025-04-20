@@ -15,12 +15,10 @@ public class FiltroPorContribuyente extends Filtro {
     private String apellido;
     private Integer edad;
 
-    public FiltroPorContribuyente(Visualizador visualizador, String ... args) {
+    public FiltroPorContribuyente(String ... args) {
         this.nombre = args[0];
         this.apellido = args[1];
         this.edad = Integer.parseInt(args[2]);
-
-        visualizador.agregarFiltro(this);
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {

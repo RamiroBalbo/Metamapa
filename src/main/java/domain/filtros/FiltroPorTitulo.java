@@ -10,9 +10,8 @@ import java.util.List;
 public class FiltroPorTitulo extends Filtro {
     private String titulo;
 
-    public FiltroPorTitulo(Visualizador visualizador, String titulo) {
+    public FiltroPorTitulo(String titulo) {
         this.titulo = titulo;
-        visualizador.agregarFiltro(this);
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {

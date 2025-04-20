@@ -9,10 +9,9 @@ public class FiltroPorUbicacion extends Filtro {
     private float latitud;
     private float longitud;
 
-    public FiltroPorUbicacion(Visualizador visualizador, float latitud, float longitud) {
+    public FiltroPorUbicacion(float latitud, float longitud) {
         this.latitud = latitud;
         this.longitud = longitud;
-        visualizador.agregarFiltro(this);
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {

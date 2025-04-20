@@ -9,9 +9,8 @@ import java.util.List;
 public class FiltroPorFechaDeCarga extends Filtro{
     private LocalDate fecha;
 
-    public FiltroPorFechaDeCarga(Visualizador visualizador, LocalDate fecha) {
+    public FiltroPorFechaDeCarga(LocalDate fecha) {
         this.fecha = fecha;
-        visualizador.agregarFiltro(this);
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {

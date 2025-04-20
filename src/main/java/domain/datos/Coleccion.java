@@ -3,6 +3,7 @@ package domain.datos;
 import domain.Fuente.Fuente;
 import domain.filtros.Filtro;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,9 +12,7 @@ import java.util.List;
 public class Coleccion {
     private String titulo;
     private String descripcion;
-    @Getter
     private List<Hecho> hechos;
-    private Fuente fuente;
     private List<Filtro> criteriosDePertenencia;
 
 
@@ -21,21 +20,22 @@ public class Coleccion {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.hechos = new ArrayList<Hecho>();
+        List<Filtro> criteriosDePertenencia = new ArrayList<>();
     }
 
-    public void agregar(List<Hecho> hechos){
+    private void agregar(List<Hecho> hechos){
         this.hechos.addAll(hechos);
     }
 
-    public void agregar(Hecho hecho){
-        this.hechos.add(hecho);
+    public void agregar(Filtro filtro) {
+        this.criteriosDePertenencia.add(filtro);
     }
 
     public void remover(Hecho hecho) {
-        hechos.remove(hecho);
+        this.hechos.remove(hecho);
     }
 
-    public void aplicarCriterioSegun(Fuente fuente) {
+    public void agregarHechosSegunCriterio(Fuente fuente) {
         List<Hecho> hechosInicial = fuente.importarHechos(); // Lista de hechos inicial
 
         List<Hecho> hechosSegunCriterio = criteriosDePertenencia.stream().reduce(hechosInicial, (hechos, filtro) -> filtro.aplicarFiltro(hechos), (h1, h2) -> h1);
