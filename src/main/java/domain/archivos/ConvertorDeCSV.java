@@ -4,12 +4,51 @@ import com.opencsv.CSVReader;
 import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
 import com.opencsv.bean.HeaderColumnNameMappingStrategy;
+import domain.datos.Hecho;
 
 import java.io.FileReader;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ConvertorDeCSV {
-    public static List<HechoDTO> conseguirListaDeDTOs(String nombrearchivo) {
+
+    public static List<Hecho> conseguirListaDeHechos(String nombrearchivo) {
+
+        List<HechoDTO> hechosDTO = conseguirListaDeDTOs(nombrearchivo);
+
+        return convertirListaDTOAListaHechos(hechosDTO);
+
+    }
+
+    private static List<Hecho> convertirListaDTOAListaHechos (List<HechoDTO> hechosDTO){
+
+        List<Hecho> hechos = new ArrayList<>();
+
+        for (HechoDTO dto : hechosDTO){
+
+            Hecho nuevoHecho = convertirHechoDTOAHecho(dto);
+            hechos.add(nuevoHecho);
+
+        }
+
+        return hechos;
+    }
+
+    private static Hecho convertirHechoDTOAHecho(HechoDTO dto) {
+
+        String titulo = dto.getTitulo();
+        String descripcion = dto.getDescripcion();
+        String categoria = dto.getCategoria();
+        Float lat = dto.getLat();
+        Float lon = dto.getLon();
+        LocalDate fecha = dto.getFecha();
+
+        return new Hecho(titulo, descripcion, categoria, lat, lon, fecha);
+
+    }
+
+    private static List<HechoDTO> conseguirListaDeDTOs(String nombrearchivo) {
 
         CsvToBean<HechoDTO> csvToBean = crearCsvToBean(nombrearchivo);
 

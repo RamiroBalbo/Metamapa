@@ -12,7 +12,7 @@ public class HechoDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private int lat;
-    private int lon;
+    private float lat;
+    private float lon;
     private LocalDate fecha;
 }

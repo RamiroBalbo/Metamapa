@@ -1,13 +1,24 @@
 package domain.Fuente;
 
+import domain.archivos.ConvertorDeCSV;
 import domain.datos.Hecho;
 
-import java.io.Serializable;
+import java.io.FileNotFoundException;
 import java.util.List;
 
+
 public class FuenteCSV implements Fuente{
-    public List<Hecho> importarHechos() {
-        return null;
+
+    private String nombrearchivo;
+
+    @Override
+    public List<Hecho> importarHechos(){
+
+        return ConvertorDeCSV.conseguirListaDeHechos(nombrearchivo);
+
     }
 
+    public FuenteCSV(String nombrearchivo) {
+        this.nombrearchivo = nombrearchivo;
+    }
 }

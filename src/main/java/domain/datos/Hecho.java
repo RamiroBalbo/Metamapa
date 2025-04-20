@@ -31,4 +31,13 @@ public class Hecho {
         this.fecha = fecha;
         this.origen = origen;
     }
+
+    public Hecho(String titulo, String descripcion, String categoria, Float lat, Float lon, LocalDate fecha) {
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.categoria = categoria;
+        this.lat = lat;
+        this.lon = lon;
+        this.fecha = fecha;
+    }
 }
