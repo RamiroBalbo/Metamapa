@@ -20,6 +20,10 @@ public class Visualizador {
     public List<Hecho> obtenerHechosFiltrados(Coleccion coleccion) {
         List<Hecho> hechosInicial = coleccion.getHechos(); // Lista de hechos inicial
 
-        return filtros.stream().reduce(hechosInicial, (hechos, filtro) -> filtro.aplicarFiltro(hechos), (h1, h2) -> h1);
+        return filtros
+                .stream()
+                .reduce(hechosInicial,
+                        (hechos, filtro) -> filtro.aplicarFiltro(hechos),
+                        (h1, h2) -> h1);
     }
 }

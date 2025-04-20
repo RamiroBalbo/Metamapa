@@ -1,15 +1,14 @@
 package domain.filtros;
 
 import domain.datos.Hecho;
-import domain.persona.Visualizador;
 
 import java.time.LocalDate;
 import java.util.List;
 
-public class FiltroPorFechaAntes extends Filtro {
+public class FiltroPorFechaAntetior extends Filtro {
     private LocalDate fecha;
 
-    public FiltroPorFechaAntes(LocalDate fecha) {
+    public FiltroPorFechaAntetior(LocalDate fecha) {
         this.fecha = fecha;
     }
 

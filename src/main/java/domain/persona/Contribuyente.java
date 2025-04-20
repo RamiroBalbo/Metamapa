@@ -45,7 +45,7 @@ public class Contribuyente {
 
         FuenteContribuyente fuente = new FuenteContribuyente();
 
-        fuente.agregarHecho(hecho);
+        fuente.agregar(hecho);
     }
 
     public void denunciarHecho(String descripcion, Hecho hecho) {

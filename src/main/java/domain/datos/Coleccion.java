@@ -23,7 +23,7 @@ public class Coleccion {
         List<Filtro> criteriosDePertenencia = new ArrayList<>();
     }
 
-    private void agregar(List<Hecho> hechos){
+    public void agregar(List<Hecho> hechos){
         this.hechos.addAll(hechos);
     }
 
@@ -35,11 +35,4 @@ public class Coleccion {
         this.hechos.remove(hecho);
     }
 
-    public void agregarHechosSegunCriterio(Fuente fuente) {
-        List<Hecho> hechosInicial = fuente.importarHechos(); // Lista de hechos inicial
-
-        List<Hecho> hechosSegunCriterio = criteriosDePertenencia.stream().reduce(hechosInicial, (hechos, filtro) -> filtro.aplicarFiltro(hechos), (h1, h2) -> h1);
-
-        agregar(hechosSegunCriterio);
-    }
 }
