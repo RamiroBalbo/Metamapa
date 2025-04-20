@@ -8,10 +8,10 @@ import java.util.List;
 
 public class FuenteContribuyente extends Fuente {
     private List<Hecho> hechos;
-    private Origen origen = Origen.contribuyente;
 
     public FuenteContribuyente() {
         this.hechos = new ArrayList<Hecho>();
+        this.origen = Origen.contribuyente;
     }
 
     public void agregar(Hecho hecho) {

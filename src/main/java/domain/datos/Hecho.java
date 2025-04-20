@@ -21,14 +21,13 @@ public class Hecho {
     private Origen origen;
     private Etiquetas etiqueta;
 
-    public Hecho(Contribuyente contribuyente, String titulo, String descripcion, Float lat, Float lon, LocalDate fecha, Origen origen) {
+    public Hecho(Contribuyente contribuyente, String titulo, String descripcion, Float lat, Float lon, LocalDate fecha) {
         this.contribuyente = contribuyente;
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.lat = lat;
         this.lon = lon;
         this.fecha = fecha;
-        this.origen = origen;
     }
 
     public Hecho(String titulo, String descripcion, String categoria, Float lat, Float lon, LocalDate fecha) {

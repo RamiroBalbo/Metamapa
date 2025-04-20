@@ -6,11 +6,13 @@ import domain.datos.Origen;
 import lombok.Getter;
 
 import java.io.FileNotFoundException;
+import java.time.LocalDate;
 import java.util.List;
 
 public abstract class Fuente {
-    Origen origen;
+    protected Origen origen;
 
+    // TODO: Repeticion de codigo con obtenerHechosFiltrados de Visualizador
     public void agregarHechosSegunCriterios(Coleccion coleccion) {
         List<Hecho> hechosInicial = this.importarHechos(); // Lista de hechos inicial
 
@@ -23,13 +25,21 @@ public abstract class Fuente {
 
         this.setOrigenDeTodosLos(hechosSegunCriterio);
 
+        this.setFechaDeCargaDeTodosLos(hechosSegunCriterio);
+
         coleccion.agregar(hechosSegunCriterio);
     }
 
     public abstract List<Hecho> importarHechos();
 
-    public void setOrigenDeTodosLos(List<Hecho> hechos) {
-        this.importarHechos().stream().forEach(h -> {
+    private void setFechaDeCargaDeTodosLos(List<Hecho> hechos) {
+        hechos.forEach(h -> {
+            h.setFechaDeCarga(LocalDate.now());
+        });
+    }
+
+    private void setOrigenDeTodosLos(List<Hecho> hechos) {
+        hechos.forEach(h -> {
             h.setOrigen(origen);
         });
     }}

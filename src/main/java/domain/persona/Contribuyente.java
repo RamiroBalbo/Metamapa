@@ -30,18 +30,14 @@ public class Contribuyente {
         return Period.between(this.fechaNacimiento, LocalDate.now()).getYears();
     }
 
-    private Boolean esMayorEdad(Boolean confirmar) {
-        return confirmar;
-    }
-
     //TODO: Faltan los atributos categoria, code smell muchos atributos
     public void aportarHecho(Boolean esMayorEdad, String titulo,
-                             String descripcion, LocalDate fecha, Float lat, Float lon, Origen origen) {
+                             String descripcion, LocalDate fecha, Float lat, Float lon) {
 
         if (!esMayorEdad) { throw new RuntimeException("Tenés que ser mayor de edad para aportar un hecho"); }
 
         Hecho hecho = new Hecho(this, titulo,
-                descripcion, lat, lon, fecha, origen);
+                descripcion, lat, lon, fecha);
 
         FuenteContribuyente fuente = new FuenteContribuyente();
 

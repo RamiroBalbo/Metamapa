@@ -11,10 +11,10 @@ import java.util.List;
 public class FuenteCSV extends Fuente{
 
     private String nombrearchivo;
-    private Origen origen = Origen.dataSet;
 
     public FuenteCSV(String nombrearchivo) {
         this.nombrearchivo = nombrearchivo;
+        this.origen = Origen.dataSet;
     }
 
     @Override
