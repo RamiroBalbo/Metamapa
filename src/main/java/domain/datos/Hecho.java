@@ -1,6 +1,7 @@
 package domain.datos;
 
 import domain.persona.Contribuyente;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,6 +12,9 @@ import java.util.List;
 @Setter
 public class Hecho {
     private Contribuyente contribuyente;
+    private Origen origen;
+    private Etiquetas etiqueta;
+
     private String titulo;
     private String descripcion;
     private String categoria;
@@ -18,17 +22,6 @@ public class Hecho {
     private Float lon;
     private LocalDate fecha;
     private LocalDate fechaDeCarga;
-    private Origen origen;
-    private Etiquetas etiqueta;
-
-    public Hecho(Contribuyente contribuyente, String titulo, String descripcion, Float lat, Float lon, LocalDate fecha) {
-        this.contribuyente = contribuyente;
-        this.titulo = titulo;
-        this.descripcion = descripcion;
-        this.lat = lat;
-        this.lon = lon;
-        this.fecha = fecha;
-    }
 
     public Hecho(String titulo, String descripcion, String categoria, Float lat, Float lon, LocalDate fecha) {
         this.titulo = titulo;

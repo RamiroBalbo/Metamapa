@@ -2,12 +2,10 @@ package domain.persona;
 
 import domain.datos.Coleccion;
 import domain.datos.Hecho;
-import domain.filtros.Filtro;
+import domain.filtro.Filtro;
 import lombok.Setter;
 
 import java.util.List;
-
-import static domain.datos.Origen.contribuyente;
 
 public class Visualizador {
     @Setter

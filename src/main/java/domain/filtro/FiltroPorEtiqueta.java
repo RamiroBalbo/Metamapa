@@ -1,9 +1,7 @@
-package domain.filtros;
+package domain.filtro;
 
-import domain.datos.Coleccion;
 import domain.datos.Etiquetas;
 import domain.datos.Hecho;
-import domain.persona.Visualizador;
 
 import java.util.List;
 

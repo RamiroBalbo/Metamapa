@@ -1,4 +1,4 @@
-package domain.filtros;
+package domain.filtro;
 
 import domain.datos.Hecho;
 

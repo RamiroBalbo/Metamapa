@@ -1,6 +1,5 @@
-package domain.filtros;
+package domain.filtro;
 
-import domain.datos.Coleccion;
 import domain.datos.Hecho;
 
 import java.util.List;

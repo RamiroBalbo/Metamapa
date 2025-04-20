@@ -1,11 +1,9 @@
-package domain.Fuente;
+package domain.fuente;
 
 import domain.datos.Coleccion;
 import domain.datos.Hecho;
 import domain.datos.Origen;
-import lombok.Getter;
 
-import java.io.FileNotFoundException;
 import java.time.LocalDate;
 import java.util.List;
 

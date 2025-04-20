@@ -1,15 +1,11 @@
-package domain.filtros;
+package domain.filtro;
 
-import domain.datos.Coleccion;
 import domain.datos.Hecho;
 import domain.datos.Origen;
-import domain.persona.Visualizador;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
-
-import static domain.datos.Origen.contribuyente;
 
 public class FiltroPorContribuyente extends Filtro {
     private String nombre;

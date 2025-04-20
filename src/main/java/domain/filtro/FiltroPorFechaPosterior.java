@@ -1,7 +1,6 @@
-package domain.filtros;
+package domain.filtro;
 
 import domain.datos.Hecho;
-import domain.persona.Visualizador;
 
 import java.time.LocalDate;
 import java.util.List;

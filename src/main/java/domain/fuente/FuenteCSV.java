@@ -1,12 +1,10 @@
-package domain.Fuente;
+package domain.fuente;
 
 import domain.archivos.ConvertorDeCSV;
 import domain.datos.Hecho;
 import domain.datos.Origen;
 
-import java.io.FileNotFoundException;
 import java.util.List;
-
 
 public class FuenteCSV extends Fuente{
 

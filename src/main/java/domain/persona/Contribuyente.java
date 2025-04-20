@@ -1,10 +1,7 @@
 package domain.persona;
 
-import domain.Fuente.Fuente;
-import domain.Fuente.FuenteContribuyente;
-import domain.Fuente.Importador;
+import domain.fuente.FuenteContribuyente;
 import domain.datos.Hecho;
-import domain.datos.Origen;
 import domain.datos.Solicitud;
 import domain.datos.Estado;
 import lombok.Getter;
@@ -32,16 +29,13 @@ public class Contribuyente {
         return Period.between(this.fechaNacimiento, LocalDate.now()).getYears();
     }
 
-    private Hecho crearHecho(String titulo, String descripcion, LocalDate fecha, Float lat, Float lon) {
-
-        return new Hecho(this, titulo, descripcion, lat, lon, fecha);
-    }
-
     private void aportarHecho(Boolean esMayorEdad, Hecho hecho) {
 
         if (!esMayorEdad) { throw new RuntimeException("Tenés que ser mayor de edad para aportar un hecho"); }
 
         FuenteContribuyente fuente = new FuenteContribuyente();
+
+        hecho.setContribuyente(this);
 
         fuente.agregar(hecho);
     }

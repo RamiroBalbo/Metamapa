@@ -1,4 +1,4 @@
-package domain.Fuente;
+package domain.fuente;
 
 import domain.datos.Hecho;
 import domain.datos.Origen;

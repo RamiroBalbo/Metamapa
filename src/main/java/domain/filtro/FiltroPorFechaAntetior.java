@@ -1,15 +1,14 @@
-package domain.filtros;
+package domain.filtro;
 
 import domain.datos.Hecho;
-import domain.persona.Visualizador;
 
 import java.time.LocalDate;
 import java.util.List;
 
-public class FiltroPorFechaDeCarga extends Filtro{
+public class FiltroPorFechaAntetior extends Filtro {
     private LocalDate fecha;
 
-    public FiltroPorFechaDeCarga(LocalDate fecha) {
+    public FiltroPorFechaAntetior(LocalDate fecha) {
         this.fecha = fecha;
     }
 
@@ -17,7 +16,7 @@ public class FiltroPorFechaDeCarga extends Filtro{
         return hechos
                 .stream()
                 .filter(
-                        hecho -> hecho.getFechaDeCarga().equals(this.fecha)
+                        hecho -> hecho.getFecha().isBefore(this.fecha)
                 )
                 .toList();
     }

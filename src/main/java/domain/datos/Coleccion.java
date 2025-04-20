@@ -1,9 +1,8 @@
 package domain.datos;
 
-import domain.Fuente.Fuente;
-import domain.filtros.Filtro;
+import domain.filtro.Filtro;
+import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
