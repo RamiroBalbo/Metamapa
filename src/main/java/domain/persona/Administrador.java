@@ -1,5 +1,6 @@
 package domain.persona;
 
+import domain.Fuente.Fuente;
 import domain.archivos.ConvertorDeCSV;
 import domain.archivos.HechoDTO;
 import domain.datos.Coleccion;
@@ -7,6 +8,7 @@ import domain.datos.Etiquetas;
 import domain.datos.Hecho;
 import domain.datos.Solicitud;
 import domain.datos.Estado;
+import domain.filtros.Filtro;
 
 import java.io.FileNotFoundException;
 import java.util.List;
@@ -22,7 +24,7 @@ public class Administrador {
 
         for (HechoDTO dto : hechosDTO){
             Hecho hecho = convertirHechoDTOAHecho(dto);
-            coleccion.agregarHecho(hecho);
+            coleccion.agregar(hecho);
         }
 
     }

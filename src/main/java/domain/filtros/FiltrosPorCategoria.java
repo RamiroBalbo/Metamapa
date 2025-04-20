@@ -2,7 +2,6 @@ package domain.filtros;
 
 import domain.datos.Hecho;
 import domain.persona.Visualizador;
-import domain.filtros.Categorias;
 
 import java.util.List;
 

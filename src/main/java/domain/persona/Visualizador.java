@@ -3,9 +3,7 @@ package domain.persona;
 import domain.datos.Coleccion;
 import domain.datos.Hecho;
 import domain.filtros.Filtro;
-import domain.filtros.FiltroPorEtiqueta;
 import lombok.Setter;
-import domain.filtros.FiltroPorTitulo;
 
 import java.util.List;
 
@@ -46,7 +44,7 @@ public class Visualizador {
     }
 
     //TODO: Hay que testear si o si este metodo
-    public List<Hecho> filtrarColeccion(Coleccion coleccion) {
+    public List<Hecho> aplicarFiltrosSegun(Coleccion coleccion) {
         List<Hecho> hechosInicial = coleccion.getHechos(); // Lista de hechos inicial
 
         return filtros.stream().reduce(hechosInicial, (hechos, filtro) -> filtro.aplicarFiltro(hechos), (h1, h2) -> h1);
