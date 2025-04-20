@@ -25,6 +25,11 @@ public class Contribuyente {
         this.fechaNacimiento = LocalDate.ofEpochDay(Integer.parseInt(args[1]));
     }
 
+    public Hecho crearHecho(String titulo, String descripcion, String categoria, Double lat, Double lon, LocalDate fecha) {
+
+        return new Hecho(titulo, descripcion, categoria, lat, lon, fecha);
+    }
+
     public Integer edad() {
         return Period.between(this.fechaNacimiento, LocalDate.now()).getYears();
     }

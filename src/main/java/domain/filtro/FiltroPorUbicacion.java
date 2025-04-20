@@ -17,8 +17,8 @@ public class FiltroPorUbicacion extends Filtro {
         return hechos
                 .stream()
                 .filter(
-                        hecho -> Float.compare(hecho.getLat(), this.latitud) == 0 &&
-                        Float.compare(hecho.getLon(), this.longitud) == 0
+                        hecho -> Double.compare(hecho.getLat(), this.latitud) == 0 &&
+                        Double.compare(hecho.getLon(), this.longitud) == 0
                 )
                 .toList();
     }

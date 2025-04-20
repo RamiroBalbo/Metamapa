@@ -18,12 +18,12 @@ public class Hecho {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private Float lat;
-    private Float lon;
+    private Double lat;
+    private Double lon;
     private LocalDate fecha;
     private LocalDate fechaDeCarga;
 
-    public Hecho(String titulo, String descripcion, String categoria, Float lat, Float lon, LocalDate fecha) {
+    public Hecho(String titulo, String descripcion, String categoria, Double lat, Double lon, LocalDate fecha) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.categoria = categoria;

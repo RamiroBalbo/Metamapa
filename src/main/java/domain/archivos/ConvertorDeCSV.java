@@ -40,8 +40,8 @@ public class ConvertorDeCSV {
         String titulo = dto.getTitulo();
         String descripcion = dto.getDescripcion();
         String categoria = dto.getCategoria();
-        Float lat = dto.getLat();
-        Float lon = dto.getLon();
+        Double lat = (double) dto.getLat();
+        Double lon = (double) dto.getLon();
         LocalDate fecha = dto.getFecha();
 
         return new Hecho(titulo, descripcion, categoria, lat, lon, fecha);
