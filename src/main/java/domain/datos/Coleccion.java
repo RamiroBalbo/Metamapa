@@ -2,13 +2,14 @@ package domain.datos;
 
 import domain.filtro.Filtro;
 import domain.fuente.Fuente;
-import lombok.Builder;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Getter
+@Setter
 public class Coleccion {
     private String titulo;
     private String descripcion;
@@ -30,20 +31,20 @@ public class Coleccion {
         removerHechosSegunCriterios();
     }
 
-    private void agregarHechosSegunCriterios() {
+    public void agregarHechosSegunCriterios() {
         List<Hecho> hechosSegunCriterio = aplicarCriterios();
 
         hechos.addAll(hechosSegunCriterio);
     }
 
-    private void removerHechosSegunCriterios() {
+    public void removerHechosSegunCriterios() {
         List<Hecho> hechosSegunCriterio = aplicarCriterios();
 
         hechos.removeAll(hechosSegunCriterio);
     }
 
     // TODO: Repeticion de codigo con obtenerHechosFiltrados de Visualizador
-    private List<Hecho> aplicarCriterios() {
+    public List<Hecho> aplicarCriterios() {
         List<Hecho> hechosInicial = fuente.importarHechos(); // Lista de hechos inicial
 
         List<Hecho> hechosSegunCriterio = this
@@ -79,5 +80,4 @@ public class Coleccion {
     public void remover(Hecho hecho) {
         this.hechos.remove(hecho);
     }
-
 }
