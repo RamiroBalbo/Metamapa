@@ -17,10 +17,10 @@ public class Visualizador {
         this.filtros = new ArrayList<>();
 
         FiltroPorDefecto filtro = new FiltroPorDefecto();
-        agregar(filtro);
+        agregarFiltro(filtro);
     }
 
-    public void agregar(Filtro filtro) {
+    public void agregarFiltro(Filtro filtro) {
         this.filtros.add(filtro);
     }
 
