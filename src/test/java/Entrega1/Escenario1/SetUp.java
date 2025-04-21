@@ -4,28 +4,18 @@ import domain.datos.Coleccion;
 import domain.datos.Hecho;
 import domain.fuente.FuenteCargaManual;
 import domain.persona.Administrador;
-import domain.persona.Contribuyente;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class CrearColeccion {
+public class SetUp {
 
-    private Administrador admin;
-    private Coleccion coleccion;
-    private FuenteCargaManual fuente;
-    private Hecho hecho1, hecho2, hecho3, hecho4, hecho5;
+    protected Hecho hecho1, hecho2, hecho3, hecho4, hecho5;
 
     @BeforeEach
     public void setup() {
-        admin = new Administrador();
-        coleccion = admin.crearColeccion("Colección prueba", "Esto es una prueba");
-        fuente = new FuenteCargaManual();
-
         hecho1 = new Hecho(
                 "Caída de aeronave impacta en Olavarría",
                 "Grave caída de aeronave ocurrió en las inmediaciones de Olavarría, Buenos Aires...",
@@ -70,20 +60,5 @@ public class CrearColeccion {
                 -60.458782,
                 LocalDate.of(2016, 6, 4)
         );
-
-        fuente.agregar(hecho1);
-        fuente.agregar(hecho2);
-        fuente.agregar(hecho3);
-        fuente.agregar(hecho4);
-        fuente.agregar(hecho5);
-
-        admin.setImportador(fuente);
-    }
-
-    public void importarHechosTest() {
-
-        List<Hecho> hechosImportados = admin.getImportador().importarHechos();
-
-        assertEquals(5, hechosImportados.size());
     }
 }
