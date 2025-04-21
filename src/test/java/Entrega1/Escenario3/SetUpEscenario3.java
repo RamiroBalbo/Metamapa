@@ -1,5 +1,6 @@
 package Entrega1.Escenario3;
 
+import domain.datos.Coleccion;
 import domain.datos.Hecho;
 import domain.fuente.FuenteCargaManual;
 import domain.persona.Administrador;
@@ -12,12 +13,16 @@ public class SetUpEscenario3 {
     protected FuenteCargaManual fuente;
     protected Hecho hecho;
     protected Contribuyente contribuyente;
+    protected Coleccion coleccion;
+    protected String descripcion1 = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.";
+    protected String descripcion2 = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum.";
 
 
     public void setup(){
         admin = new Administrador();
         fuente = new FuenteCargaManual();
         contribuyente = new Contribuyente();
+        coleccion = new Coleccion("Prueba", "Coleccion test3");
 
         hecho = new Hecho(
                 "Brote de enfermedad contagiosa causa estragos en San Lorenzo, Santa Fe",
