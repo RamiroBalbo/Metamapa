@@ -25,9 +25,7 @@ public class Coleccion {
     }
 
     // Este metodo se usa cuando se agrega o remueve un criterio, por lo que la coleccion se debe actualizar
-    private void reloadCriterio(Fuente fuente) {
-        this.fuente = fuente;
-
+    private void reloadCriterio() {
         agregarHechosSegunCriterios();
         removerHechosSegunCriterios();
     }
@@ -65,13 +63,13 @@ public class Coleccion {
     public void agregar(Filtro criterio) {
         this.criteriosDePertenencia.add(criterio);
 
-        reloadCriterio(fuente);
+        reloadCriterio();
     }
 
     public void remover(Filtro criterio) {
         this.criteriosDePertenencia.remove(criterio);
 
-        reloadCriterio(fuente);
+        reloadCriterio();
     }
 
     public void agregar(Hecho hecho){
