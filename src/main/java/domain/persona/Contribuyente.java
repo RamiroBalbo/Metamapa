@@ -51,7 +51,8 @@ public class Contribuyente {
         );
     }
 
-    private void denunciarHecho(String descripcion, Hecho hecho) {
+    public Solicitud denunciarHecho(String descripcion, Hecho hecho) {
         Solicitud denuncia = new Solicitud(hecho,descripcion, Estado.Pendiente);
+        return denuncia;
     }
 }

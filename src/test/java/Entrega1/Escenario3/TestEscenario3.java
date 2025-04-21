@@ -1,7 +1,31 @@
 package Entrega1.Escenario3;
 
+import domain.datos.Estado;
+import domain.datos.Hecho;
+import domain.datos.Solicitud;
+import domain.datos.Coleccion;
+import org.junit.jupiter.api.DisplayName;
+
 import static org.junit.jupiter.api.Assertions.*;
 
-class TestEscenario3 {
+public class TestEscenario3 extends SetUpEscenario3{
+
+    private Solicitud solicitud1 = contribuyente.denunciarHecho(descripcion1,hecho);
+
+    @org.junit.jupiter.api.Test
+    @DisplayName("Se crea una denuncia y se rechaza, ademas se verifica que todo lo que se pide sea correcto")
+    public void rechazarDenuncia(){
+        assertEquals(Estado.Pendiente, hecho.getEstadoDenuncias()); // se verifica que esta pendiente
+
+        admin.revisarDenuncia(solicitud1,coleccion); // se la revisa y se rechaza
+        coleccion.agregarHecho(hecho);
+        assertEquals(Estado.Rechazada, hecho.getEstadoDenuncias());
+
+        boolean estaEnColeccion1 = coleccion.getHechos().contains(hecho); // si se puede agregar a otra coleccion /poner coleccion2
+        assertTrue(estaEnColeccion1);
+
+
+        assertEquals(Estado.Rechazada, hecho.getEstadoDenuncias()); // quedo rechazada
+    }
 
 }

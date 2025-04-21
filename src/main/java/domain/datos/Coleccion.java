@@ -88,7 +88,6 @@ public class Coleccion {
     }
 
     public void agregarHecho(Hecho hecho){
-
         if(hecho.getEstadoDenuncias() == Estado.Rechazada) {
             this.hechos.add(hecho);
         }
