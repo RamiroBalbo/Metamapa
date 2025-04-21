@@ -26,11 +26,11 @@ public class Coleccion {
         this.criteriosDePertenencia = new ArrayList<Filtro>();
 
         FiltroPorDefecto filtro = new FiltroPorDefecto();
-        agregar(filtro);
+        agregarCriterio(filtro);
     }
 
     // Este metodo se usa cuando se agrega o remueve un criterio, por lo que la coleccion se debe actualizar
-    private void reloadCriterio() {
+    public void reloadCriterio() {
         agregarHechosSegunCriterios();
         removerHechosSegunCriterios();
     }
@@ -68,23 +68,19 @@ public class Coleccion {
                                 (hechos, filtro) -> filtro.aplicarFiltro(hechos), (h1, h2) -> h1);
     }
 
-    public void agregar(Filtro criterio) {
+    public void agregarCriterio(Filtro criterio) {
         this.criteriosDePertenencia.add(criterio);
-
-        reloadCriterio();
     }
 
-    public void remover(Filtro criterio) {
+    public void removerCriterio(Filtro criterio) {
         this.criteriosDePertenencia.remove(criterio);
-
-        reloadCriterio();
     }
 
-    public void agregar(Hecho hecho){
+    public void agregarHecho(Hecho hecho){
         this.hechos.add(hecho);
     }
 
-    public void remover(Hecho hecho) {
+    public void removerHecho(Hecho hecho) {
         this.hechos.remove(hecho);
     }
 }

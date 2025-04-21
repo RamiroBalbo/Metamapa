@@ -64,12 +64,15 @@ public class SetUp {
                 LocalDate.of(2016, 6, 4)
         );
 
-        coleccion.agregar(hecho1);
-        coleccion.agregar(hecho2);
-        coleccion.agregar(hecho3);
-        coleccion.agregar(hecho4);
-        coleccion.agregar(hecho5);
+        fuente.agregar(hecho1);
+        fuente.agregar(hecho2);
+        fuente.agregar(hecho3);
+        fuente.agregar(hecho4);
+        fuente.agregar(hecho5);
 
         coleccion.setFuente(fuente);
+        coleccion.agregarHechosSegunCriterios();
     }
+
+
 }

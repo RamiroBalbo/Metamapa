@@ -22,7 +22,7 @@ public class Administrador {
 
     public void revisarDenuncias(Solicitud unaSolicitud, Coleccion coleccionMadre) {
         if(logicaDenuncia(unaSolicitud)) {
-            coleccionMadre.remover(unaSolicitud.getHecho());
+            coleccionMadre.removerHecho(unaSolicitud.getHecho());
             unaSolicitud.setEstado(Estado.Aceptada);
         }else{
             unaSolicitud.setEstado(Estado.Rechazada);

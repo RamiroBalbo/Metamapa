@@ -17,8 +17,9 @@ public class ObtenerHechosTest extends SetUp {
     @DisplayName("Un visualizador puede obtener la misma lista de hechos al visualizar sin filtros")
     public void ObtenerHechos() {
 
+
         List<Hecho> hechosVisualizados = visualizador.obtenerHechosFiltrados(coleccion);
 
-        Assertions.assertEquals(hechosVisualizados, coleccion.getHechos().size());
+        Assertions.assertEquals(hechosVisualizados, coleccion.getHechos());
     }
 }
