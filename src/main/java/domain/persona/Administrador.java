@@ -4,6 +4,7 @@ import domain.fuente.Importador;
 import domain.datos.Coleccion;
 import domain.datos.Solicitud;
 import domain.datos.Estado;
+import java.util.Scanner;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,21 +12,27 @@ import lombok.Setter;
 @Getter
 public class Administrador {
     private Importador importador;
+    private Integer longitudSuficiente = 500;
 
     public Coleccion crearColeccion(String nombre, String descripcion) {
         return new Coleccion(nombre, descripcion);
     }
 
-    private Boolean logicaDenuncia(Solicitud unaSolicitud) {
-        return unaSolicitud.getDescripcion().length() >= 500;
+    private Boolean longitudSuficiente(Solicitud unaSolicitud) {
+        return unaSolicitud.getDescripcion().length() >= longitudSuficiente;
     }
 
-    public void revisarDenuncias(Solicitud unaSolicitud, Coleccion coleccionMadre) {
-        if(logicaDenuncia(unaSolicitud)) {
-            coleccionMadre.removerHecho(unaSolicitud.getHecho());
-            unaSolicitud.setEstado(Estado.Aceptada);
-        }else{
-            unaSolicitud.setEstado(Estado.Rechazada);
+    public void revisarDenuncia(Solicitud unaSolicitud, Coleccion unaColeccion) {
+        unaSolicitud.setEstado(Estado.Rechazada);
+        if (longitudSuficiente(unaSolicitud)) {
+            System.out.print("Longitud de solicitud correcta. ¿Aceptar denuncia? (true/false): ");
+            Scanner input = new Scanner(System.in);
+            boolean ingresoAdmin = input.nextBoolean();
+
+            if (ingresoAdmin) {
+                unaSolicitud.setEstado(Estado.Aceptada);
+                unaColeccion.removerHecho(unaSolicitud.getHecho());
+            }
         }
     }
 }
