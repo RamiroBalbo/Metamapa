@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -13,8 +14,8 @@ import java.util.List;
 public class Hecho {
     private Contribuyente contribuyente;
     private Origen origen;
-    private Etiquetas etiqueta;
-
+//    private Etiquetas etiqueta;
+    private List<String> etiquetas; // me parece que las etique
     private String titulo;
     private String descripcion;
     private String categoria;
@@ -30,5 +31,6 @@ public class Hecho {
         this.lat = lat;
         this.lon = lon;
         this.fecha = fecha;
+        this.etiquetas = new ArrayList<>();
     }
 }

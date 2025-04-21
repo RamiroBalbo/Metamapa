@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class TestEntrega1 extends SetUpEntrega1 {
@@ -50,7 +51,7 @@ public class TestEntrega1 extends SetUpEntrega1 {
 
         coleccion.agregarCriterio(filtroFechas);
 
-        coleccion.reloadCriterio(); //metodo para hacer reload cada vez que se agrega algun criterio nuevo
+        coleccion.reloadCriterio();
 
         List<String> titulosEsperados = List.of(
                 "Caída de aeronave impacta en Olavarría",
@@ -78,5 +79,22 @@ public class TestEntrega1 extends SetUpEntrega1 {
                 .toList();
         Assertions.assertEquals(titulosEsperadosNuevoCriterio, titulosObtenidosNuevoCriterio);
 
+    }
+
+    @org.junit.jupiter.api.Test
+    @DisplayName("Etiquetar al hecho 'Caída de aeronave impacta en Olavarría' con 'Olavarría' y 'Grave'")
+    public void etiquetarHechoConDosEtiquetas() {
+
+        Hecho hecho = coleccion.getHechos().stream()
+                .filter(h -> h.getTitulo().equals("Caída de aeronave impacta en Olavarría"))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Hecho no encontrado"));
+
+        hecho.getEtiquetas().add("Olavarría");
+        hecho.getEtiquetas().add("Grave");
+
+        List<String> etiquetas = hecho.getEtiquetas();
+        Assertions.assertTrue(etiquetas.contains("Olavarría"), "Debe contener la etiqueta 'Olavarría'");
+        Assertions.assertTrue(etiquetas.contains("Grave"), "Debe contener la etiqueta 'Grave'");
     }
 }

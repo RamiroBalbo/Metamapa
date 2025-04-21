@@ -6,18 +6,15 @@ import domain.datos.Hecho;
 import java.util.List;
 
 public class FiltroPorEtiqueta extends Filtro {
-    private Etiquetas etiqueta;
+    private String etiqueta;
 
-    public FiltroPorEtiqueta(Etiquetas etiqueta) {
+    public FiltroPorEtiqueta(String etiqueta) {
         this.etiqueta = etiqueta;
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        return hechos
-                .stream()
-                .filter(
-                        hecho -> hecho.getEtiqueta() == this.etiqueta
-                )
+        return hechos.stream()
+                .filter(hecho -> hecho.getEtiquetas() != null && hecho.getEtiquetas().contains(etiqueta))
                 .toList();
     }
 }
