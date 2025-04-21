@@ -1,6 +1,7 @@
 package domain.datos;
 
 import domain.filtro.Filtro;
+import domain.filtro.FiltroPorDefecto;
 import domain.fuente.Fuente;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,7 +23,10 @@ public class Coleccion {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.hechos = new ArrayList<Hecho>();
-        List<Filtro> criteriosDePertenencia = new ArrayList<>();
+        this.criteriosDePertenencia = new ArrayList<Filtro>();
+
+        FiltroPorDefecto filtro = new FiltroPorDefecto();
+        agregar(filtro);
     }
 
     // Este metodo se usa cuando se agrega o remueve un criterio, por lo que la coleccion se debe actualizar
@@ -31,34 +35,37 @@ public class Coleccion {
         removerHechosSegunCriterios();
     }
 
+    // Agrega los hechos de la fuente aplicando criterios
     public void agregarHechosSegunCriterios() {
-        List<Hecho> hechosSegunCriterio = aplicarCriterios();
+        List<Hecho> hechosSegunCriterio = solicitarHechosAFuente();
 
         hechos.addAll(hechosSegunCriterio);
     }
 
+    // Remueve los hechos de la coleccion que no cumplen los criterios actuales
     public void removerHechosSegunCriterios() {
-        List<Hecho> hechosSegunCriterio = aplicarCriterios();
+        List<Hecho> hechosQueCumplenCriterios = aplicarCriteriosAHechos(this.hechos);
 
-        hechos.removeAll(hechosSegunCriterio);
+        setHechos(hechosQueCumplenCriterios);
     }
 
     // TODO: Repeticion de codigo con obtenerHechosFiltrados de Visualizador
-    public List<Hecho> aplicarCriterios() {
-        List<Hecho> hechosInicial = fuente.importarHechos(); // Lista de hechos inicial
+    private List<Hecho> solicitarHechosAFuente() {
+        List<Hecho> hechosIniciales = this.fuente.importarHechos();
 
-        List<Hecho> hechosSegunCriterio = this
-                .criteriosDePertenencia
-                .stream()
-                .reduce(hechosInicial,
-                        (hechos, filtro) -> filtro.aplicarFiltro(hechos),
-                        (h1, h2) -> h1);
+        List <Hecho> hechosSegunCriterio = aplicarCriteriosAHechos(hechosIniciales);
 
         this.fuente.setOrigenDeTodosLos(hechosSegunCriterio);
 
         this.fuente.setFechaDeCargaDeTodosLos(hechosSegunCriterio);
 
         return hechosSegunCriterio;
+    }
+
+    private List<Hecho> aplicarCriteriosAHechos(List<Hecho> hechosIniciales){
+
+           return this.criteriosDePertenencia.stream().reduce(hechosIniciales,
+                                (hechos, filtro) -> filtro.aplicarFiltro(hechos), (h1, h2) -> h1);
     }
 
     public void agregar(Filtro criterio) {
