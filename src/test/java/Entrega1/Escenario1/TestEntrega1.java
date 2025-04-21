@@ -25,22 +25,6 @@ public class TestEntrega1 extends SetUpEntrega1 {
 
 
 
-
-
-    @org.junit.jupiter.api.Test
-    @DisplayName("Si un visualizador filtra por categoría = “Caída de Aeronave” y título =”un título”, no encuentra nada")
-    public void VisualizarConFiltro() {
-
-        Filtro filtrotitulo = new FiltroPorTitulo("un título");
-        Filtro filtrocat = new FiltroPorCategoria("Caída de Aeronave");
-
-        visualizador.agregarFiltro(filtrocat);
-        visualizador.agregarFiltro(filtrotitulo);
-
-        List<Hecho> hechosVisualizados = visualizador.obtenerHechosFiltrados(coleccion);
-
-        Assertions.assertEquals(hechosVisualizados.size(), 0);
-    }
     @org.junit.jupiter.api.Test
     @DisplayName("Filtrar hechos entre 01/01/2000 y 01/01/2010 debería dejar solo los tres primeros hechos")
     public void filtrarEntreFechas() {
@@ -79,6 +63,21 @@ public class TestEntrega1 extends SetUpEntrega1 {
                 .toList();
         Assertions.assertEquals(titulosEsperadosNuevoCriterio, titulosObtenidosNuevoCriterio);
 
+    }
+
+    @org.junit.jupiter.api.Test
+    @DisplayName("Si un visualizador filtra por categoría = “Caída de Aeronave” y título =”un título”, no encuentra nada")
+    public void VisualizarConFiltro() {
+
+        Filtro filtrotitulo = new FiltroPorTitulo("un título");
+        Filtro filtrocat = new FiltroPorCategoria("Caída de Aeronave");
+
+        visualizador.agregarFiltro(filtrocat);
+        visualizador.agregarFiltro(filtrotitulo);
+
+        List<Hecho> hechosVisualizados = visualizador.obtenerHechosFiltrados(coleccion);
+
+        Assertions.assertEquals(hechosVisualizados.size(), 0);
     }
 
     @org.junit.jupiter.api.Test
