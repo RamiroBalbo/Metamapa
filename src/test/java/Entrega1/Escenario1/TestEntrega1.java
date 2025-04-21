@@ -43,14 +43,14 @@ public class TestEntrega1 extends SetUpEntrega1 {
     @org.junit.jupiter.api.Test
     @DisplayName("Filtrar hechos entre 01/01/2000 y 01/01/2010 debería dejar solo los tres primeros hechos")
     public void filtrarEntreFechas() {
-        Filtro filtroEntreFechas = new FiltroEntreFechas(
+        Filtro filtroFechas = new FiltroEntreFechas(
                 LocalDate.of(2000, 1, 1),
                 LocalDate.of(2010, 1, 1)
         );
 
-        visualizador.agregarFiltro(filtroEntreFechas);
+        coleccion.agregarCriterio(filtroFechas);
 
-        List<Hecho> hechosFiltrados = visualizador.obtenerHechosFiltrados(coleccion);
+        coleccion.reloadCriterio(); //metodo para hacer reload cada vez que se agrega algun criterio nuevo
 
         List<String> titulosEsperados = List.of(
                 "Caída de aeronave impacta en Olavarría",
@@ -58,10 +58,25 @@ public class TestEntrega1 extends SetUpEntrega1 {
                 "Caída de aeronave impacta en Venado Tuerto, Santa Fe"
         );
 
-        List<String> titulosObtenidos = hechosFiltrados.stream()
+        List<String> titulosObtenidos = coleccion.getHechos()
+                .stream()
                 .map(Hecho::getTitulo)
                 .toList();
 
-        Assertions.assertTrue(titulosObtenidos.containsAll(titulosEsperados));
+        Assertions.assertEquals(titulosEsperados, titulosObtenidos);
+        //se agrega a la misma lista otro criterio en este caso por categoriia
+        Filtro filtroCategoria = new FiltroPorCategoria("Caída de aeronave");
+        coleccion.agregarCriterio(filtroCategoria);
+        coleccion.reloadCriterio();
+        List<String> titulosEsperadosNuevoCriterio = List.of(
+                "Caída de aeronave impacta en Olavarría",
+                "Caída de aeronave impacta en Venado Tuerto, Santa Fe"
+        );
+        List<String> titulosObtenidosNuevoCriterio= coleccion.getHechos()
+                .stream()
+                .map(Hecho::getTitulo)
+                .toList();
+        Assertions.assertEquals(titulosEsperadosNuevoCriterio, titulosObtenidosNuevoCriterio);
+
     }
 }
