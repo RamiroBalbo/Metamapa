@@ -9,7 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 
 import java.time.LocalDate;
 
-public class SetUp {
+public class SetUpEntrega1 {
 
     protected Administrador admin;
     protected Coleccion coleccion;
