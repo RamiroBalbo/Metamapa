@@ -6,12 +6,15 @@ import com.opencsv.bean.CsvToBeanBuilder;
 import com.opencsv.bean.HeaderColumnNameMappingStrategy;
 import domain.datos.Hecho;
 
-import java.io.FileReader;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 
 public class ConvertorDeCSV {
+
+    private static final String pathACSV = "CSV/";
 
     public static List<Hecho> conseguirListaDeHechos(String nombrearchivo) {
 
@@ -62,7 +65,7 @@ public class ConvertorDeCSV {
 
         try {
 
-            lector = new CSVReader(new FileReader(nombrearchivo));
+            lector = crearInputStream(nombrearchivo);
 
             HeaderColumnNameMappingStrategy<HechoDTO> mapeo = crearEstrategiaDeMapeo();
 
@@ -77,6 +80,17 @@ public class ConvertorDeCSV {
 
         return csvToBean;
     }
+
+    private static CSVReader crearInputStream(String nombrearchivo) {
+        InputStream inputStream = ConvertorDeCSV.class.getClassLoader().getResourceAsStream(pathACSV + nombrearchivo);
+
+        if (inputStream == null) {
+            throw new RuntimeException("No se encontró el archivo: " + pathACSV + nombrearchivo);
+        }
+
+        return new CSVReader(new InputStreamReader(inputStream));
+    }
+
 
     private static HeaderColumnNameMappingStrategy<HechoDTO> crearEstrategiaDeMapeo(){
         HeaderColumnNameMappingStrategy<HechoDTO> mapeo = new HeaderColumnNameMappingStrategy<>();
