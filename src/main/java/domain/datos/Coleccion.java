@@ -87,7 +87,7 @@ public class Coleccion {
         this.criteriosDePertenencia.remove(criterio);
     }
 
-    public void agregarHecho(Hecho hecho){
+    public void agregarHecho(Hecho hecho){ // Esto lo usamos provisoriamente para los tests
         if(hecho.getEstadoDenuncias() == Estado.Aceptada) {
             throw new RuntimeException("Este hecho no se puede agregar a la coleccion porque tiene una denuncia");
         }

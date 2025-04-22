@@ -24,6 +24,7 @@ public class Administrador {
 
     public void revisarDenuncia(Solicitud unaSolicitud, Coleccion unaColeccion) {
         unaSolicitud.setEstado(Estado.Rechazada);
+        unaSolicitud.getHecho().setEstadoDenuncias(Estado.Rechazada);
         if (longitudSuficiente(unaSolicitud)) {
             System.out.print("Longitud de solicitud correcta. ¿Aceptar denuncia? (true/false): ");
             Scanner input = new Scanner(System.in);
@@ -31,6 +32,7 @@ public class Administrador {
 
             if (ingresoAdmin) {
                 unaSolicitud.setEstado(Estado.Aceptada);
+                unaSolicitud.getHecho().setEstadoDenuncias(Estado.Rechazada);
                 unaColeccion.removerHecho(unaSolicitud.getHecho());
             }
         }

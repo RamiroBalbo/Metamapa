@@ -53,6 +53,7 @@ public class Contribuyente {
 
     public Solicitud denunciarHecho(String descripcion, Hecho hecho) {
         Solicitud denuncia = new Solicitud(hecho,descripcion, Estado.Pendiente);
+        hecho.setEstadoDenuncias(Estado.Pendiente);
         return denuncia;
     }
 }

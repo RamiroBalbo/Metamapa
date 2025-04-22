@@ -21,7 +21,7 @@ public class TestEscenario3 extends SetUpEscenario3{
 
         admin.revisarDenuncia(solicitud1,coleccion); // se la revisa y se rechaza
         coleccion.agregarHecho(hecho);
-        assertEquals(Estado.Rechazada, hecho.getEstadoDenuncias());
+        assertEquals(Estado.Rechazada, hecho.getEstadoDenuncias()); //tambien se puede ver el estado de la solicitud
 
         boolean estaEnColeccion1 = coleccion.getHechos().contains(hecho); // si se puede agregar a otra coleccion /poner coleccion2
         assertTrue(estaEnColeccion1);
