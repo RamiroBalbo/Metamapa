@@ -13,13 +13,9 @@ public class FiltroPorUbicacion extends Filtro {
         this.longitud = longitud;
     }
 
-    public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        return hechos
-                .stream()
-                .filter(
-                        hecho -> Double.compare(hecho.getLat(), this.latitud) == 0 &&
-                        Double.compare(hecho.getLon(), this.longitud) == 0
-                )
-                .toList();
+    @Override
+    protected boolean condicion(Hecho hecho) {
+        return Double.compare(hecho.getLat(), this.latitud) == 0 &&
+                Double.compare(hecho.getLon(), this.longitud) == 0;
     }
 }

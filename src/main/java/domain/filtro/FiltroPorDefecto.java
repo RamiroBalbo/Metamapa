@@ -5,7 +5,8 @@ import domain.datos.Hecho;
 import java.util.List;
 
 public class FiltroPorDefecto extends Filtro {
-    public List<Hecho> aplicarFiltro(List<Hecho> hechos){
-        return hechos;
-    };
+
+    protected boolean condicion(Hecho hecho){
+        return true;
+    }
 }

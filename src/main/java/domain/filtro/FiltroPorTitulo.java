@@ -11,13 +11,8 @@ public class FiltroPorTitulo extends Filtro {
         this.titulo = titulo;
     }
 
-    public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        return hechos
-                .stream()
-                .filter(
-                        hecho -> hecho.getTitulo().equalsIgnoreCase(this.titulo)
-                )
-                .toList();
+    @Override
+    protected boolean condicion(Hecho hecho) {
+        return hecho.getTitulo().equalsIgnoreCase(this.titulo);
     }
-
 }

@@ -12,9 +12,8 @@ public class FiltroPorEtiqueta extends Filtro {
         this.etiqueta = etiqueta;
     }
 
-    public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        return hechos.stream()
-                .filter(hecho -> hecho.getEtiquetas() != null && hecho.getEtiquetas().contains(etiqueta))
-                .toList();
+    @Override
+    protected boolean condicion(Hecho hecho) {
+        return hecho.getEtiquetas() != null && hecho.getEtiquetas().contains(etiqueta);
     }
 }

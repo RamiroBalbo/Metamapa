@@ -12,12 +12,8 @@ public class FiltroPorFechaDeCarga extends Filtro{
         this.fecha = fecha;
     }
 
-    public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        return hechos
-                .stream()
-                .filter(
-                        hecho -> hecho.getFechaDeCarga().equals(this.fecha)
-                )
-                .toList();
+    @Override
+    protected boolean condicion(Hecho hecho) {
+        return hecho.getFechaDeCarga().equals(this.fecha);
     }
 }

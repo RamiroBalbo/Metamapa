@@ -15,13 +15,9 @@ public class FiltroEntreFechas extends Filtro {
     }
 
     @Override
-    public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        return hechos.stream()
-                .filter(hecho ->
-                        hecho.getFecha() != null &&
-                                (hecho.getFecha().isEqual(fechaInicio) || hecho.getFecha().isAfter(fechaInicio)) &&
-                                (hecho.getFecha().isEqual(fechaFin) || hecho.getFecha().isBefore(fechaFin))
-                )
-                .toList();
+    protected boolean condicion(Hecho hecho) {
+        return hecho.getFecha() != null &&
+                (hecho.getFecha().isEqual(fechaInicio) || hecho.getFecha().isAfter(fechaInicio)) &&
+                (hecho.getFecha().isEqual(fechaFin) || hecho.getFecha().isBefore(fechaFin));
     }
 }

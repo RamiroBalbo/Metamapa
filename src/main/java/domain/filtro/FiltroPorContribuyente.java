@@ -18,20 +18,12 @@ public class FiltroPorContribuyente extends Filtro {
         this.edad = Integer.parseInt(args[2]);
     }
 
-    public List<Hecho> aplicarFiltro(List<Hecho> hechos) {
-        Stream<Hecho> hechosDeContribuyentes = hechos
-                .stream()
-                .filter(
-                        hecho -> hecho.getOrigen() == Origen.contribuyente
-                );
-
-        return hechosDeContribuyentes
-                .filter(
-                        hecho ->
-                        Objects.equals(hecho.getContribuyente().getNombre(), this.nombre)
-                                && Objects.equals(hecho.getContribuyente().getApellido(), this.apellido)
-                                && Objects.equals(hecho.getContribuyente().edad(), this.edad)
-                )
-                .toList();
+    @Override
+    protected boolean condicion(Hecho hecho) { //Me huele un poco este, pero no se como emprolijarlo
+        return hecho.getOrigen() == Origen.contribuyente
+                && hecho.getContribuyente() != null
+                && Objects.equals(hecho.getContribuyente().getNombre(), this.nombre)
+                && Objects.equals(hecho.getContribuyente().getApellido(), this.apellido)
+                && Objects.equals(hecho.getContribuyente().edad(), this.edad);
     }
 }
