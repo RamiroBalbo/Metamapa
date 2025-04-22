@@ -88,9 +88,10 @@ public class Coleccion {
     }
 
     public void agregarHecho(Hecho hecho){
-        if(hecho.getEstadoDenuncias() == Estado.Rechazada) {
-            this.hechos.add(hecho);
+        if(hecho.getEstadoDenuncias() == Estado.Aceptada) {
+            throw new RuntimeException("Este hecho no se puede agregar a la coleccion porque tiene una denuncia");
         }
+        this.hechos.add(hecho);
     }
 
     public void removerHecho(Hecho hecho) {
