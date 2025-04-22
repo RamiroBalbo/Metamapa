@@ -10,11 +10,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class TestEscenario3 extends SetUpEscenario3{
 
-    private Solicitud solicitud1 = contribuyente.denunciarHecho(descripcion1,hecho);
+    private Solicitud solicitud1;
 
     @org.junit.jupiter.api.Test
     @DisplayName("Se crea una denuncia y se rechaza, ademas se verifica que todo lo que se pide sea correcto")
     public void rechazarDenuncia(){
+        solicitud1 = contribuyente.denunciarHecho(descripcion1,hecho);
+
         assertEquals(Estado.Pendiente, hecho.getEstadoDenuncias()); // se verifica que esta pendiente
 
         admin.revisarDenuncia(solicitud1,coleccion); // se la revisa y se rechaza
