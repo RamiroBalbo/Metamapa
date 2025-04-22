@@ -4,6 +4,8 @@ import domain.fuente.Importador;
 import domain.datos.Coleccion;
 import domain.datos.Solicitud;
 import domain.datos.Estado;
+
+import java.time.LocalDateTime;
 import java.util.Scanner;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,8 +25,11 @@ public class Administrador {
     }
 
     public void revisarDenuncia(Solicitud unaSolicitud, Coleccion unaColeccion) {
+
+        unaSolicitud.setFechaDeResolucion(LocalDateTime.now());
         unaSolicitud.setEstado(Estado.Rechazada);
         unaSolicitud.getHecho().setEstadoDenuncias(Estado.Rechazada);
+
         if (longitudSuficiente(unaSolicitud)) {
             System.out.print("Longitud de solicitud correcta. ¿Aceptar denuncia? (true/false): ");
             Scanner input = new Scanner(System.in);
@@ -36,5 +41,7 @@ public class Administrador {
                 unaColeccion.removerHecho(unaSolicitud.getHecho());
             }
         }
+
     }
+
 }
