@@ -26,5 +26,5 @@ public class HechoDTO {
     private float Longitud;
 
     @CsvBindByName(column = "Fechadelhecho")
-    private LocalDate Fechadelhecho;
+    private String Fechadelhecho;
 }

@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.beans.Transient;
 import java.util.List;
 
 public class TestEntrega2 extends SetUpEntrega2 {
@@ -16,7 +15,7 @@ public class TestEntrega2 extends SetUpEntrega2 {
     @DisplayName("Se pueden importar hechos desde una fuente CSV")
     public void TestDeImportacionCSV () {
 
-        Filtro filtrocat = new FiltroPorCategoria("Ráfagas de más de 100 km/h causa estragos en San Vicente, Misiones");
+        Filtro filtrocat = new FiltroPorCategoria("Ráfagas de más de 100 km/h");
 
         visualizador.agregarFiltro(filtrocat);
         List<Hecho> hechoObtenido = visualizador.obtenerHechosFiltrados(coleccion);
@@ -26,7 +25,13 @@ public class TestEntrega2 extends SetUpEntrega2 {
             hechoExtraido = hechoObtenido.get(0);
         }
 
-        Assertions.assertEquals(hechoExtraido, hechoDeComparacion);
+
+        Assertions.assertEquals(hechoDeComparacion.getTitulo(), hechoExtraido.getTitulo());
+        Assertions.assertEquals(hechoDeComparacion.getDescripcion(), hechoExtraido.getDescripcion());
+        Assertions.assertEquals(hechoDeComparacion.getCategoria(), hechoExtraido.getCategoria());
+        Assertions.assertEquals(hechoDeComparacion.getLat(), hechoExtraido.getLat(),0.0001);
+        Assertions.assertEquals(hechoDeComparacion.getLon(), hechoExtraido.getLon(),0.0001);
+        Assertions.assertEquals(hechoDeComparacion.getFecha(), hechoExtraido.getFecha());
 
 
     }

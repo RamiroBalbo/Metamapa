@@ -7,6 +7,7 @@ import com.opencsv.bean.HeaderColumnNameMappingStrategy;
 import domain.datos.Hecho;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.io.InputStream;
@@ -45,10 +46,15 @@ public class ConvertorDeCSV {
         String categoria = dto.getCategoría();
         Double lat = (double) dto.getLatitud();
         Double lon = (double) dto.getLongitud();
-        LocalDate fecha = dto.getFechadelhecho();
+        LocalDate fecha = convertirStringALocalDate(dto.getFechadelhecho());
 
         return new Hecho(titulo, descripcion, categoria, lat, lon, fecha);
 
+    }
+
+    private static LocalDate convertirStringALocalDate(String string){
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        return LocalDate.parse(string, formato);
     }
 
     private static List<HechoDTO> conseguirListaDeDTOs(String nombrearchivo) {

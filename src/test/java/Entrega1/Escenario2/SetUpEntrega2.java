@@ -37,7 +37,7 @@ public class SetUpEntrega2 {
                         "El incidente obligando a evacuar a residentes de la zona. " +
                         "Se ha convocado al comité de crisis para coordinar las acciones de respuesta.",
                 "Ráfagas de más de 100 km/h",
-                27.029465, -54.436559, fecha);
+                -27.029465, -54.436559, fecha);
 
 
         coleccion.setFuente(fuente);
