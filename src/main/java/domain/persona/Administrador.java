@@ -32,7 +32,7 @@ public class Administrador {
 
             if (ingresoAdmin) {
                 unaSolicitud.setEstado(Estado.Aceptada);
-                unaSolicitud.getHecho().setEstadoDenuncias(Estado.Rechazada);
+                unaSolicitud.getHecho().setEstadoDenuncias(Estado.Aceptada);
                 unaColeccion.removerHecho(unaSolicitud.getHecho());
             }
         }
