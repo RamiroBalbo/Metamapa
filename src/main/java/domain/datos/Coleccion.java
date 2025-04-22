@@ -29,16 +29,6 @@ public class Coleccion {
         agregarCriterio(filtro);
     }
 
-    // Este metodo se usa cuando se agrega o remueve un criterio, por lo que la coleccion se debe actualizar
-//    public void reloadCriterio() {
-//        agregarHechosSegunCriterios();
-//        removerHechosSegunCriterios();
-//    }
-//    public void reloadCriterio() {
-//        this.hechos.clear(); // <--- LIMPIA los hechos anteriores
-//        agregarHechosSegunCriterios();
-//        removerHechosSegunCriterios();
-//    }
     public void reloadCriterio() {
         this.hechos = new ArrayList<Hecho>();
         agregarHechosSegunCriterios();
