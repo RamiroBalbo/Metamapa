@@ -37,12 +37,12 @@ public class ConvertorDeCSV {
 
     private static Hecho convertirHechoDTOAHecho(HechoDTO dto) {
 
-        String titulo = dto.getTitulo();
-        String descripcion = dto.getDescripcion();
-        String categoria = dto.getCategoria();
-        Double lat = (double) dto.getLat();
-        Double lon = (double) dto.getLon();
-        LocalDate fecha = dto.getFecha();
+        String titulo = dto.getTítulo();
+        String descripcion = dto.getDescripción();
+        String categoria = dto.getCategoría();
+        Double lat = (double) dto.getLatitud();
+        Double lon = (double) dto.getLongitud();
+        LocalDate fecha = dto.getFechadelhecho();
 
         return new Hecho(titulo, descripcion, categoria, lat, lon, fecha);
 
