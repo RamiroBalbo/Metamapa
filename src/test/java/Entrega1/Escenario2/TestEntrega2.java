@@ -1,4 +1,33 @@
 package Entrega1.Escenario2;
 
-public class TestEntrega2 {
+import domain.datos.Hecho;
+import domain.filtro.Filtro;
+import domain.filtro.FiltroPorCategoria;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.beans.Transient;
+import java.util.List;
+
+public class TestEntrega2 extends SetUpEntrega2 {
+
+    @Test
+    @DisplayName("Se pueden importar hechos desde una fuente CSV")
+    public void TestDeImportacionCSV () {
+
+        Filtro filtrocat = new FiltroPorCategoria("Ráfagas de más de 100 km/h causa estragos en San Vicente, Misiones");
+
+        visualizador.agregarFiltro(filtrocat);
+        List<Hecho> hechoObtenido = visualizador.obtenerHechosFiltrados(coleccion);
+
+        Hecho hechoExtraido = null;
+        if (!hechoObtenido.isEmpty()) {
+            hechoExtraido = hechoObtenido.get(0);
+        }
+
+        Assertions.assertEquals(hechoExtraido, hechoDeComparacion);
+
+
+    }
 }
