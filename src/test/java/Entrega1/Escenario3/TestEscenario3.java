@@ -39,7 +39,7 @@ public class TestEscenario3 extends SetUpEscenario3{
 
         System.setIn(new ByteArrayInputStream(inputTrue.getBytes()));
         admin.revisarDenuncia(solicitud1,coleccion); // se la revisa y se acepta
-        assertThrows(RuntimeException.class, () -> {coleccion2.agregarHecho(hecho);});
+        assertThrows(RuntimeException.class, () -> coleccion2.agregarHecho(hecho));
         assertEquals(Estado.Aceptada, hecho.getEstadoDenuncias());
 
         boolean estaEnColeccion2 = coleccion2.getHechos().contains(hecho); // debe da false
