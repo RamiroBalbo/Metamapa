@@ -41,6 +41,6 @@ public class SetUpEntrega2 {
 
 
         coleccion.setFuente(fuente);
-        coleccion.agregarHechosSegunCriterios();
+        coleccion.agregarHechosDeFuenteSegunCriterios();
     }
 }

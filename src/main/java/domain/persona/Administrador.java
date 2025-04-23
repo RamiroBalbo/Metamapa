@@ -1,5 +1,7 @@
 package domain.persona;
 
+import domain.datos.Hecho;
+import domain.fuente.FuenteCargaManual;
 import domain.fuente.Importador;
 import domain.datos.Coleccion;
 import domain.datos.Solicitud;
@@ -42,6 +44,10 @@ public class Administrador {
             }
         }
 
+    }
+
+    public void ponerHechoEnCargaManual(FuenteCargaManual fuente, Hecho hecho) {
+        fuente.agregar(hecho);
     }
 
 }

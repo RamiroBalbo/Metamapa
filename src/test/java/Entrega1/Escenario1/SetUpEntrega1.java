@@ -64,14 +64,16 @@ public class SetUpEntrega1 {
                 LocalDate.of(2016, 6, 4)
         );
 
-        fuente.agregar(hecho1);
-        fuente.agregar(hecho2);
-        fuente.agregar(hecho3);
-        fuente.agregar(hecho4);
-        fuente.agregar(hecho5);
+        admin.ponerHechoEnCargaManual(fuente, hecho1);
+        admin.ponerHechoEnCargaManual(fuente, hecho2);
+        admin.ponerHechoEnCargaManual(fuente, hecho3);
+        admin.ponerHechoEnCargaManual(fuente, hecho4);
+        admin.ponerHechoEnCargaManual(fuente, hecho5);
+
+
 
         coleccion.setFuente(fuente);
-        coleccion.agregarHechosSegunCriterios();
+        coleccion.agregarHechosDeFuenteSegunCriterios();
     }
 
 
