@@ -15,7 +15,6 @@ import java.util.List;
 public class Hecho {
     private Contribuyente contribuyente;
     private Origen origen;
-//    private Etiquetas etiqueta;
     private List<String> etiquetas; // me parece que las etique
     private String titulo;
     private String descripcion;

@@ -2,14 +2,13 @@ package Entrega1.Escenario1;
 
 import domain.datos.Hecho;
 import domain.filtro.Filtro;
-import domain.filtro.FiltroEntreFechas;
+import domain.filtro.filtroParaFechas.FiltroEntreFechas;
 import domain.filtro.FiltroPorCategoria;
 import domain.filtro.FiltroPorTitulo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 public class TestEntrega1 extends SetUpEntrega1 {

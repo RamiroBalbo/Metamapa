@@ -12,7 +12,7 @@ public class FiltroPorTitulo extends Filtro {
     }
 
     @Override
-    protected boolean condicion(Hecho hecho) {
+    protected Boolean condicion(Hecho hecho) {
         return hecho.getTitulo().equalsIgnoreCase(this.titulo);
     }
 }

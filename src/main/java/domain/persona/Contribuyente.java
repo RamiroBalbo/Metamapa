@@ -34,7 +34,7 @@ public class Contribuyente {
         return Period.between(this.fechaNacimiento, LocalDate.now()).getYears();
     }
 
-    private void aportarHecho(Boolean esMayorEdad, Hecho hecho) {
+    public void aportarHecho(Boolean esMayorEdad, Hecho hecho) {
 
         if (!esMayorEdad) { throw new RuntimeException("Tenés que ser mayor de edad para aportar un hecho"); }
 
@@ -45,7 +45,7 @@ public class Contribuyente {
         fuente.agregar(hecho);
     }
 
-    private void aportarHechos(Boolean esMayorEdad, List<Hecho> hechos) {
+    public void aportarHechos(Boolean esMayorEdad, List<Hecho> hechos) {
         hechos.forEach(
                 hecho -> aportarHecho(esMayorEdad, hecho)
         );

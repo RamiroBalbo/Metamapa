@@ -1,7 +1,6 @@
 package domain.datos;
 
 import domain.filtro.Filtro;
-import domain.filtro.FiltroPorDefecto;
 import domain.fuente.Fuente;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,26 +24,26 @@ public class Coleccion {
         this.hechos = new ArrayList<Hecho>();
         this.criteriosDePertenencia = new ArrayList<Filtro>();
 
-        FiltroPorDefecto filtro = new FiltroPorDefecto();
-        agregarCriterio(filtro);
+        Filtro criterioPorDefecto = new Filtro();
+        agregarCriterio(criterioPorDefecto);
     }
 
     public void reloadCriterio() {
         this.hechos = new ArrayList<Hecho>();
-        agregarHechosSegunCriterios();
-        removerHechosSegunCriterios();
+        agregarHechosDeFuenteSegunCriterios();
+        removerHechosDeColeccionSegunCriterios();
     }
 
     // TODO: Tener en cuenta que cuando se trae un hecho de una fuente no se compara si ese hecho ya tiene una denuncia aceptada
     // Agrega los hechos de la fuente aplicando criterios
-    public void agregarHechosSegunCriterios() {
+    public void agregarHechosDeFuenteSegunCriterios() {
         List<Hecho> hechosSegunCriterio = solicitarHechosAFuente();
 
         hechos.addAll(hechosSegunCriterio);
     }
 
     // Remueve los hechos de la coleccion que no cumplen los criterios actuales
-    public void removerHechosSegunCriterios() {
+    public void removerHechosDeColeccionSegunCriterios() {
         List<Hecho> hechosQueCumplenCriterios = aplicarCriteriosAHechos(this.hechos);
 
         setHechos(hechosQueCumplenCriterios);

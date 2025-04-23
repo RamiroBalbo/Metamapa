@@ -1,9 +1,6 @@
 package domain.filtro;
 
-import domain.datos.Etiquetas;
 import domain.datos.Hecho;
-
-import java.util.List;
 
 public class FiltroPorEtiqueta extends Filtro {
     private String etiqueta;
@@ -13,7 +10,7 @@ public class FiltroPorEtiqueta extends Filtro {
     }
 
     @Override
-    protected boolean condicion(Hecho hecho) {
+    protected Boolean condicion(Hecho hecho) {
         return hecho.getEtiquetas() != null && hecho.getEtiquetas().contains(etiqueta);
     }
 }

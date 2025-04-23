@@ -5,16 +5,16 @@ import domain.datos.Hecho;
 import java.util.List;
 
 public class FiltroPorUbicacion extends Filtro {
-    private float latitud;
-    private float longitud;
+    private Double latitud;
+    private Double longitud;
 
-    public FiltroPorUbicacion(float latitud, float longitud) {
+    public FiltroPorUbicacion(Double latitud, Double longitud) {
         this.latitud = latitud;
         this.longitud = longitud;
     }
 
     @Override
-    protected boolean condicion(Hecho hecho) {
+    protected Boolean condicion(Hecho hecho) {
         return Double.compare(hecho.getLat(), this.latitud) == 0 &&
                 Double.compare(hecho.getLon(), this.longitud) == 0;
     }

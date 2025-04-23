@@ -12,7 +12,7 @@ public class FiltroPorCategoria extends Filtro {
     }
 
     @Override
-    protected boolean condicion(Hecho hecho) {
+    protected Boolean condicion(Hecho hecho) {
         String hechoCategoria = hecho.getCategoria();
         return hechoCategoria != null && hechoCategoria.equalsIgnoreCase(categoria);
     }

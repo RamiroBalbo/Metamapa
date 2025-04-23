@@ -12,8 +12,8 @@ import java.time.LocalDateTime;
 public class Solicitud {
     private Hecho hecho;
     private String descripcion;
-    private Estado estado;
     private LocalDateTime fechaDeResolucion;
+    private Estado estado;
 
     public Solicitud(Hecho unHecho,String descripcion, Estado estadoAct) {
         this.hecho = unHecho;

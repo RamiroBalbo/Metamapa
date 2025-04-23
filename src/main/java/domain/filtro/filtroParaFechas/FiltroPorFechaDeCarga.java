@@ -1,19 +1,17 @@
-package domain.filtro;
+package domain.filtro.filtroParaFechas;
 
 import domain.datos.Hecho;
+import domain.filtro.Filtro;
 
 import java.time.LocalDate;
-import java.util.List;
 
-public class FiltroPorFechaDeCarga extends Filtro{
-    private LocalDate fecha;
-
+public class FiltroPorFechaDeCarga extends FiltroPorFecha {
     public FiltroPorFechaDeCarga(LocalDate fecha) {
         this.fecha = fecha;
     }
 
     @Override
-    protected boolean condicion(Hecho hecho) {
+    protected Boolean condicion(Hecho hecho) {
         return hecho.getFechaDeCarga().equals(this.fecha);
     }
 }

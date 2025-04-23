@@ -1,19 +1,18 @@
-package domain.filtro;
+package domain.filtro.filtroParaFechas;
 
 import domain.datos.Hecho;
+import domain.filtro.Filtro;
 
 import java.time.LocalDate;
-import java.util.List;
 
-public class FiltroPorFechaPosterior extends Filtro {
-    private LocalDate fecha;
+public class FiltroPorFechaPosterior extends FiltroPorFecha {
 
     public FiltroPorFechaPosterior(LocalDate fecha) {
         this.fecha = fecha;
     }
 
     @Override
-    protected boolean condicion(Hecho hecho) {
+    protected Boolean condicion(Hecho hecho) {
         return hecho.getFecha().isAfter(this.fecha);
     }
 }

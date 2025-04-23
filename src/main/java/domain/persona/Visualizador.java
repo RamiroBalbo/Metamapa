@@ -3,7 +3,6 @@ package domain.persona;
 import domain.datos.Coleccion;
 import domain.datos.Hecho;
 import domain.filtro.Filtro;
-import domain.filtro.FiltroPorDefecto;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -16,8 +15,8 @@ public class Visualizador {
     public Visualizador() {
         this.filtros = new ArrayList<>();
 
-        FiltroPorDefecto filtro = new FiltroPorDefecto();
-        agregarFiltro(filtro);
+        Filtro filtroPorDefecto = new Filtro();
+        agregarFiltro(filtroPorDefecto);
     }
 
     public void agregarFiltro(Filtro filtro) {

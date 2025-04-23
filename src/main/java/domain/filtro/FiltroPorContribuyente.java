@@ -19,7 +19,7 @@ public class FiltroPorContribuyente extends Filtro {
     }
 
     @Override
-    protected boolean condicion(Hecho hecho) { //Me huele un poco este, pero no se como emprolijarlo
+    protected Boolean condicion(Hecho hecho) { //Me huele un poco este, pero no se como emprolijarlo
         return hecho.getOrigen() == Origen.contribuyente
                 && hecho.getContribuyente() != null
                 && Objects.equals(hecho.getContribuyente().getNombre(), this.nombre)

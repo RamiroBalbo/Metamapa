@@ -1,6 +1,7 @@
 package Entrega1.Escenario3;
 import domain.datos.Estado;
 import domain.datos.Solicitud;
+import domain.persona.Contribuyente;
 import org.junit.jupiter.api.DisplayName;
 import java.io.ByteArrayInputStream;
 
