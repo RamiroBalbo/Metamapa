@@ -31,7 +31,6 @@ public class Coleccion {
     public void reloadCriterio() {
         this.hechos = new ArrayList<Hecho>();
         agregarHechosDeFuenteSegunCriterios();
-        removerHechosDeColeccionSegunCriterios();
     }
 
     // TODO: Tener en cuenta que cuando se trae un hecho de una fuente no se compara si ese hecho ya tiene una denuncia aceptada
