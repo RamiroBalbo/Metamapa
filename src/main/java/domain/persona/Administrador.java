@@ -1,11 +1,9 @@
 package domain.persona;
 
-import domain.datos.Hecho;
+import domain.datos.*;
 import domain.fuente.FuenteCargaManual;
 import domain.fuente.Importador;
-import domain.datos.Coleccion;
-import domain.datos.Solicitud;
-import domain.datos.Estado;
+
 
 import java.time.LocalDateTime;
 import java.util.Scanner;
@@ -18,16 +16,22 @@ public class Administrador {
     private Importador importador;
     private Integer longitudSuficiente = 500;
 
+    private Boolean longitudSuficiente(Solicitud unaSolicitud) { // Metodo auxiliar
+        return unaSolicitud.getDescripcion().length() >= longitudSuficiente;
+    }
+
+    private CambioEstadoHecho dejarRegistro(Estado estado,Solicitud unaSolicitud) { //Metodo auxiliar
+        CambioEstadoHecho registro = new CambioEstadoHecho();
+        registro.of(estado,this,unaSolicitud, LocalDateTime.now(),unaSolicitud.getContribuyente());
+        return registro;
+    }
+
     public Coleccion crearColeccion(String nombre, String descripcion) {
         return new Coleccion(nombre, descripcion);
     }
 
-    private Boolean longitudSuficiente(Solicitud unaSolicitud) {
-        return unaSolicitud.getDescripcion().length() >= longitudSuficiente;
-    }
-
     public void revisarDenuncia(Solicitud unaSolicitud, Coleccion unaColeccion) {
-
+        Estado estadoFinal=Estado.Rechazada;
         unaSolicitud.setFechaDeResolucion(LocalDateTime.now());
         unaSolicitud.setEstado(Estado.Rechazada);
         unaSolicitud.getHecho().setEstadoDenuncias(Estado.Rechazada);
@@ -41,9 +45,11 @@ public class Administrador {
                 unaSolicitud.setEstado(Estado.Aceptada);
                 unaSolicitud.getHecho().setEstadoDenuncias(Estado.Aceptada);
                 unaColeccion.removerHecho(unaSolicitud.getHecho());
+                estadoFinal = Estado.Aceptada;
             }
         }
-
+        CambioEstadoHecho registro = this.dejarRegistro(estadoFinal,unaSolicitud);
+        unaSolicitud.getHecho().registrarCambioEstado(registro);
     }
 
     public void ponerHechoEnCargaManual(FuenteCargaManual fuente, Hecho hecho) {

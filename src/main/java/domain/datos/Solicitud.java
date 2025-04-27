@@ -1,5 +1,6 @@
 package domain.datos;
 
+import domain.persona.Contribuyente;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,10 +15,12 @@ public class Solicitud {
     private String descripcion;
     private LocalDateTime fechaDeResolucion;
     private Estado estado;
+    private Contribuyente contribuyente;
 
-    public Solicitud(Hecho unHecho,String descripcion, Estado estadoAct) {
+    public Solicitud(Hecho unHecho,String descripcion, Estado estadoAct,Contribuyente contribuyente) {
         this.hecho = unHecho;
         this.descripcion = descripcion;
         this.estado = estadoAct;
+        this.contribuyente = contribuyente;
     }
 }
