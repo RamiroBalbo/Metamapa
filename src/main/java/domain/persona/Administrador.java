@@ -20,9 +20,9 @@ public class Administrador {
         return unaSolicitud.getDescripcion().length() >= longitudSuficiente;
     }
 
-    private CambioEstadoHecho dejarRegistro(Estado estado,Solicitud unaSolicitud) { //Metodo auxiliar
-        CambioEstadoHecho registro = new CambioEstadoHecho();
-        registro.of(estado,this,unaSolicitud, LocalDateTime.now(),unaSolicitud.getContribuyente());
+    private CambioEstadoSolicitud dejarRegistro(Estado estado) { //Metodo auxiliar, esto no va porque se delega a una capa externa
+        CambioEstadoSolicitud registro = new CambioEstadoSolicitud();
+        registro.of(estado,this, LocalDateTime.now());
         return registro;
     }
 
@@ -32,7 +32,6 @@ public class Administrador {
 
     public void revisarDenuncia(Solicitud unaSolicitud, Coleccion unaColeccion) {
         Estado estadoFinal=Estado.Rechazada;
-        unaSolicitud.setFechaDeResolucion(LocalDateTime.now());
         unaSolicitud.setEstado(Estado.Rechazada);
         unaSolicitud.getHecho().setEstadoDenuncias(Estado.Rechazada);
 
@@ -48,8 +47,8 @@ public class Administrador {
                 estadoFinal = Estado.Aceptada;
             }
         }
-        CambioEstadoHecho registro = this.dejarRegistro(estadoFinal,unaSolicitud);
-        unaSolicitud.getHecho().registrarCambioEstado(registro);
+        CambioEstadoSolicitud registro = this.dejarRegistro(estadoFinal); // esto no va aca, va en una capa externa. Lo dejo para mayor expresividad sobre como funciona
+        unaSolicitud.setRegistroDeCambio(registro);
     }
 
     public void ponerHechoEnCargaManual(FuenteCargaManual fuente, Hecho hecho) {
