@@ -225,6 +225,7 @@
 											"model": {
 												"$ref": "AAAAAAGWX8saOXRx/9Y="
 											},
+											"visible": false,
 											"font": "Arial;13;0",
 											"parentStyle": true,
 											"left": 2357,
@@ -246,7 +247,7 @@
 											"font": "Arial;13;0",
 											"parentStyle": true,
 											"left": 2357,
-											"top": 737,
+											"top": 722,
 											"width": 663,
 											"height": 13,
 											"text": "+denunciarHecho(descripcion: String, hecho: Hecho): Solicitud",
@@ -264,7 +265,7 @@
 											"font": "Arial;13;0",
 											"parentStyle": true,
 											"left": 2357,
-											"top": 752,
+											"top": 737,
 											"width": 663,
 											"height": 13,
 											"text": "+aportarHecho(esMayorEdad: Boolean, hecho: Hecho)",
@@ -282,7 +283,7 @@
 											"font": "Arial;13;0",
 											"parentStyle": true,
 											"left": 2357,
-											"top": 767,
+											"top": 752,
 											"width": 663,
 											"height": 13,
 											"text": "+aportarHechos(esMayorEdad: Boolean, hechos: List<Hecho>)",
@@ -294,7 +295,7 @@
 									"left": 2352,
 									"top": 702,
 									"width": 673,
-									"height": 83
+									"height": 68
 								},
 								{
 									"_type": "UMLReceptionCompartmentView",
@@ -805,6 +806,7 @@
 											"model": {
 												"$ref": "AAAAAAGWKhVhLekPCcY="
 											},
+											"visible": false,
 											"font": "Arial;13;0",
 											"parentStyle": true,
 											"left": 1925,
@@ -845,7 +847,7 @@
 											"font": "Arial;13;0",
 											"parentStyle": true,
 											"left": 1925,
-											"top": 1011,
+											"top": 998,
 											"width": 431.35205078125,
 											"height": 13,
 											"text": "-longitudSuficiente(solicitud: Solicitud): Boolean",
@@ -863,7 +865,7 @@
 											"font": "Arial;13;0",
 											"parentStyle": true,
 											"left": 1925,
-											"top": 1026,
+											"top": 1013,
 											"width": 431.35205078125,
 											"height": 13,
 											"text": "+revisarDenuncia(solicitud: Solicitud, coleccion: Coleccion)",
@@ -881,7 +883,7 @@
 											"font": "Arial;13;0",
 											"parentStyle": true,
 											"left": 1925,
-											"top": 1041,
+											"top": 1028,
 											"width": 431.35205078125,
 											"height": 13,
 											"text": "+ponerHechoEnCargaManual(fuente: FuenteCargaManual, hecho: Hecho)",
@@ -893,7 +895,7 @@
 									"left": 1920,
 									"top": 991,
 									"width": 441.35205078125,
-									"height": 68
+									"height": 55
 								},
 								{
 									"_type": "UMLReceptionCompartmentView",

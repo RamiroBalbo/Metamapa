@@ -26,10 +26,6 @@ public class Administrador {
         return registro;
     }
 
-    public Coleccion crearColeccion(String nombre, String descripcion) {
-        return new Coleccion(nombre, descripcion);
-    }
-
     public void revisarDenuncia(Solicitud unaSolicitud, Coleccion unaColeccion) {
         Estado estadoFinal=Estado.Rechazada;
         unaSolicitud.setEstado(Estado.Rechazada);
