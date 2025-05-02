@@ -2,7 +2,7 @@ package domain.persona;
 
 import domain.datos.Coleccion;
 import domain.datos.Hecho;
-import domain.filtro.Filtro;
+import domain.filtro.FiltrosUtils.Filtro;
 import lombok.Setter;
 
 import java.util.ArrayList;

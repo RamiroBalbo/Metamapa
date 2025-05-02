@@ -1,8 +1,8 @@
 package Entrega1.Escenario2;
 
 import domain.datos.Hecho;
-import domain.filtro.Filtro;
-import domain.filtro.FiltroPorCategoria;
+import domain.filtro.FiltrosUtils.Filtro;
+import domain.filtro.FiltrosUtils.FiltroPorCategoria;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

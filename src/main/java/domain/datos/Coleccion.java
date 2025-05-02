@@ -1,6 +1,6 @@
 package domain.datos;
 
-import domain.filtro.Filtro;
+import domain.filtro.FiltrosUtils.Filtro;
 import domain.fuente.Fuente;
 import lombok.Getter;
 import lombok.Setter;

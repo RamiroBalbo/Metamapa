@@ -1,10 +1,10 @@
 package Entrega1.Escenario1;
 
 import domain.datos.Hecho;
-import domain.filtro.Filtro;
+import domain.filtro.FiltrosUtils.Filtro;
 import domain.filtro.filtroParaFechas.FiltroEntreFechas;
-import domain.filtro.FiltroPorCategoria;
-import domain.filtro.FiltroPorTitulo;
+import domain.filtro.FiltrosUtils.FiltroPorCategoria;
+import domain.filtro.FiltrosUtils.FiltroPorTitulo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 
