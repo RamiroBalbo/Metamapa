@@ -4,6 +4,8 @@ import domain.persona.Contribuyente;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 
 @Setter
 @Getter
@@ -13,6 +15,7 @@ public class Solicitud {
     private String descripcion;
     private Estado estado;
     private Contribuyente contribuyente;
+    private LocalDate fechaResolucion;
     private CambioEstadoSolicitud registroDeCambio;
 
     public Solicitud(Hecho unHecho,String descripcion, Estado estadoAct,Contribuyente contribuyente) {

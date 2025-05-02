@@ -5,7 +5,7 @@ import domain.fuente.FuenteCargaManual;
 import domain.fuente.Importador;
 
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Scanner;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,11 +22,11 @@ public class Administrador {
 
     private CambioEstadoSolicitud dejarRegistro(Estado estado) { //Metodo auxiliar, esto no va porque se delega a una capa externa
         CambioEstadoSolicitud registro = new CambioEstadoSolicitud();
-        registro.of(estado,this, LocalDateTime.now());
+        registro.of(estado,this, LocalDate.now());
         return registro;
     }
 
-    public void revisarDenuncia(Solicitud unaSolicitud, Coleccion unaColeccion) {
+    public void revisarDenuncia(Solicitud unaSolicitud, Coleccion unaColeccion) { // probablemente va en una capa externa
         Estado estadoFinal=Estado.Rechazada;
         unaSolicitud.setEstado(Estado.Rechazada);
         unaSolicitud.getHecho().setEstadoDenuncias(Estado.Rechazada);
