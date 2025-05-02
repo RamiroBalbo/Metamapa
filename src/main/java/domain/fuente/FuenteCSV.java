@@ -8,17 +8,15 @@ import java.util.List;
 
 public class FuenteCSV extends Fuente{
 
-    private String nombreArchivo;
+    private String pathArchivo;
 
-    public FuenteCSV(String nombrearchivo) {
-        this.nombreArchivo = nombrearchivo;
+    public FuenteCSV(String pathArchivo) {
+        this.pathArchivo = pathArchivo;
         this.origen = Origen.dataSet;
     }
 
     @Override
-    public List<Hecho> importarHechos(){
-
-        return ConvertorDeCSV.conseguirListaDeHechos(this.nombreArchivo);
-
+    protected List<Hecho> obtenerHechos() {
+        return ConvertorDeCSV.conseguirListaDeHechos(this.pathArchivo);
     }
 }
