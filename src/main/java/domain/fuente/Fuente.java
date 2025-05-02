@@ -8,8 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Fuente implements Importador {
-    protected Origen origen;
-
     public List<Hecho> importarHechos() {
         List<Hecho> hechos = obtenerHechos();
         setFechaDeCargaDeTodosLos(hechos);
@@ -27,7 +25,7 @@ public abstract class Fuente implements Importador {
 
     private void setOrigenDeTodosLos(List<Hecho> hechos) {
         hechos.forEach(h -> {
-            h.setOrigen(this.origen);
+            h.setOrigen(Origen.dataSet);
         });
     }
 }

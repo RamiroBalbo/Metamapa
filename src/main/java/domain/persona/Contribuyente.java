@@ -1,6 +1,5 @@
 package domain.persona;
 
-import domain.fuente.FuenteContribuyente;
 import domain.datos.Hecho;
 import domain.datos.Solicitud;
 import domain.datos.Estado;
