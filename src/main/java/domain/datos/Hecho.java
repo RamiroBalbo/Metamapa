@@ -23,7 +23,7 @@ public class Hecho {
     private Double lon;
     private LocalDate fecha;
     private LocalDate fechaDeCarga;
-    private Estado estadoDenuncias = Estado.Rechazada;
+    private Boolean hechoDenunciado;
 
     public Hecho(String titulo, String descripcion, String categoria, Double lat, Double lon, LocalDate fecha) {
         this.titulo = titulo;
