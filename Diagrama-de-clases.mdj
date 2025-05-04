@@ -1744,7 +1744,7 @@
 											"top": 705,
 											"width": 250.28515625,
 											"height": 13,
-											"text": "-cambioDeEstado: CambiarEstadoSolicitud",
+											"text": "-cambioDeEstado: EstadoSolicitud",
 											"horizontalAlignment": 0
 										}
 									],
@@ -6383,7 +6383,7 @@
 											"top": 759,
 											"width": 212.23095703125,
 											"height": 13,
-											"text": "CambiarEstadoSolicitud"
+											"text": "EstadoSolicitud"
 										},
 										{
 											"_type": "LabelView",
@@ -13400,7 +13400,7 @@
 					"_parent": {
 						"$ref": "AAAAAAFElm6BOFNpegQ="
 					},
-					"name": "CambiarEstadoSolicitud",
+					"name": "EstadoSolicitud",
 					"ownedElements": [
 						{
 							"_type": "UMLAssociation",

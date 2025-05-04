@@ -20,8 +20,8 @@ public class Administrador {
         return unaSolicitud.getDescripcion().length() >= longitudSuficiente;
     }
 
-    private CambioEstadoSolicitud dejarRegistro(Estado estado) { //Metodo auxiliar, esto no va porque se delega a una capa externa
-        CambioEstadoSolicitud registro = new CambioEstadoSolicitud();
+    private EstadoSolicitud dejarRegistro(Estado estado) { //Metodo auxiliar, esto no va porque se delega a una capa externa
+        EstadoSolicitud registro = new EstadoSolicitud();
         registro.of(estado,this, LocalDate.now());
         return registro;
     }
@@ -43,7 +43,7 @@ public class Administrador {
                 estadoFinal = Estado.Aceptada;
             }
         }
-        CambioEstadoSolicitud registro = this.dejarRegistro(estadoFinal); // esto no va aca, va en una capa externa. Lo dejo para mayor expresividad sobre como funciona
+        EstadoSolicitud registro = this.dejarRegistro(estadoFinal); // esto no va aca, va en una capa externa. Lo dejo para mayor expresividad sobre como funciona
         unaSolicitud.setRegistroDeCambio(registro);
     }
 

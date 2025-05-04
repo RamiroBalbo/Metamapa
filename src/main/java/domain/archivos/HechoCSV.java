@@ -4,11 +4,9 @@ import com.opencsv.bean.CsvBindByName;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDate;
-
 @Setter
 @Getter
-public class HechoDTO {
+public class HechoCSV {
 
     @CsvBindByName(column = "Título")
     private String Título;

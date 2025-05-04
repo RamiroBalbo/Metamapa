@@ -16,7 +16,7 @@ public class Solicitud {
     private Estado estado;
     private Contribuyente contribuyente;
     private LocalDate fechaResolucion;
-    private CambioEstadoSolicitud registroDeCambio;
+    private EstadoSolicitud registroDeCambio;
 
     public Solicitud(Hecho unHecho,String descripcion, Estado estadoAct,Contribuyente contribuyente) {
         this.hecho = unHecho;

@@ -11,14 +11,14 @@ import java.time.LocalDate;
 @Getter
 @Setter
 
-public class CambioEstadoSolicitud {
+public class EstadoSolicitud {
     private Estado estadoActual;
     private Administrador administradorActual;
     private LocalDate fechaResolucion;
     private Solicitud solicitud;
 
     public void of(Estado estado, Administrador administrador, LocalDate fechaResolucion) {
-        CambioEstadoSolicitud.builder().estadoActual(estado).administradorActual(administrador)
+        EstadoSolicitud.builder().estadoActual(estado).administradorActual(administrador)
                 .fechaResolucion(fechaResolucion).build();
 
     }

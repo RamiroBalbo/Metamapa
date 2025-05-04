@@ -19,17 +19,17 @@ public class ConvertorDeCSV {
 
     public static List<Hecho> conseguirListaDeHechos(String nombrearchivo) {
 
-        List<HechoDTO> hechosDTO = conseguirListaDeDTOs(nombrearchivo);
+        List<HechoCSV> hechosDTO = conseguirListaDeDTOs(nombrearchivo);
 
         return convertirListaDTOAListaHechos(hechosDTO);
 
     }
 
-    private static List<Hecho> convertirListaDTOAListaHechos (List<HechoDTO> hechosDTO){
+    private static List<Hecho> convertirListaDTOAListaHechos (List<HechoCSV> hechosDTO){
 
         List<Hecho> hechos = new ArrayList<>();
 
-        for (HechoDTO dto : hechosDTO){
+        for (HechoCSV dto : hechosDTO){
 
             Hecho nuevoHecho = convertirHechoDTOAHecho(dto);
             hechos.add(nuevoHecho);
@@ -39,7 +39,7 @@ public class ConvertorDeCSV {
         return hechos;
     }
 
-    private static Hecho convertirHechoDTOAHecho(HechoDTO dto) {
+    private static Hecho convertirHechoDTOAHecho(HechoCSV dto) {
 
         String titulo = dto.getTítulo();
         String descripcion = dto.getDescripción();
@@ -57,25 +57,25 @@ public class ConvertorDeCSV {
         return LocalDate.parse(string, formato);
     }
 
-    private static List<HechoDTO> conseguirListaDeDTOs(String nombrearchivo) {
+    private static List<HechoCSV> conseguirListaDeDTOs(String nombrearchivo) {
 
-        CsvToBean<HechoDTO> csvToBean = crearCsvToBean(nombrearchivo);
+        CsvToBean<HechoCSV> csvToBean = crearCsvToBean(nombrearchivo);
 
         return csvToBean.parse();
 
     }
 
-    private static CsvToBean<HechoDTO> crearCsvToBean(String nombrearchivo) {
+    private static CsvToBean<HechoCSV> crearCsvToBean(String nombrearchivo) {
         CSVReader lector = null;
-        CsvToBean<HechoDTO> csvToBean = null;
+        CsvToBean<HechoCSV> csvToBean = null;
 
         try {
 
             lector = crearInputStream(nombrearchivo);
 
-            HeaderColumnNameMappingStrategy<HechoDTO> mapeo = crearEstrategiaDeMapeo();
+            HeaderColumnNameMappingStrategy<HechoCSV> mapeo = crearEstrategiaDeMapeo();
 
-            csvToBean = new CsvToBeanBuilder<HechoDTO>(lector).withMappingStrategy(mapeo).
+            csvToBean = new CsvToBeanBuilder<HechoCSV>(lector).withMappingStrategy(mapeo).
                     withIgnoreLeadingWhiteSpace(true).build();
 
             return csvToBean;
@@ -98,9 +98,9 @@ public class ConvertorDeCSV {
     }
 
 
-    private static HeaderColumnNameMappingStrategy<HechoDTO> crearEstrategiaDeMapeo(){
-        HeaderColumnNameMappingStrategy<HechoDTO> mapeo = new HeaderColumnNameMappingStrategy<>();
-        mapeo.setType(HechoDTO.class);
+    private static HeaderColumnNameMappingStrategy<HechoCSV> crearEstrategiaDeMapeo(){
+        HeaderColumnNameMappingStrategy<HechoCSV> mapeo = new HeaderColumnNameMappingStrategy<>();
+        mapeo.setType(HechoCSV.class);
 
         return mapeo;
     }
