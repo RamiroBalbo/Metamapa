@@ -1,7 +1,6 @@
 package domain.persona;
 
 import domain.datos.*;
-import domain.fuente.FuenteCargaManual;
 import domain.fuente.Importador;
 
 
@@ -19,36 +18,4 @@ public class Administrador {
     private Boolean longitudSuficiente(Solicitud unaSolicitud) { // Metodo auxiliar
         return unaSolicitud.getDescripcion().length() >= longitudSuficiente;
     }
-
-    private EstadoSolicitud dejarRegistro(Estado estado) { //Metodo auxiliar, esto no va porque se delega a una capa externa
-        EstadoSolicitud registro = new EstadoSolicitud();
-        registro.of(estado,this, LocalDate.now());
-        return registro;
-    }
-
-    public void revisarDenuncia(Solicitud unaSolicitud, Coleccion unaColeccion) { // probablemente va en una capa externa
-        Estado estadoFinal=Estado.Rechazada;
-        unaSolicitud.setEstado(Estado.Rechazada);
-        unaSolicitud.getHecho().setEstadoDenuncias(Estado.Rechazada);
-
-        if (longitudSuficiente(unaSolicitud)) {
-            System.out.print("Longitud de solicitud correcta. ¿Aceptar denuncia? (true/false): ");
-            Scanner input = new Scanner(System.in);
-            boolean ingresoAdmin = input.nextBoolean();
-
-            if (ingresoAdmin) {
-                unaSolicitud.setEstado(Estado.Aceptada);
-                unaSolicitud.getHecho().setEstadoDenuncias(Estado.Aceptada);
-                unaColeccion.removerHecho(unaSolicitud.getHecho());
-                estadoFinal = Estado.Aceptada;
-            }
-        }
-        EstadoSolicitud registro = this.dejarRegistro(estadoFinal); // esto no va aca, va en una capa externa. Lo dejo para mayor expresividad sobre como funciona
-        unaSolicitud.setRegistroDeCambio(registro);
-    }
-
-    public void ponerHechoEnCargaManual(FuenteCargaManual fuente, Hecho hecho) {
-        fuente.agregar(hecho);
-    }
-
 }

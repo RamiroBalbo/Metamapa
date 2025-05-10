@@ -28,9 +28,4 @@ public class Contribuyente {
         return Period.between(this.fechaNacimiento, LocalDate.now()).getYears();
     }
 
-    public Solicitud denunciarHecho(String descripcion, Hecho hecho) {
-        Solicitud denuncia = new Solicitud(hecho,descripcion, Estado.Pendiente,this);
-        hecho.setEstadoDenuncias(Estado.Pendiente);
-        return denuncia;
-    }
 }
