@@ -1,7 +1,7 @@
 package domain.datos;
 
 import domain.filtro.Filtro;
-import domain.fuente.Fuente;
+import domain.fuente.FuenteEstatica;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,7 +14,7 @@ public class Coleccion {
     private String titulo;
     private String descripcion;
     private List<Hecho> hechos;
-    private Fuente fuente;
+    private FuenteEstatica fuente;
     private List<Filtro> criteriosDePertenencia;
 
 
