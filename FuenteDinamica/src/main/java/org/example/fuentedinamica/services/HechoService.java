@@ -1,0 +1,58 @@
+package org.example.fuentedinamica.services;
+
+import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
+import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
+import org.example.fuentedinamica.models.entities.Hecho;
+import org.example.fuentedinamica.models.entities.Origen;
+import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
+import org.example.fuentedinamica.models.repositories.IHechoRepository;
+import org.example.fuentedinamica.services.impl.IHechoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+
+@Service
+public class HechoService implements IHechoService {
+    @Autowired
+    private IHechoRepository hechoRepository;
+
+    @Autowired
+    private IContribuyenteRepository contribuyenteRepository;
+
+    public HechoOutputDTO crear(HechoInputDTO hechoInputDTO) {
+        var hecho = new Hecho();
+
+        hecho.setTitulo(hechoInputDTO.getTitulo());
+        hecho.setDescripcion(hechoInputDTO.getDescripcion());
+        hecho.setCategoria(hechoInputDTO.getCategoria());
+        hecho.setFechaDelAcontecimiento(hechoInputDTO.getFechaDelAcontecimiento());
+        hecho.setLon(hechoInputDTO.getLon());
+        hecho.setLat(hechoInputDTO.getLat());
+
+        hecho.setFechaDeCarga(LocalDate.now());
+        hecho.setOrigen(Origen.contribuyente);
+
+        var contribuyente = contribuyenteRepository.findById(hechoInputDTO.getIdContribuyente());
+        contribuyente.agregarHecho(hecho);
+
+        hechoRepository.save(hecho);
+
+        return hechoOutputDTO(hecho);
+    }
+
+    private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
+        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
+        hechoOutputDTO.setId(hecho.getId());
+        hechoOutputDTO.setTitulo(hecho.getTitulo());
+        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
+        hechoOutputDTO.setCategoria(hecho.getCategoria());
+        hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
+        hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
+        hechoOutputDTO.setLat(hecho.getLat());
+        hechoOutputDTO.setLon(hecho.getLon());
+        hechoOutputDTO.setOrigen(hecho.getOrigen());
+
+        return hechoOutputDTO;
+    }
+}
