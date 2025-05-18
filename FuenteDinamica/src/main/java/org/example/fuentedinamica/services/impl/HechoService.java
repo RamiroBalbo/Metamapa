@@ -22,20 +22,23 @@ public class HechoService implements IHechoService {
     private IContribuyenteRepository contribuyenteRepository;
 
     @Override
-    public HechoOutputDTO crear(HechoInputDTOCreacion hechoInputDTOCreacion) {
+    public HechoOutputDTO crear(HechoInputDTOCreacion hechoInputDTO) throws Exception {
         var hecho = new Hecho();
 
-        hecho.setTitulo(hechoInputDTOCreacion.getTitulo());
-        hecho.setDescripcion(hechoInputDTOCreacion.getDescripcion());
-        hecho.setCategoria(hechoInputDTOCreacion.getCategoria());
-        hecho.setFechaDelAcontecimiento(hechoInputDTOCreacion.getFechaDelAcontecimiento());
-        hecho.setLon(hechoInputDTOCreacion.getLon());
-        hecho.setLat(hechoInputDTOCreacion.getLat());
+        hecho.setTitulo(hechoInputDTO.getTitulo());
+        hecho.setDescripcion(hechoInputDTO.getDescripcion());
+        hecho.setCategoria(hechoInputDTO.getCategoria());
+        hecho.setFechaDelAcontecimiento(hechoInputDTO.getFechaDelAcontecimiento());
+        hecho.setLon(hechoInputDTO.getLon());
+        hecho.setLat(hechoInputDTO.getLat());
 
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setOrigen(Origen.contribuyente);
 
-        var contribuyente = this.contribuyenteRepository.findById(hechoInputDTOCreacion.getIdContribuyente());
+        var contribuyente = this.contribuyenteRepository.findById(hechoInputDTO.getIdContribuyente());
+        if (contribuyente == null) {
+            throw new Exception("No existe el contribuyente con el id " + hechoInputDTO.getIdContribuyente());
+        }
         hecho.setContribuyente(contribuyente);
 
         this.hechoRepository.save(hecho);
@@ -43,8 +46,20 @@ public class HechoService implements IHechoService {
         return hechoOutputDTO(hecho);
     }
 
-    public HechoOutputDTO actualizar(HechoInputDTOModificacion hechoInputDTO) {
-        ;
+    public HechoOutputDTO actualizar(HechoInputDTOModificacion hechoInputDTO) throws Exception {
+        var hecho = this.hechoRepository.findById(hechoInputDTO.getId());
+        if (hecho == null) {
+            throw new Exception("No existe el hecho con el id " + hechoInputDTO.getId());
+        }
+
+        hecho.setTitulo(hechoInputDTO.getTitulo());
+        hecho.setDescripcion(hechoInputDTO.getDescripcion());
+        hecho.setCategoria(hechoInputDTO.getCategoria());
+        hecho.setFechaDelAcontecimiento(hechoInputDTO.getFechaDelAcontecimiento());
+        hecho.setLon(hechoInputDTO.getLon());
+        hecho.setLat(hechoInputDTO.getLat());
+
+        return hechoOutputDTO(hecho);
     }
 
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
