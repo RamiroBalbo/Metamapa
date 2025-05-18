@@ -30,7 +30,7 @@ public class Hecho {
         long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, hoy);
 
         if (diasPasados > DIAS_PARA_MODIFICAR) {
-            throw new Exception("Ya se paso el tiempo de validez para modificar");
+            return false;
         }
 
         return true;
