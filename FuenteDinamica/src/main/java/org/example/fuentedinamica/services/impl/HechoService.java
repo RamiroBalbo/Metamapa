@@ -1,4 +1,4 @@
-package org.example.fuentedinamica.services;
+package org.example.fuentedinamica.services.impl;
 
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
@@ -6,7 +6,7 @@ import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.models.entities.Origen;
 import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
-import org.example.fuentedinamica.services.impl.IHechoService;
+import org.example.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -33,10 +33,10 @@ public class HechoService implements IHechoService {
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setOrigen(Origen.contribuyente);
 
-        var contribuyente = contribuyenteRepository.findById(hechoInputDTO.getIdContribuyente());
-        contribuyente.agregarHecho(hecho);
+        var contribuyente = this.contribuyenteRepository.findById(hechoInputDTO.getIdContribuyente());
+        hecho.setContribuyente(contribuyente);
 
-        hechoRepository.save(hecho);
+        this.hechoRepository.save(hecho);
 
         return hechoOutputDTO(hecho);
     }
@@ -44,6 +44,7 @@ public class HechoService implements IHechoService {
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
         HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
         hechoOutputDTO.setId(hecho.getId());
+        hechoOutputDTO.setIdContribuyente(hecho.getContribuyente().getId());
         hechoOutputDTO.setTitulo(hecho.getTitulo());
         hechoOutputDTO.setDescripcion(hecho.getDescripcion());
         hechoOutputDTO.setCategoria(hecho.getCategoria());

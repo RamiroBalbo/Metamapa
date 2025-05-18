@@ -8,6 +8,4 @@ import java.util.List;
 public interface IContribuyenteRepository {
     public Contribuyente findById(Long id);
     public void save(Contribuyente contribuyente);
-    public void delete(Contribuyente contribuyente);
-    public List<Contribuyente> findAll();
 }

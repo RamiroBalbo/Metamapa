@@ -10,6 +10,7 @@ import java.time.LocalDate;
 @Setter
 public class HechoOutputDTO {
     private Long id;
+    private Long idContribuyente;
     private String titulo;
     private String descripcion;
     private String categoria;

@@ -4,27 +4,25 @@ import org.example.fuentedinamica.models.entities.Contribuyente;
 import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Repository
 public class ContribuyenteRepository implements IContribuyenteRepository {
+    private List<Contribuyente> contribuyentes;
+
+    public ContribuyenteRepository() {
+        this.contribuyentes = new ArrayList<>();
+    }
+
     @Override
     public Contribuyente findById(Long id) {
-        return null;
+        return this.contribuyentes.stream().filter(contribuyente -> contribuyente.getId().equals(id)).findFirst().orElse(null);
     };
 
     @Override
     public void save(Contribuyente contribuyente) {
-
-    };
-
-    @Override
-    public void delete(Contribuyente contribuyente) {
-
-    };
-
-    @Override
-    public List<Contribuyente> findAll() {
-        return null;
+        contribuyente.setId((long) this.contribuyentes.size());
+        this.contribuyentes.add(contribuyente);
     };
 }
