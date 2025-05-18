@@ -1,6 +1,7 @@
 package org.example.fuentedinamica.services.impl;
 
-import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
+import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOCreacion;
+import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOModificacion;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.models.entities.Origen;
@@ -20,25 +21,30 @@ public class HechoService implements IHechoService {
     @Autowired
     private IContribuyenteRepository contribuyenteRepository;
 
-    public HechoOutputDTO crear(HechoInputDTO hechoInputDTO) {
+    @Override
+    public HechoOutputDTO crear(HechoInputDTOCreacion hechoInputDTOCreacion) {
         var hecho = new Hecho();
 
-        hecho.setTitulo(hechoInputDTO.getTitulo());
-        hecho.setDescripcion(hechoInputDTO.getDescripcion());
-        hecho.setCategoria(hechoInputDTO.getCategoria());
-        hecho.setFechaDelAcontecimiento(hechoInputDTO.getFechaDelAcontecimiento());
-        hecho.setLon(hechoInputDTO.getLon());
-        hecho.setLat(hechoInputDTO.getLat());
+        hecho.setTitulo(hechoInputDTOCreacion.getTitulo());
+        hecho.setDescripcion(hechoInputDTOCreacion.getDescripcion());
+        hecho.setCategoria(hechoInputDTOCreacion.getCategoria());
+        hecho.setFechaDelAcontecimiento(hechoInputDTOCreacion.getFechaDelAcontecimiento());
+        hecho.setLon(hechoInputDTOCreacion.getLon());
+        hecho.setLat(hechoInputDTOCreacion.getLat());
 
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setOrigen(Origen.contribuyente);
 
-        var contribuyente = this.contribuyenteRepository.findById(hechoInputDTO.getIdContribuyente());
+        var contribuyente = this.contribuyenteRepository.findById(hechoInputDTOCreacion.getIdContribuyente());
         hecho.setContribuyente(contribuyente);
 
         this.hechoRepository.save(hecho);
 
         return hechoOutputDTO(hecho);
+    }
+
+    public HechoOutputDTO actualizar(HechoInputDTOModificacion hechoInputDTO) {
+        ;
     }
 
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {

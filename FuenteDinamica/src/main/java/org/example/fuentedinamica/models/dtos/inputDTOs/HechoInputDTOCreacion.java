@@ -9,7 +9,7 @@ import java.time.LocalDate;
 @Data
 @Setter
 @Getter
-public class HechoInputDTO {
+public class HechoInputDTOCreacion {
     private Long idContribuyente;
     private String titulo;
     private String descripcion;
