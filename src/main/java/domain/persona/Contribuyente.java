@@ -27,5 +27,4 @@ public class Contribuyente {
     public Integer edad() {
         return Period.between(this.fechaNacimiento, LocalDate.now()).getYears();
     }
-
 }

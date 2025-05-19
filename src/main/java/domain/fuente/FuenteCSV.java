@@ -6,13 +6,12 @@ import domain.datos.Origen;
 
 import java.util.List;
 
-public class FuenteCSV extends Fuente{
+public abstract class FuenteCSV extends FuenteEstatica{
 
     private String pathArchivo;
 
     public FuenteCSV(String pathArchivo) {
         this.pathArchivo = pathArchivo;
-        this.origen = Origen.dataSet;
     }
 
     @Override
