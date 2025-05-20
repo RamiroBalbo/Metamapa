@@ -16,12 +16,12 @@ public class HechoRepository implements IHechoRepository {
         this.hechos = new ArrayList<>();
     }
 
-    @Override
+
     public Hecho findById(UUID id) {
         return this.hechos.stream().filter(hecho -> hecho.getId().equals(id)).findFirst().orElse(null);
     };
 
-    @Override
+
     public void save(Hecho hecho) {
         hecho.setId(UUID.randomUUID());
         this.hechos.add(hecho);
