@@ -1,6 +1,6 @@
 package org.example.agregador.models.repositories;
 
-import org.example.fuentedinamica.models.entities.Hecho;
+import org.example.agregador.models.entities.Hecho;
 import java.util.UUID;
 
 public interface IHechoRepository {
