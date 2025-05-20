@@ -1,4 +1,13 @@
 package org.example.fuenteproxy.models;
 
-public class ApiDesastreDTO { //TODO: Aca va modelado exactamente como nos muestra la api
+import java.time.LocalDate;
+
+public class ApiDesastreDTO {
+    String titulo;
+    String descripcion;
+    String categoria;
+    Double latitud;
+    Double longitud;
+    LocalDate fecha_hecho;
+
 }
