@@ -1,7 +1,10 @@
 package org.example.fuenteproxy.models;
 
+import lombok.Getter;
+
 import java.time.LocalDate;
 
+@Getter
 public class ApiDesastreDTO {
     String titulo;
     String descripcion;
