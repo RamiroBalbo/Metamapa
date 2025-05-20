@@ -1,0 +1,9 @@
+package org.example.agregador.models.repositories;
+
+import org.example.agregador.models.entities.Coleccion;
+import java.util.UUID;
+
+public interface IColeccionesRepository {
+    public void save(Coleccion coleccion);
+    public Coleccion findById(UUID id);
+}
