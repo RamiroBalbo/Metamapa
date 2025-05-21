@@ -7,7 +7,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static java.util.UUID.randomUUID;
@@ -33,7 +32,8 @@ public class HechoRepository implements IHechoRepository {
 
     @Override
     public void update(Hecho hechoActualizado) throws Exception {
-        var hechoExistente = findById(hechoActualizado.getId());
+        //En un futuro esto se va a mejorar con una base de datos
+        Hecho hechoExistente = findById(hechoActualizado.getId());
         if (hechoExistente == null) {
             throw new Exception("No existe el hecho con el id " + hechoActualizado.getId());
         }

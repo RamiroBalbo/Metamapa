@@ -3,6 +3,7 @@ package org.example.fuentedinamica.services.impl;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOCreacion;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOModificacion;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
+import org.example.fuentedinamica.models.entities.Contribuyente;
 import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
@@ -22,7 +23,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO crear(HechoInputDTOCreacion dto) throws Exception {
-        var hecho = new Hecho();
+        Hecho hecho = new Hecho();
 
         hecho.setTitulo(dto.getTitulo());
         hecho.setDescripcion(dto.getDescripcion());
@@ -33,7 +34,7 @@ public class HechoService implements IHechoService {
 
         hecho.setFechaDeCarga(LocalDate.now());
 
-        var contribuyente = this.contribuyenteRepository.findById(dto.getIdContribuyente());
+        Contribuyente contribuyente = this.contribuyenteRepository.findById(dto.getIdContribuyente());
         if (contribuyente == null) {
             throw new Exception("No existe el contribuyente con el id " + dto.getIdContribuyente());
         }
@@ -45,7 +46,7 @@ public class HechoService implements IHechoService {
     }
 
     public HechoOutputDTO actualizar(HechoInputDTOModificacion dto) throws Exception {
-        var hecho = this.hechoRepository.findById(dto.getId());
+        Hecho hecho = this.hechoRepository.findById(dto.getId());
         if (hecho == null) {
             throw new Exception("No existe el hecho con el id " + dto.getId());
         }
