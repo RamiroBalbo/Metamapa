@@ -2,7 +2,6 @@ package org.example.fuentedinamica.models.dtos.outputDTOs;
 
 import lombok.Data;
 import lombok.Setter;
-import org.example.fuentedinamica.models.entities.Origen;
 
 import java.time.LocalDate;
 
@@ -18,6 +17,5 @@ public class HechoOutputDTO {
     private LocalDate fechaDeCarga;
     private Long lat;
     private Long lon;
-    private Origen origen;
 
 }

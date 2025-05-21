@@ -4,7 +4,6 @@ import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOCreacion;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOModificacion;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.entities.Hecho;
-import org.example.fuentedinamica.models.entities.Origen;
 import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.services.IHechoService;
@@ -33,7 +32,6 @@ public class HechoService implements IHechoService {
         hecho.setLat(hechoInputDTO.getLat());
 
         hecho.setFechaDeCarga(LocalDate.now());
-        hecho.setOrigen(Origen.contribuyente);
 
         var contribuyente = this.contribuyenteRepository.findById(hechoInputDTO.getIdContribuyente());
         if (contribuyente == null) {
@@ -77,7 +75,6 @@ public class HechoService implements IHechoService {
         hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
         hechoOutputDTO.setLat(hecho.getLat());
         hechoOutputDTO.setLon(hecho.getLon());
-        hechoOutputDTO.setOrigen(hecho.getOrigen());
 
         return hechoOutputDTO;
     }

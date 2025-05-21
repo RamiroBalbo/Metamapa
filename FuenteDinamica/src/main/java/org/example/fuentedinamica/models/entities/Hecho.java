@@ -14,7 +14,6 @@ public class Hecho {
 
     private Long id;
     private Contribuyente contribuyente;
-    private Origen origen;
     private List<String> etiquetas;
     private String titulo;
     private String descripcion;
