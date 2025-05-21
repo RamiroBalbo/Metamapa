@@ -7,11 +7,12 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
 public class Contribuyente {
-    private Long id;
+    private UUID id;
     private String nombre;
     private String apellido;
     private LocalDate fechaNacimiento;

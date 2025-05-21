@@ -3,8 +3,9 @@ package org.example.fuentedinamica.models.repositories;
 import org.example.fuentedinamica.models.entities.Hecho;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface IHechoRepository {
-    public Hecho findById(Long id);
+    public Hecho findById(UUID id);
     public void save(Hecho hecho);
 }

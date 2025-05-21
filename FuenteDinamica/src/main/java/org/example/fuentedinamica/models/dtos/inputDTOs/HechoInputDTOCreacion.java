@@ -5,12 +5,13 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Data
 @Setter
 @Getter
 public class HechoInputDTOCreacion {
-    private Long idContribuyente;
+    private UUID idContribuyente;
     private String titulo;
     private String descripcion;
     private String categoria;

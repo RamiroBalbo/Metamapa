@@ -6,13 +6,14 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
 public class Hecho {
     private static final long DIAS_PARA_MODIFICAR = 7;
 
-    private Long id;
+    private UUID id;
     private Contribuyente contribuyente;
     private List<String> etiquetas;
     private String titulo;
@@ -28,10 +29,6 @@ public class Hecho {
         LocalDate hoy = LocalDate.now();
         long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, hoy);
 
-        if (diasPasados > DIAS_PARA_MODIFICAR) {
-            return false;
-        }
-
-        return true;
+        return diasPasados <= DIAS_PARA_MODIFICAR;
     }
 }

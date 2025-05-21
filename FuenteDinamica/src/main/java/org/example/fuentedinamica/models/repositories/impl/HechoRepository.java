@@ -7,6 +7,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+
+import static java.util.UUID.randomUUID;
 
 @Repository
 public class HechoRepository implements IHechoRepository {
@@ -17,13 +20,13 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Hecho findById(Long id) {
+    public Hecho findById(UUID id) {
         return this.hechos.stream().filter(hecho -> hecho.getId().equals(id)).findFirst().orElse(null);
     };
 
     @Override
     public void save(Hecho hecho) {
-        hecho.setId((long) this.hechos.size());
+        hecho.setId(randomUUID());
         this.hechos.add(hecho);
     };
 
