@@ -61,7 +61,7 @@ public class HechoService implements IHechoService {
         if (dto.getLon() != null) hecho.setLon(dto.getLon());
         if (dto.getLat() != null) hecho.setLat(dto.getLat());
 
-        hechoRepository.save(hecho);
+        hechoRepository.update(hecho);
 
         return hechoOutputDTO(hecho);
     }
