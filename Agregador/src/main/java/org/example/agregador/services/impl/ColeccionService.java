@@ -32,7 +32,7 @@ public class ColeccionService {
         coleccionOutputDTO.setIdColeccion(coleccion.getIdColeccion());
         coleccionOutputDTO.setDescripcionColeccion(coleccion.getDescripcion());
         coleccionOutputDTO.setTituloColeccion(coleccion.getTitulo());
-        coleccionOutputDTO.setHechos(listHechoOutputDTO(coleccion.getHechos())); //TODO:esto pasa porque tenemos tipos distintos, habria que unificar
+        coleccionOutputDTO.setHechos(listHechoOutputDTO(coleccion.getHechos()));
 
         return coleccionOutputDTO;
     }

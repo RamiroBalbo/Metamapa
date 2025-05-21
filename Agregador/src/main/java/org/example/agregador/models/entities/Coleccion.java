@@ -1,6 +1,6 @@
 package org.example.agregador.models.entities;
 
-import domain.datos.Hecho;
+
 import domain.filtro.Filtro;
 import domain.fuente.FuenteEstatica;
 import lombok.Getter;
@@ -16,7 +16,7 @@ public class Coleccion {
     private UUID idColeccion;
     private String titulo;
     private String descripcion;
-    private List<domain.datos.Hecho> hechos;
+    private List<Hecho> hechos;
     private FuenteEstatica fuente;
     private List<Filtro> criteriosDePertenencia;
 
