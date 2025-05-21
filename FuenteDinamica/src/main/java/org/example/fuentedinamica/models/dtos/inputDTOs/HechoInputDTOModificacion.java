@@ -12,7 +12,6 @@ import java.util.UUID;
 @Data
 public class HechoInputDTOModificacion {
     private UUID id;
-    private Long idContribuyente;
     private String titulo;
     private String descripcion;
     private String categoria;
