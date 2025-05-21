@@ -8,7 +8,7 @@ import java.util.UUID;
 
 @Data
 @Setter
-public class coleccionOutputDTO {
+public class ColeccionOutputDTO {
     private UUID IdColeccion;
     private String TituloColeccion;
     private String DescripcionColeccion;

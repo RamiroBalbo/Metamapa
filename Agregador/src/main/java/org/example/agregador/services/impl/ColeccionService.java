@@ -1,34 +1,34 @@
 package org.example.agregador.services.impl;
 
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
-import org.example.agregador.models.dtos.outputDTOs.coleccionOutputDTO;
+import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.IColeccionesRepository;
+import org.example.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
-public class ColeccionService {
+public class ColeccionService implements IColeccionService {
 
     @Autowired
     private IColeccionesRepository coleccionRepository;
 
-    public coleccionOutputDTO findById(UUID id){
+    public ColeccionOutputDTO findById(UUID id){
         return coleccionOutputDTO(coleccionRepository.findById(id));
     }
 
-    public List<coleccionOutputDTO> findAll(){
+    public List<ColeccionOutputDTO> findAll(){
         return coleccionRepository.findAll().stream().map(this::coleccionOutputDTO).toList();
     }
 
 
-    private coleccionOutputDTO coleccionOutputDTO(Coleccion coleccion){
-        coleccionOutputDTO coleccionOutputDTO = new coleccionOutputDTO();
+    private ColeccionOutputDTO coleccionOutputDTO(Coleccion coleccion){
+        ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
         coleccionOutputDTO.setIdColeccion(coleccion.getIdColeccion());
         coleccionOutputDTO.setDescripcionColeccion(coleccion.getDescripcion());
         coleccionOutputDTO.setTituloColeccion(coleccion.getTitulo());
