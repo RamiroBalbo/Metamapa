@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Repository
 public class HechoRepository implements IHechoRepository {
@@ -20,6 +21,10 @@ public class HechoRepository implements IHechoRepository {
     public Hecho findById(UUID id) {
         return this.hechos.stream().filter(hecho -> hecho.getId().equals(id)).findFirst().orElse(null);
     };
+
+    public List<Hecho> findAll() {
+        return hechos.stream().collect(Collectors.toList());
+    }
 
 
     public void save(Hecho hecho) {

@@ -1,9 +1,12 @@
 package org.example.agregador.models.repositories;
 
 import org.example.agregador.models.entities.Hecho;
+
+import java.util.List;
 import java.util.UUID;
 
 public interface IHechoRepository {
     public void save(Hecho hecho);
     public Hecho findById(UUID id);
+    public List<Hecho> findAll();
 }
