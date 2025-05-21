@@ -22,6 +22,10 @@ public class ColeccionesRepository implements IColeccionesRepository {
         return this.colecciones.stream().filter(coleccion -> coleccion.getIdColeccion().equals(id)).findFirst().orElse(null);
     }
 
+    public List<Coleccion> findAll() {
+        return this.colecciones;
+    }
+
 
     public void save(Coleccion coleccion) {
         this.colecciones.add(coleccion);

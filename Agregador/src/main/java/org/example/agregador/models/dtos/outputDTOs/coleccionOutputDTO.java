@@ -10,7 +10,7 @@ import java.util.UUID;
 @Setter
 public class coleccionOutputDTO {
     private UUID IdColeccion;
-    private String NombreColeccion;
+    private String TituloColeccion;
     private String DescripcionColeccion;
     private List<HechoOutputDTO> Hechos;
 

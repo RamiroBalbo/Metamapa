@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 public class HechoService implements IHechoService {
@@ -42,5 +41,5 @@ public class HechoService implements IHechoService {
         hechoOutputDTO.setOrigen(hecho.getOrigen());
 
         return hechoOutputDTO;
-    }
+    } //TODO: codigo repetido con ColeccionService, considerar pasar logica a otro lado(dentro del hecho?)
 }
