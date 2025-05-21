@@ -19,7 +19,8 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO findById(UUID id) {
-        return null;
+
+        return hechoOutputDTO(hechoRepository.findById(id));
     }
 
     @Override
