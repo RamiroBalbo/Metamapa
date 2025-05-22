@@ -19,7 +19,7 @@ public class HechoService implements IHechoService {
     private IHechoRepository hechoRepository;
 
     @Autowired
-    private ApiService apiService;
+    private ApiService apiService;      //TODO:Problemas para linkear fuentre proxy
 
     @Override   //TODO: NO CREO QUE LOS OVERRIDES SON NECESARIOS
     public HechoOutputDTO findById(UUID id) {
@@ -46,11 +46,12 @@ public class HechoService implements IHechoService {
         hechoOutputDTO.setOrigen(hecho.getOrigen());
 
         return hechoOutputDTO;
-    } //TODO: codigo repetido con ColeccionService, considerar pasar logica a otro lado(dentro del hecho?)
+    } //TODO: codigo repetido con ColeccionService, considerar pasar logica a otro lado(quizas un objeto maper)
 
 
     public void actualizarHechos (){
-        apiService.getAllDesastres().map(this::desastreAHecho);
+        hechoRepository.saveAll(apiService.getAllDesastres().map(this::desastreAHecho));
+
     }
 
     private Hecho desastreAHecho(ApiDesastreDTO desastre) {

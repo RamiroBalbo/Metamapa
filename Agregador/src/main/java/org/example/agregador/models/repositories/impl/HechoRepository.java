@@ -28,8 +28,10 @@ public class HechoRepository implements IHechoRepository {
 
 
     public void save(Hecho hecho) {
-        hecho.setId(UUID.randomUUID());
-        this.hechos.add(hecho);
+        this.hechos.add(hecho); //TODO: Las UUID de los hechos ya vendrian seteadas o se setean aca?
     };
 
+    public void saveAll(List<Hecho> hechos) {
+        this.hechos.addAll(hechos);
+    }
 }
