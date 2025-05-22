@@ -2,6 +2,7 @@ package org.example.fuentedinamica.models.entities;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.example.fuentedinamica.models.entities.enums.FormatosMultimedia;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -9,7 +10,7 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static org.example.fuentedinamica.models.entities.FormatosMultimedia.*;
+import static org.example.fuentedinamica.models.entities.enums.FormatosMultimedia.*;
 
 @Setter
 @Getter

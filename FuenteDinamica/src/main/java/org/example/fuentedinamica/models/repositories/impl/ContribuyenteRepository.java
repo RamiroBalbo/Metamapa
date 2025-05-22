@@ -1,6 +1,6 @@
 package org.example.fuentedinamica.models.repositories.impl;
 
-import org.example.fuentedinamica.models.entities.Contribuyente;
+import org.example.fuentedinamica.models.entities.Personas.Contribuyente;
 import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
 import org.springframework.stereotype.Repository;
 
@@ -21,11 +21,11 @@ public class ContribuyenteRepository implements IContribuyenteRepository {
     @Override
     public Contribuyente findById(UUID id) {
         return this.contribuyentes.stream().filter(contribuyente -> contribuyente.getId().equals(id)).findFirst().orElse(null);
-    };
+    }
 
     @Override
     public void save(Contribuyente contribuyente) {
         contribuyente.setId(randomUUID());
         this.contribuyentes.add(contribuyente);
-    };
+    }
 }

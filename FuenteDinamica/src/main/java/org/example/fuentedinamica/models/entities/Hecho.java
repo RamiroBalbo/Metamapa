@@ -2,6 +2,7 @@ package org.example.fuentedinamica.models.entities;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.example.fuentedinamica.models.entities.enums.Estado;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -22,6 +23,7 @@ public class Hecho {
     private Long lon;
     private LocalDate fechaDelAcontecimiento;
     private LocalDate fechaDeCarga;
+    private Estado estado;
     private UUID idContribuyente;
     private UUID idMultimedia;
 

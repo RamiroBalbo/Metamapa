@@ -1,9 +1,8 @@
 package org.example.fuentedinamica.services.impl;
 
-import lombok.Setter;
 import org.example.fuentedinamica.models.dtos.inputDTOs.MultimediaInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
-import org.example.fuentedinamica.models.entities.FormatosMultimedia;
+import org.example.fuentedinamica.models.entities.enums.FormatosMultimedia;
 import org.example.fuentedinamica.models.entities.Multimedia;
 import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.example.fuentedinamica.services.IMultimediaService;
