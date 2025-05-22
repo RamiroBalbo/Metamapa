@@ -10,6 +10,7 @@ public interface IHechoService {
 
     HechoOutputDTO create(HechoInputDTO dto) throws Exception;
     List<HechoOutputDTO> findAll() throws Exception;
+    List<HechoOutputDTO> findAllNew() throws Exception;
     HechoOutputDTO update(UUID id, HechoInputDTO dto) throws Exception;
 
 }

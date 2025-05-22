@@ -4,6 +4,7 @@ import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
 import org.example.fuentedinamica.models.entities.Hecho;
+import org.example.fuentedinamica.models.entities.enums.Estado;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,8 @@ public class HechoService implements IHechoService {
     @Override
     public HechoOutputDTO create(HechoInputDTO dto) throws Exception {
         Hecho hecho = new Hecho();
+
+        hecho.setEstado(Estado.Nuevo);
 
         hecho.setTitulo(dto.getTitulo());
         hecho.setDescripcion(dto.getDescripcion());
@@ -57,6 +60,13 @@ public class HechoService implements IHechoService {
         return hechos.stream().map(this::hechoOutputDTO).toList();
     }
 
+    //TODO: En realidad habria q usar filtros, pero todavia no esta en el enunciado
+    @Override
+    public List<HechoOutputDTO> findAllNew() throws Exception {
+
+    }
+
+    @Override
     public HechoOutputDTO update(UUID id, HechoInputDTO dto) throws Exception {
         if (dto.getIdContribuyente() == null) {
             throw new Exception("El contribuyente no está registrado");
