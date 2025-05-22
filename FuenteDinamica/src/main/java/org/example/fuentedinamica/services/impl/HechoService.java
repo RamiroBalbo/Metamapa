@@ -3,6 +3,7 @@ package org.example.fuentedinamica.services.impl;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOCreacion;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOModificacion;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
+import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
 import org.example.fuentedinamica.models.entities.Contribuyente;
 import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.models.entities.Multimedia;
@@ -20,9 +21,6 @@ public class HechoService implements IHechoService {
     private IHechoRepository hechoRepository;
 
     @Autowired
-    private IContribuyenteRepository contribuyenteRepository;
-
-    @Autowired
     private MultimediaService multimediaService;
 
     @Override
@@ -38,19 +36,12 @@ public class HechoService implements IHechoService {
 
         hecho.setFechaDeCarga(LocalDate.now());
 
-        // Contribuyente registrado
-        if (dto.getIdContribuyente() != null) {
-            Contribuyente contribuyente = this.contribuyenteRepository.findById(dto.getIdContribuyente());
-            if (contribuyente == null) {
-                throw new Exception("No existe el contribuyente con el id " + dto.getIdContribuyente());
-            }
-            hecho.setContribuyente(contribuyente);
-        }
+        hecho.setIdContribuyente(dto.getIdContribuyente());
 
         // Pasar un contenido multimedia es opcional
         if (dto.getMultimedia() != null) {
-            Multimedia multimedia = this.multimediaService.crear(dto.getMultimedia());
-            hecho.setMultimedia(multimedia);
+            MultimediaOutputDTO multimedia = this.multimediaService.crear(dto.getMultimedia());
+            hecho.setIdMultimedia(multimedia.getId());
         }
 
         this.hechoRepository.save(hecho);
@@ -59,13 +50,13 @@ public class HechoService implements IHechoService {
     }
 
     public HechoOutputDTO actualizar(HechoInputDTOModificacion dto) throws Exception {
+        if (dto.getIdContribuyente() == null) {
+            throw new Exception("El contribuyente no está registrado");
+        }
+
         Hecho hecho = this.hechoRepository.findById(dto.getId());
         if (hecho == null) {
             throw new Exception("No existe el hecho con el id " + dto.getId());
-        }
-
-        if (dto.getIdContribuyente() == null) {
-            throw new Exception("El contribuyente no está registrado");
         }
 
         if (!hecho.esValidoModificarlo()) {
@@ -78,6 +69,7 @@ public class HechoService implements IHechoService {
         if (dto.getFechaDelAcontecimiento() != null) hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
         if (dto.getLon() != null) hecho.setLon(dto.getLon());
         if (dto.getLat() != null) hecho.setLat(dto.getLat());
+        if (dto.getIdMultimedia() != null) hecho.setIdMultimedia(dto.getIdMultimedia());
 
         hechoRepository.update(hecho);
 
@@ -87,7 +79,6 @@ public class HechoService implements IHechoService {
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
         HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
         hechoOutputDTO.setId(hecho.getId());
-        hechoOutputDTO.setIdContribuyente(hecho.getContribuyente().getId());
         hechoOutputDTO.setTitulo(hecho.getTitulo());
         hechoOutputDTO.setDescripcion(hecho.getDescripcion());
         hechoOutputDTO.setCategoria(hecho.getCategoria());
@@ -95,7 +86,8 @@ public class HechoService implements IHechoService {
         hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
         hechoOutputDTO.setLat(hecho.getLat());
         hechoOutputDTO.setLon(hecho.getLon());
-        hechoOutputDTO.setIdMultimedia(hecho.getMultimedia().getId());
+        hechoOutputDTO.setIdContribuyente(hecho.getIdContribuyente());
+        hechoOutputDTO.setIdMultimedia(hecho.getIdMultimedia());
 
         return hechoOutputDTO;
     }

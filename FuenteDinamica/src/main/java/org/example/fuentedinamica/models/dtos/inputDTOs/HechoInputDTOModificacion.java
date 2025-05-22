@@ -13,12 +13,12 @@ import java.util.UUID;
 @Data
 public class HechoInputDTOModificacion {
     private UUID id;
-    private UUID idContribuyente;
     private String titulo;
     private String descripcion;
     private String categoria;
     private LocalDate fechaDelAcontecimiento;
     private Long lat;
     private Long lon;
-    private Multimedia multimedia;
+    private UUID idContribuyente;
+    private UUID idMultimedia;
 }

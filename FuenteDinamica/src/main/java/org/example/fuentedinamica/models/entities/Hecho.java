@@ -22,9 +22,8 @@ public class Hecho {
     private Long lon;
     private LocalDate fechaDelAcontecimiento;
     private LocalDate fechaDeCarga;
-    private Contribuyente contribuyente;
-    private Multimedia multimedia;
-    private Boolean hechoDenunciado;
+    private UUID idContribuyente;
+    private UUID idMultimedia;
 
     public Boolean esValidoModificarlo() throws Exception {
         LocalDate hoy = LocalDate.now();
