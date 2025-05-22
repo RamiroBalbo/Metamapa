@@ -1,9 +1,11 @@
 package org.example.agregador.services.impl;
 
+import org.example.agregador.models.dtos.inputDTOs.ApiDesastreDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IHechoService;
+import org.example.fuenteproxy.services.ApiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +17,9 @@ public class HechoService implements IHechoService {
 
     @Autowired
     private IHechoRepository hechoRepository;
+
+    @Autowired
+    private ApiService apiService;
 
     @Override   //TODO: NO CREO QUE LOS OVERRIDES SON NECESARIOS
     public HechoOutputDTO findById(UUID id) {
@@ -42,4 +47,23 @@ public class HechoService implements IHechoService {
 
         return hechoOutputDTO;
     } //TODO: codigo repetido con ColeccionService, considerar pasar logica a otro lado(dentro del hecho?)
+
+
+    public void actualizarHechos (){
+        apiService.getAllDesastres().map(this::desastreAHecho);
+    }
+
+    private Hecho desastreAHecho(ApiDesastreDTO desastre) {
+        Hecho hecho = new Hecho();
+        hecho.setTitulo(desastre.getTitulo());
+        hecho.setDescripcion(desastre.getDescripcion());
+        hecho.setCategoria(desastre.getCategoria());
+        hecho.setLat(desastre.getLatitud());
+        hecho.setLon(desastre.getLongitud());
+        hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
+
+        return hecho;
+    }
+
+
 }
