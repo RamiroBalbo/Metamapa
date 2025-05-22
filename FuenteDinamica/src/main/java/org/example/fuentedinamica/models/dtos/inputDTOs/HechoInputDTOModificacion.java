@@ -20,5 +20,5 @@ public class HechoInputDTOModificacion {
     private Long lat;
     private Long lon;
     private UUID idContribuyente;
-    private UUID idMultimedia;
+    private MultimediaInputDTO multimedia;
 }

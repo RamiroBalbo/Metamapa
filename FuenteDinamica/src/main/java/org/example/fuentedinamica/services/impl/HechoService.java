@@ -69,7 +69,7 @@ public class HechoService implements IHechoService {
         if (dto.getFechaDelAcontecimiento() != null) hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
         if (dto.getLon() != null) hecho.setLon(dto.getLon());
         if (dto.getLat() != null) hecho.setLat(dto.getLat());
-        if (dto.getIdMultimedia() != null) hecho.setIdMultimedia(dto.getIdMultimedia());
+        //TODO: quizas hacer que se pueda actualizar contenido multimedia. Tendria que agregar un update en MultimediaService.
 
         hechoRepository.update(hecho);
 
