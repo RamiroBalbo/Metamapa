@@ -20,6 +20,11 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
+    public List<Hecho> findAll() {
+        return this.hechos;
+    }
+
+    @Override
     public Hecho findById(UUID id) {
         return this.hechos.stream().filter(hecho -> hecho.getId().equals(id)).findFirst().orElse(null);
     }

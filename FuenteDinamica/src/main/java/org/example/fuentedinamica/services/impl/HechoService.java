@@ -1,19 +1,17 @@
 package org.example.fuentedinamica.services.impl;
 
-import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOCreacion;
-import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOModificacion;
+import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
-import org.example.fuentedinamica.models.entities.Contribuyente;
 import org.example.fuentedinamica.models.entities.Hecho;
-import org.example.fuentedinamica.models.entities.Multimedia;
-import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 public class HechoService implements IHechoService {
@@ -24,7 +22,7 @@ public class HechoService implements IHechoService {
     private MultimediaService multimediaService;
 
     @Override
-    public HechoOutputDTO crear(HechoInputDTOCreacion dto) throws Exception {
+    public HechoOutputDTO create(HechoInputDTO dto) throws Exception {
         Hecho hecho = new Hecho();
 
         hecho.setTitulo(dto.getTitulo());
@@ -49,14 +47,24 @@ public class HechoService implements IHechoService {
         return hechoOutputDTO(hecho);
     }
 
-    public HechoOutputDTO actualizar(HechoInputDTOModificacion dto) throws Exception {
+    @Override
+    public List<HechoOutputDTO> findAll() throws Exception {
+        List<Hecho> hechos = this.hechoRepository.findAll();
+        if (hechos == null) {
+            throw new Exception("No se encontraron hechos");
+        }
+
+        return hechos.stream().map(this::hechoOutputDTO).toList();
+    }
+
+    public HechoOutputDTO update(UUID id, HechoInputDTO dto) throws Exception {
         if (dto.getIdContribuyente() == null) {
             throw new Exception("El contribuyente no está registrado");
         }
 
-        Hecho hecho = this.hechoRepository.findById(dto.getId());
+        Hecho hecho = this.hechoRepository.findById(id);
         if (hecho == null) {
-            throw new Exception("No existe el hecho con el id " + dto.getId());
+            throw new Exception("No existe el hecho con el id " + id);
         }
 
         if (!hecho.esValidoModificarlo()) {

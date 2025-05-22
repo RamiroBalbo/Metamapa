@@ -10,7 +10,7 @@ import java.util.UUID;
 @Data
 @Setter
 @Getter
-public class HechoInputDTOCreacion {
+public class HechoInputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
