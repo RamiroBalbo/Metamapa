@@ -15,7 +15,7 @@ public class MultimediaService implements IMultimediaService {
     private IMultimediaRepository multimediaRepository;
 
     @Override
-    public MultimediaOutputDTO crear(MultimediaInputDTO dto) throws Exception {
+    public MultimediaOutputDTO create(MultimediaInputDTO dto) throws Exception {
         Multimedia multimedia = new Multimedia();
 
         multimedia.setTamanioKB(multimedia.getTamanioKB());
