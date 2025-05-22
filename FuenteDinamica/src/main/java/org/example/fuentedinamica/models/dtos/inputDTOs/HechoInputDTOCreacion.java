@@ -11,11 +11,12 @@ import java.util.UUID;
 @Setter
 @Getter
 public class HechoInputDTOCreacion {
-    private UUID idContribuyente;
     private String titulo;
     private String descripcion;
     private String categoria;
     private LocalDate fechaDelAcontecimiento;
     private Long lat;
     private Long lon;
+    private UUID idContribuyente;
+    private MultimediaInputDTO multimedia;
 }

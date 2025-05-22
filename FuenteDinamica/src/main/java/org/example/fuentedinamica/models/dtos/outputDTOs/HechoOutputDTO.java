@@ -10,7 +10,6 @@ import java.util.UUID;
 @Setter
 public class HechoOutputDTO {
     private UUID id;
-    private UUID idContribuyente;
     private String titulo;
     private String descripcion;
     private String categoria;
@@ -18,5 +17,7 @@ public class HechoOutputDTO {
     private LocalDate fechaDeCarga;
     private Long lat;
     private Long lon;
+    private UUID idContribuyente;
+    private UUID idMultimedia;
 
 }

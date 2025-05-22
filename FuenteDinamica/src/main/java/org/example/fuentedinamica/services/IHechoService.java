@@ -6,7 +6,7 @@ import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 
 public interface IHechoService {
 
-    HechoOutputDTO crear(HechoInputDTOCreacion hechoInputDTOCreacion) throws Exception;
-    HechoOutputDTO actualizar(HechoInputDTOModificacion hechoInputDTO) throws Exception;
+    HechoOutputDTO crear(HechoInputDTOCreacion dto) throws Exception;
+    HechoOutputDTO actualizar(HechoInputDTOModificacion dto) throws Exception;
 
 }

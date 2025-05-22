@@ -11,11 +11,10 @@ import java.util.UUID;
 @Getter
 @Setter
 public class Hecho {
+    //TODO: Moverlo a un config.properties
     private static final long DIAS_PARA_MODIFICAR = 7;
 
     private UUID id;
-    private Contribuyente contribuyente;
-    private List<String> etiquetas;
     private String titulo;
     private String descripcion;
     private String categoria;
@@ -23,6 +22,8 @@ public class Hecho {
     private Long lon;
     private LocalDate fechaDelAcontecimiento;
     private LocalDate fechaDeCarga;
+    private Contribuyente contribuyente;
+    private Multimedia multimedia;
     private Boolean hechoDenunciado;
 
     public Boolean esValidoModificarlo() throws Exception {

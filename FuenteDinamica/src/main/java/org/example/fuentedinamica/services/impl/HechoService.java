@@ -5,6 +5,7 @@ import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOModificacio
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.entities.Contribuyente;
 import org.example.fuentedinamica.models.entities.Hecho;
+import org.example.fuentedinamica.models.entities.Multimedia;
 import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.services.IHechoService;
@@ -20,6 +21,9 @@ public class HechoService implements IHechoService {
 
     @Autowired
     private IContribuyenteRepository contribuyenteRepository;
+
+    @Autowired
+    private MultimediaService multimediaService;
 
     @Override
     public HechoOutputDTO crear(HechoInputDTOCreacion dto) throws Exception {
@@ -39,6 +43,12 @@ public class HechoService implements IHechoService {
             throw new Exception("No existe el contribuyente con el id " + dto.getIdContribuyente());
         }
         hecho.setContribuyente(contribuyente);
+
+        // Pasar un contenido multimedia es opcional
+        if (dto.getMultimedia() != null) {
+            Multimedia multimedia = multimediaService.crear(dto.getMultimedia());
+            hecho.setMultimedia(multimedia);
+        }
 
         this.hechoRepository.save(hecho);
 
@@ -78,6 +88,7 @@ public class HechoService implements IHechoService {
         hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
         hechoOutputDTO.setLat(hecho.getLat());
         hechoOutputDTO.setLon(hecho.getLon());
+        hechoOutputDTO.setIdMultimedia(hecho.getMultimedia().getId());
 
         return hechoOutputDTO;
     }
