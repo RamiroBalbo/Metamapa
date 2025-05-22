@@ -49,7 +49,7 @@ public class HechoService implements IHechoService {
 
         // Pasar un contenido multimedia es opcional
         if (dto.getMultimedia() != null) {
-            Multimedia multimedia = multimediaService.crear(dto.getMultimedia());
+            Multimedia multimedia = this.multimediaService.crear(dto.getMultimedia());
             hecho.setMultimedia(multimedia);
         }
 
