@@ -61,6 +61,10 @@ public class HechoService implements IHechoService {
             throw new Exception("No existe el hecho con el id " + dto.getId());
         }
 
+        if (dto.getIdContribuyente() == null) {
+            throw new Exception("El contribuyente no está registrado");
+        }
+
         if (!hecho.esValidoModificarlo()) {
             throw new Exception("Ya se paso el tiempo de validez para modificar");
         }
