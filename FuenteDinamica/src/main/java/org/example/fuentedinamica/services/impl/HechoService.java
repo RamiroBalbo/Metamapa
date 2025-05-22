@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class HechoService implements IHechoService {
@@ -63,7 +64,18 @@ public class HechoService implements IHechoService {
     //TODO: En realidad habria q usar filtros, pero todavia no esta en el enunciado
     @Override
     public List<HechoOutputDTO> findAllNew() throws Exception {
+        List<Hecho> hechos = this.hechoRepository.findAll();
+        if (hechos == null) {
+            throw new Exception("No se encontraron hechos");
+        }
 
+        List<Hecho> hechosNuevos = hechos.stream()
+                .filter(hecho -> hecho.getEstado() == Estado.Nuevo)
+                .peek(hecho -> hecho.setEstado(Estado.Consultado))
+                .toList();
+
+        //TODO: Falta crear el cambioEstado
+        return hechosNuevos.stream().map(this::hechoOutputDTO).toList();
     }
 
     @Override
