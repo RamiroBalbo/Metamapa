@@ -38,11 +38,14 @@ public class HechoService implements IHechoService {
 
         hecho.setFechaDeCarga(LocalDate.now());
 
-        Contribuyente contribuyente = this.contribuyenteRepository.findById(dto.getIdContribuyente());
-        if (contribuyente == null) {
-            throw new Exception("No existe el contribuyente con el id " + dto.getIdContribuyente());
+        // Contribuyente registrado
+        if (dto.getIdContribuyente() != null) {
+            Contribuyente contribuyente = this.contribuyenteRepository.findById(dto.getIdContribuyente());
+            if (contribuyente == null) {
+                throw new Exception("No existe el contribuyente con el id " + dto.getIdContribuyente());
+            }
+            hecho.setContribuyente(contribuyente);
         }
-        hecho.setContribuyente(contribuyente);
 
         // Pasar un contenido multimedia es opcional
         if (dto.getMultimedia() != null) {
