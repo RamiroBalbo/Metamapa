@@ -9,4 +9,5 @@ public interface IColeccionesRepository {
     public void save(Coleccion coleccion);
     public Coleccion findById(UUID id);
     public List<Coleccion> findAll();
+    public void update(UUID id);
 }
