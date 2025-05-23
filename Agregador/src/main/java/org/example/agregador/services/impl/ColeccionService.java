@@ -11,6 +11,7 @@ import org.example.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -58,26 +59,25 @@ public class ColeccionService implements IColeccionService {
         hechoOutputDTO.setOrigen(hecho.getOrigen());
 
         return hechoOutputDTO;
-    } //TODO: codigo repetido con HechoService, considerar pasar logica a otro lado(dentro del hecho?)
+    } //TODO: codigo repetido con HechoService, considerar pasar logica a otro lado
+
+    public void updateAll(List<Hecho> hechos){
+        coleccionRepository.findAll().forEach(coleccion -> update(coleccion, hechos) );
+    }
 
     @Override
     public void update(Coleccion coleccion, List<Hecho> hechos) {
-        for (Hecho hecho : hechos) {
-            if(!coleccion.getHechos().contains(hecho)){         //TODO: Usar los filtros
-                coleccion.getHechos().add(hecho);
-            }
-        }
+        List<Hecho> hechosCopia = new ArrayList<>(hechos);
+
+        coleccion.getCriteriosDePertenencia().forEach(pertenencia -> pertenencia.aplicarFiltro(hechosCopia));
+        coleccion.getHechos().addAll(hechosCopia);
     }
 
     @Override
     public ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO) {
         Coleccion coleccion = new Coleccion(coleccionInputDTO.getTituloColeccion(),coleccionInputDTO.getDescripcionColeccion());
         
-        List<Hecho> hechos = hechoRepository.findAll();
-        
-        for (Hecho hecho : hechos) {
-            coleccion.getHechos().add(hecho);
-        }
+        update (coleccion, hechoRepository.findAll());
 
         return coleccionOutputDTO(coleccion);
     }

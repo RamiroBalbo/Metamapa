@@ -1,10 +1,11 @@
 package org.example.agregador.models.entities;
 
 
-import domain.filtro.Filtro;
+
 import domain.fuente.FuenteEstatica;
 import lombok.Getter;
 import lombok.Setter;
+import org.example.agregador.models.entities.filtro.Filtro;
 
 import java.util.ArrayList;
 import java.util.List;
