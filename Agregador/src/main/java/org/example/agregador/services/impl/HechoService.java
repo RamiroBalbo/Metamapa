@@ -4,6 +4,7 @@ import org.example.agregador.models.dtos.inputDTOs.ApiDesastreDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.IHechoRepository;
+import org.example.agregador.services.IColeccionService;
 import org.example.agregador.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,9 @@ public class HechoService implements IHechoService {
 
     @Autowired
     private IHechoRepository hechoRepository;
+    @Autowired
+    private IColeccionService coleccionService;
+
     private WebClient webClient;
 
     @Autowired
@@ -55,7 +59,10 @@ public class HechoService implements IHechoService {
 
 
     public void actualizarHechos () {
-
+        List<Hecho> hechosNuevos = traerHechosNuevos();
+        hechoRepository.saveAll(hechosNuevos);
+        
+        coleccionService.updateAll(hechosNuevos);
     }
 
     private List<Hecho> traerHechosNuevos () {
