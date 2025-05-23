@@ -5,17 +5,18 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
-@Getter
-@Setter
 @Data
-public class HechoInputDTOModificacion {
-    private Long id;
-    private Long idContribuyente;
+@Setter
+@Getter
+public class HechoInputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
     private LocalDate fechaDelAcontecimiento;
     private Long lat;
     private Long lon;
+    private UUID idContribuyente;
+    private MultimediaInputDTO multimedia;
 }
