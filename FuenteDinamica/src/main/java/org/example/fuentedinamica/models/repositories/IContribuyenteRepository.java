@@ -1,11 +1,10 @@
 package org.example.fuentedinamica.models.repositories;
 
-import org.example.fuentedinamica.models.entities.Contribuyente;
-import org.example.fuentedinamica.models.entities.Hecho;
+import org.example.fuentedinamica.models.entities.Personas.Contribuyente;
 
-import java.util.List;
+import java.util.UUID;
 
 public interface IContribuyenteRepository {
-    public Contribuyente findById(Long id);
+    public Contribuyente findById(UUID id);
     public void save(Contribuyente contribuyente);
 }

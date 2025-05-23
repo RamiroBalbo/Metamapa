@@ -1,17 +1,17 @@
 package org.example.fuentedinamica.services.impl;
 
-import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOCreacion;
-import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOModificacion;
+import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
+import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
 import org.example.fuentedinamica.models.entities.Hecho;
-import org.example.fuentedinamica.models.entities.Origen;
-import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 public class HechoService implements IHechoService {
@@ -19,49 +19,74 @@ public class HechoService implements IHechoService {
     private IHechoRepository hechoRepository;
 
     @Autowired
-    private IContribuyenteRepository contribuyenteRepository;
+    private MultimediaService multimediaService;
 
     @Override
-    public HechoOutputDTO crear(HechoInputDTOCreacion hechoInputDTO) throws Exception {
-        var hecho = new Hecho();
+    public HechoOutputDTO create(HechoInputDTO dto) throws Exception {
+        Hecho hecho = new Hecho();
 
-        hecho.setTitulo(hechoInputDTO.getTitulo());
-        hecho.setDescripcion(hechoInputDTO.getDescripcion());
-        hecho.setCategoria(hechoInputDTO.getCategoria());
-        hecho.setFechaDelAcontecimiento(hechoInputDTO.getFechaDelAcontecimiento());
-        hecho.setLon(hechoInputDTO.getLon());
-        hecho.setLat(hechoInputDTO.getLat());
+        hecho.setTitulo(dto.getTitulo());
+        hecho.setDescripcion(dto.getDescripcion());
+        hecho.setCategoria(dto.getCategoria());
+        hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
+        hecho.setLon(dto.getLon());
+        hecho.setLat(dto.getLat());
 
         hecho.setFechaDeCarga(LocalDate.now());
-        hecho.setOrigen(Origen.contribuyente);
 
-        var contribuyente = this.contribuyenteRepository.findById(hechoInputDTO.getIdContribuyente());
-        if (contribuyente == null) {
-            throw new Exception("No existe el contribuyente con el id " + hechoInputDTO.getIdContribuyente());
+        hecho.setIdContribuyente(dto.getIdContribuyente());
+
+        // Pasar un contenido multimedia es opcional
+        if (dto.getMultimedia() != null) {
+            MultimediaOutputDTO multimedia = this.multimediaService.create(dto.getMultimedia());
+            hecho.setIdMultimedia(multimedia.getId());
         }
-        hecho.setContribuyente(contribuyente);
 
         this.hechoRepository.save(hecho);
 
         return hechoOutputDTO(hecho);
     }
 
-    public HechoOutputDTO actualizar(HechoInputDTOModificacion hechoInputDTO) throws Exception {
-        var hecho = this.hechoRepository.findById(hechoInputDTO.getId());
+    //TODO: En realidad en el findAll habria q usar filtros quizas, ver en un futuro
+    @Override
+    public List<HechoOutputDTO> findAll() throws Exception {
+        List<Hecho> hechos = this.hechoRepository.findAll();
+        if (hechos == null) {
+            throw new Exception("No se encontraron hechos");
+        }
+
+        List<Hecho> hechosNuevos = hechos.stream()
+                .filter(hecho -> hecho.getConsultado() == false)
+                .peek(hecho -> hecho.setConsultado(true))
+                .toList();
+
+        return hechosNuevos.stream().map(this::hechoOutputDTO).toList();
+    }
+
+    @Override
+    public HechoOutputDTO update(UUID id, HechoInputDTO dto) throws Exception {
+        if (dto.getIdContribuyente() == null) {
+            throw new Exception("El contribuyente no está registrado");
+        }
+
+        Hecho hecho = this.hechoRepository.findById(id);
         if (hecho == null) {
-            throw new Exception("No existe el hecho con el id " + hechoInputDTO.getId());
+            throw new Exception("No existe el hecho con el id " + id);
         }
 
         if (!hecho.esValidoModificarlo()) {
             throw new Exception("Ya se paso el tiempo de validez para modificar");
         }
 
-        hecho.setTitulo(hechoInputDTO.getTitulo());
-        hecho.setDescripcion(hechoInputDTO.getDescripcion());
-        hecho.setCategoria(hechoInputDTO.getCategoria());
-        hecho.setFechaDelAcontecimiento(hechoInputDTO.getFechaDelAcontecimiento());
-        hecho.setLon(hechoInputDTO.getLon());
-        hecho.setLat(hechoInputDTO.getLat());
+        if (dto.getTitulo() != null) hecho.setTitulo(dto.getTitulo());
+        if (dto.getDescripcion() != null) hecho.setDescripcion(dto.getDescripcion());
+        if (dto.getCategoria() != null) hecho.setCategoria(dto.getCategoria());
+        if (dto.getFechaDelAcontecimiento() != null) hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
+        if (dto.getLon() != null) hecho.setLon(dto.getLon());
+        if (dto.getLat() != null) hecho.setLat(dto.getLat());
+        //TODO: quizas hacer que se pueda actualizar contenido multimedia. Tendria que agregar un update en MultimediaService.
+
+        hechoRepository.update(hecho);
 
         return hechoOutputDTO(hecho);
     }
@@ -69,7 +94,6 @@ public class HechoService implements IHechoService {
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
         HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
         hechoOutputDTO.setId(hecho.getId());
-        hechoOutputDTO.setIdContribuyente(hecho.getContribuyente().getId());
         hechoOutputDTO.setTitulo(hecho.getTitulo());
         hechoOutputDTO.setDescripcion(hecho.getDescripcion());
         hechoOutputDTO.setCategoria(hecho.getCategoria());
@@ -77,7 +101,8 @@ public class HechoService implements IHechoService {
         hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
         hechoOutputDTO.setLat(hecho.getLat());
         hechoOutputDTO.setLon(hecho.getLon());
-        hechoOutputDTO.setOrigen(hecho.getOrigen());
+        hechoOutputDTO.setIdContribuyente(hecho.getIdContribuyente());
+        hechoOutputDTO.setIdMultimedia(hecho.getIdMultimedia());
 
         return hechoOutputDTO;
     }

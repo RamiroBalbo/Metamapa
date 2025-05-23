@@ -1,12 +1,15 @@
 package org.example.fuentedinamica.services;
 
-import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOCreacion;
-import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTOModificacion;
+import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
+
+import java.util.List;
+import java.util.UUID;
 
 public interface IHechoService {
 
-    HechoOutputDTO crear(HechoInputDTOCreacion hechoInputDTOCreacion) throws Exception;
-    HechoOutputDTO actualizar(HechoInputDTOModificacion hechoInputDTO) throws Exception;
+    HechoOutputDTO create(HechoInputDTO dto) throws Exception;
+    List<HechoOutputDTO> findAll() throws Exception;
+    HechoOutputDTO update(UUID id, HechoInputDTO dto) throws Exception;
 
 }
