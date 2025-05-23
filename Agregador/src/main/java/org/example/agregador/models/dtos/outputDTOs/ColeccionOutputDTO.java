@@ -13,5 +13,4 @@ public class ColeccionOutputDTO {
     private String TituloColeccion;
     private String DescripcionColeccion;
     private List<HechoOutputDTO> Hechos;
-
 }

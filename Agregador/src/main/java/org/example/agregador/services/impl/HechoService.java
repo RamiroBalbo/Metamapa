@@ -5,9 +5,9 @@ import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IHechoService;
-import org.example.fuenteproxy.services.ApiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,9 +17,14 @@ public class HechoService implements IHechoService {
 
     @Autowired
     private IHechoRepository hechoRepository;
+    private WebClient webClient;
 
     @Autowired
-    private ApiService apiService;      //TODO:Problemas para linkear fuentre proxy
+    public HechoService(WebClient.Builder webClientBuilder, IHechoRepository hechoRepository) {
+        this.webClient = webClientBuilder.baseUrl("http://localhost:8081").build();
+        this.hechoRepository = hechoRepository;
+    }
+
 
     @Override   //TODO: NO CREO QUE LOS OVERRIDES SON NECESARIOS
     public HechoOutputDTO findById(UUID id) {
@@ -49,9 +54,24 @@ public class HechoService implements IHechoService {
     } //TODO: codigo repetido con ColeccionService, considerar pasar logica a otro lado(quizas un objeto maper)
 
 
-    public void actualizarHechos (){
-        hechoRepository.saveAll(apiService.getAllDesastres().map(this::desastreAHecho));
+    public void actualizarHechos () {
 
+    }
+
+    private List<Hecho> traerHechosNuevos () {
+        List<ApiDesastreDTO> desastres = webClient.get()
+                .uri("/api/desastres")
+                .retrieve()
+                .bodyToFlux(ApiDesastreDTO.class)
+                .collectList()
+                .block();
+
+        List<Hecho> hechos = null;
+        if (desastres != null) {
+            hechos = desastres.stream().map(this::desastreAHecho).toList();
+        }
+
+        return hechos;
     }
 
     private Hecho desastreAHecho(ApiDesastreDTO desastre) {

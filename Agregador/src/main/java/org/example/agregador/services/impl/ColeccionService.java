@@ -1,10 +1,12 @@
 package org.example.agregador.services.impl;
 
+import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.IColeccionesRepository;
+import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,8 @@ public class ColeccionService implements IColeccionService {
 
     @Autowired
     private IColeccionesRepository coleccionRepository;
+    @Autowired
+    private IHechoRepository hechoRepository;
 
     public ColeccionOutputDTO findById(UUID id){
         return coleccionOutputDTO(coleccionRepository.findById(id));
@@ -55,4 +59,26 @@ public class ColeccionService implements IColeccionService {
 
         return hechoOutputDTO;
     } //TODO: codigo repetido con HechoService, considerar pasar logica a otro lado(dentro del hecho?)
+
+    @Override
+    public void update(Coleccion coleccion, List<Hecho> hechos) {
+        for (Hecho hecho : hechos) {
+            if(!coleccion.getHechos().contains(hecho)){         //TODO: Usar los filtros
+                coleccion.getHechos().add(hecho);
+            }
+        }
+    }
+
+    @Override
+    public ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO) {
+        Coleccion coleccion = new Coleccion(coleccionInputDTO.getTituloColeccion(),coleccionInputDTO.getDescripcionColeccion());
+        
+        List<Hecho> hechos = hechoRepository.findAll();
+        
+        for (Hecho hecho : hechos) {
+            coleccion.getHechos().add(hecho);
+        }
+
+        return coleccionOutputDTO(coleccion);
+    }
 }
