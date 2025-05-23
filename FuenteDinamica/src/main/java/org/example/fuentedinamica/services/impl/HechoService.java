@@ -4,7 +4,6 @@ import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
 import org.example.fuentedinamica.models.entities.Hecho;
-import org.example.fuentedinamica.models.entities.enums.Estado;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +12,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 public class HechoService implements IHechoService {
@@ -26,8 +24,6 @@ public class HechoService implements IHechoService {
     @Override
     public HechoOutputDTO create(HechoInputDTO dto) throws Exception {
         Hecho hecho = new Hecho();
-
-        hecho.setEstado(Estado.Nuevo);
 
         hecho.setTitulo(dto.getTitulo());
         hecho.setDescripcion(dto.getDescripcion());
@@ -42,7 +38,7 @@ public class HechoService implements IHechoService {
 
         // Pasar un contenido multimedia es opcional
         if (dto.getMultimedia() != null) {
-            MultimediaOutputDTO multimedia = this.multimediaService.crear(dto.getMultimedia());
+            MultimediaOutputDTO multimedia = this.multimediaService.create(dto.getMultimedia());
             hecho.setIdMultimedia(multimedia.getId());
         }
 
@@ -51,6 +47,7 @@ public class HechoService implements IHechoService {
         return hechoOutputDTO(hecho);
     }
 
+    //TODO: En realidad en el findAll habria q usar filtros quizas, ver en un futuro
     @Override
     public List<HechoOutputDTO> findAll() throws Exception {
         List<Hecho> hechos = this.hechoRepository.findAll();
@@ -58,23 +55,11 @@ public class HechoService implements IHechoService {
             throw new Exception("No se encontraron hechos");
         }
 
-        return hechos.stream().map(this::hechoOutputDTO).toList();
-    }
-
-    //TODO: En realidad habria q usar filtros, pero todavia no esta en el enunciado
-    @Override
-    public List<HechoOutputDTO> findAllNew() throws Exception {
-        List<Hecho> hechos = this.hechoRepository.findAll();
-        if (hechos == null) {
-            throw new Exception("No se encontraron hechos");
-        }
-
         List<Hecho> hechosNuevos = hechos.stream()
-                .filter(hecho -> hecho.getEstado() == Estado.Nuevo)
-                .peek(hecho -> hecho.setEstado(Estado.Consultado))
+                .filter(hecho -> hecho.getConsultado() == false)
+                .peek(hecho -> hecho.setConsultado(true))
                 .toList();
 
-        //TODO: Falta crear el cambioEstado
         return hechosNuevos.stream().map(this::hechoOutputDTO).toList();
     }
 

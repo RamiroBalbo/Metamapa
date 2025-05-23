@@ -14,6 +14,7 @@ import static org.example.fuentedinamica.models.entities.enums.FormatosMultimedi
 
 @Setter
 @Getter
+//TODO: Deberian guardarse en una nube y pasar la ruta en el OutputDTO
 public class Multimedia {
     //TODO: Moverlo a un config.properties
     private static final Long TAMANIO_MAX_KB = 5000L;

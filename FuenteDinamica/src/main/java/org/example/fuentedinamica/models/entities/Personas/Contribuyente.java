@@ -9,7 +9,11 @@ import java.util.UUID;
 
 @Getter
 @Setter
-public class Contribuyente extends Persona {
+public class Contribuyente {
+    protected UUID id;
+    protected String nombre;
+    protected String apellido;
+    protected LocalDate fechaNacimiento;
 
     public Contribuyente() {
         this.nombre = "Anonimo";
