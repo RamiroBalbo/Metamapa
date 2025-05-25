@@ -7,6 +7,7 @@ import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
 import org.example.agregador.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -57,11 +58,11 @@ public class HechoService implements IHechoService {
         return hechoOutputDTO;
     } //TODO: codigo repetido con ColeccionService, considerar pasar logica a otro lado(quizas un objeto maper)
 
-
+    @Scheduled(cron = "0 0 * * * *")
     public void actualizarHechos () {
         List<Hecho> hechosNuevos = traerHechosNuevos();
         hechoRepository.saveAll(hechosNuevos);
-        
+
         coleccionService.updateAll(hechosNuevos);
     }
 
