@@ -8,4 +8,5 @@ import java.util.UUID;
 public interface IHechoService {
     HechoOutputDTO findById(UUID id);
     List<HechoOutputDTO> findAll();
+    void denunciarHecho();
 }
