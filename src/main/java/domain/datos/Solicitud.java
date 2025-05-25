@@ -17,9 +17,9 @@ public class Solicitud {
     private Estado estado;
     private Contribuyente contribuyente;
     private LocalDate fechaResolucion;
-    private EstadoSolicitud registroDeCambio;
+    private CambioDeEstadoDeSolicitud registroDeCambio;
 
-    public Solicitud(UUID hechoId ,String descripcion, Estado estadoAct,Contribuyente contribuyente) {
+    public Solicitud(UUID hechoId,String descripcion, Estado estadoAct,Contribuyente contribuyente) {
         this.hechoId = hechoId;
         this.descripcion = descripcion;
         this.estado = estadoAct;
