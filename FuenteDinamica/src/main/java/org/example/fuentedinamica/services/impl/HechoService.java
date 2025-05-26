@@ -88,7 +88,7 @@ public class HechoService implements IHechoService {
             throw new Exception("No existe el hecho con el id " + id);
         }
 
-        if (!hecho.esValidoModificarlo()) {
+        if (!hecho.modificacionPermitida()) {
             throw new Exception("Ya se paso el tiempo de validez para modificar");
         }
 

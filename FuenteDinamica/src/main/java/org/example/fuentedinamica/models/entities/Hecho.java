@@ -30,7 +30,7 @@ public class Hecho {
         this.consultado = false;
     }
 
-    public Boolean esValidoModificarlo() throws Exception {
+    public Boolean modificacionPermitida() throws Exception {
         LocalDate hoy = LocalDate.now();
         long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, hoy);
 
