@@ -27,6 +27,8 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
         Solicitud solicitud = solicitudRepository.findById(solicitudId);
 
         cambioDeEstadoRepository.save(CambioDeEstadoDeSolicitud(cambioDTO, solicitud));
+
+        //TODO: modificar el hecho tambien
         
     }
 

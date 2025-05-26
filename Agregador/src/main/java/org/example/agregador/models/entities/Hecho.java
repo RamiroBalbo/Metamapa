@@ -2,6 +2,7 @@ package org.example.agregador.models.entities;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.example.agregador.models.entities.Personas.Contribuyente;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;

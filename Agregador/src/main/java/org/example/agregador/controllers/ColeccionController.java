@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+//TODO: HACER LOS OTROS CONTROLLERS
+
 @RestController
 @RequestMapping("/api/colecciones")
 @CrossOrigin(origins = "http://localhost:3000")

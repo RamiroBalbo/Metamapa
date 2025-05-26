@@ -25,7 +25,15 @@ public class SolicitudService implements ISolicitudService {
     public void cargarDenuncia(SolicitudDTO solicitudDTO) {
 
         Solicitud solicitud = this.Solicitud(solicitudDTO);
-        solicitudRepository.save(solicitud);
+
+        try {
+            if (solicitud.descripccionValida()){
+                solicitudRepository.save(solicitud);
+            }
+        }catch (Exception e){
+            System.err.println("Error: " + e.getMessage());
+        }
+
 
     }
 
