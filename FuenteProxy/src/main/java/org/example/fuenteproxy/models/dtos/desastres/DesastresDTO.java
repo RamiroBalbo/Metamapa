@@ -1,11 +1,11 @@
-package org.example.fuenteproxy.models;
+package org.example.fuenteproxy.models.dtos.desastres;
 
 import lombok.Getter;
 
 import java.time.LocalDate;
 
 @Getter
-public class ApiDesastreDTO {
+public class DesastresDTO {
     String titulo;
     String descripcion;
     String categoria;
