@@ -20,7 +20,6 @@ public class Solicitud {
     private Estado estado;
     private Contribuyente contribuyente;
     private LocalDate fechaResolucion;
-    private CambioDeEstadoDeSolicitud registroDeCambio;
     private UUID solicitudId;
 
     public Boolean descripccionValida() throws Exception {

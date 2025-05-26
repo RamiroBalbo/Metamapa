@@ -62,22 +62,14 @@ public class ColeccionService implements IColeccionService {
     } //TODO: codigo repetido con HechoService, considerar pasar logica a otro lado
 
     public void updateAll(List<Hecho> hechos){
-        coleccionRepository.findAll().forEach(coleccion -> update(coleccion, hechos) );
-    }
-
-    @Override
-    public void update(Coleccion coleccion, List<Hecho> hechos) {
-        List<Hecho> hechosCopia = new ArrayList<>(hechos);
-
-        coleccion.getCriteriosDePertenencia().forEach(pertenencia -> pertenencia.aplicarFiltro(hechosCopia));
-        coleccion.getHechos().addAll(hechosCopia);
+        coleccionRepository.findAll().forEach(coleccion -> coleccionRepository.update(coleccion, hechos) );
     }
 
     @Override
     public ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO) {
         Coleccion coleccion = new Coleccion(coleccionInputDTO.getTituloColeccion(),coleccionInputDTO.getDescripcionColeccion());
         
-        update (coleccion, hechoRepository.findAll());
+        coleccionRepository.update(coleccion, hechoRepository.findAll());
 
         return coleccionOutputDTO(coleccion);
     }

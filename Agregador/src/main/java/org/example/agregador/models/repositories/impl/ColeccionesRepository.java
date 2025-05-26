@@ -2,6 +2,7 @@ package org.example.agregador.models.repositories.impl;
 
 
 import org.example.agregador.models.entities.Coleccion;
+import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.springframework.stereotype.Repository;
 
@@ -30,4 +31,14 @@ public class ColeccionesRepository implements IColeccionesRepository {
     public void save(Coleccion coleccion) {
         this.colecciones.add(coleccion);
     }
+
+    @Override
+    public void update(Coleccion coleccion, List<Hecho> hechos) {
+        List<Hecho> hechosCopia = new ArrayList<>(hechos);
+
+        coleccion.getCriteriosDePertenencia().forEach(pertenencia -> pertenencia.aplicarFiltro(hechosCopia));
+        coleccion.getHechos().addAll(hechosCopia);
+    }
+
+
 }
