@@ -1,8 +1,5 @@
 package org.example.agregador.models.entities;
 
-import domain.datos.Estado;
-import domain.datos.CambioDeEstadoDeSolicitud;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.example.agregador.models.entities.Personas.Contribuyente;
@@ -27,9 +24,7 @@ public class Solicitud {
         this.hecho = hecho;
         this.descripcion = descripcion;
         this.contribuyente = contribuyente;
-        this.fechaResolucion = fechaResolucion;
         this.solicitudId = UUID.randomUUID();
-        this.fechaResolucion = LocalDate.now();
         this.estado = Estado.Pendiente;
     }
 }
