@@ -22,5 +22,11 @@ public class CambioDeEstadoRepository implements ICambioDeEstadoRepository {
         return this.cambiosDeEstado.stream().filter(cambio -> cambio.getCambioId().equals(id)).findFirst().orElse(null);
     }
 
+    @Override
+    public CambioDeEstadoDeSolicitud findBySolicitudId(UUID id){
+        return this.cambiosDeEstado.stream().filter(cambio -> cambio.getSolicitud().getSolicitudId()
+                .equals(id)).findFirst().orElse(null);
+    }
+
     public void CambioDeEstadoDeSolicitud() {this.cambiosDeEstado = new ArrayList<>();}
 }

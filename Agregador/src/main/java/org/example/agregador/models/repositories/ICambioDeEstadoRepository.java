@@ -11,6 +11,7 @@ public interface ICambioDeEstadoRepository {
 
     void save(CambioDeEstadoDeSolicitud cambioDeEstadoDeSolicitud);
     CambioDeEstadoDeSolicitud findById(UUID id);
+    CambioDeEstadoDeSolicitud findBySolicitudId(UUID id);
 
 
 }
