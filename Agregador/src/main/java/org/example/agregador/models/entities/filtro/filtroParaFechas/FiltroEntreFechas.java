@@ -1,6 +1,6 @@
 package org.example.agregador.models.entities.filtro.filtroParaFechas;
 
-import domain.datos.Hecho;
+import org.example.agregador.models.entities.Hecho;
 
 import java.time.LocalDate;
 
@@ -14,9 +14,9 @@ public class FiltroEntreFechas extends FiltroPorFecha {
 
     @Override
     protected Boolean condicion(Hecho hecho) {
-        return hecho.getFecha() != null &&
-                (hecho.getFecha().isEqual(this.fecha) || hecho.getFecha().isAfter(this.fecha)
+        return hecho.getFechaDelAcontecimiento() != null &&
+                (hecho.getFechaDelAcontecimiento().isEqual(this.fecha) || hecho.getFechaDelAcontecimiento().isAfter(this.fecha)
                         &&
-                (hecho.getFecha().isEqual(this.fechaFin) || hecho.getFecha().isBefore(this.fechaFin)));
+                (hecho.getFechaDelAcontecimiento().isEqual(this.fechaFin) || hecho.getFechaDelAcontecimiento().isBefore(this.fechaFin)));
     }
 }
