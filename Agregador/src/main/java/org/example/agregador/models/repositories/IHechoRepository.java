@@ -10,4 +10,5 @@ public interface IHechoRepository {
     public void saveAll(List<Hecho> hechos);
     public Hecho findById(UUID id);
     public List<Hecho> findAll();
+    public void changeEstadoDenuncia(UUID hechoId, Boolean estado);
 }

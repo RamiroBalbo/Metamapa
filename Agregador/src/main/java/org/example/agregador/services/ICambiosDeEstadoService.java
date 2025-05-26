@@ -6,7 +6,7 @@ import org.example.agregador.models.dtos.outputDTOs.CambioDeEstadoOutputDTO;
 import java.util.UUID;
 
 public interface ICambiosDeEstadoService {
-    void realizarCambio(UUID solicitudId, CambioDeEstadoInputDTO cambioDTO);
+    void realizarCambio( CambioDeEstadoInputDTO cambioDTO);
 
     CambioDeEstadoOutputDTO revisarCambio(UUID solicitudId);
 

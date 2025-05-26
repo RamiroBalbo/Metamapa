@@ -23,7 +23,7 @@ public class HechoRepository implements IHechoRepository {
     };
 
     public List<Hecho> findAll() {
-        return hechos.stream().collect(Collectors.toList());
+        return new ArrayList<>(hechos);
     }
 
 
@@ -33,5 +33,9 @@ public class HechoRepository implements IHechoRepository {
 
     public void saveAll(List<Hecho> hechos) {
         this.hechos.addAll(hechos);
+    }
+
+    public void changeEstadoDenuncia(UUID hechoId, Boolean estado){
+        findById(hechoId).setHechoDenunciado(estado);
     }
 }

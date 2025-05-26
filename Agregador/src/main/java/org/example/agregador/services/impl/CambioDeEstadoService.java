@@ -3,10 +3,13 @@ package org.example.agregador.services.impl;
 import org.example.agregador.models.dtos.inputDTOs.CambioDeEstadoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.CambioDeEstadoOutputDTO;
 import org.example.agregador.models.entities.CambioDeEstadoDeSolicitud;
+import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Solicitud;
 import org.example.agregador.models.repositories.ICambioDeEstadoRepository;
+import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
 import org.example.agregador.services.ICambiosDeEstadoService;
+import org.example.agregador.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -20,32 +23,33 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
     private ICambioDeEstadoRepository cambioDeEstadoRepository;
     @Autowired
     private ISolicitudRepository solicitudRepository;
+    @Autowired
+    private IHechoRepository hechoRepository;
 
     @Override
-    public void realizarCambio(UUID solicitudId, CambioDeEstadoInputDTO cambioDTO) {
+    public void realizarCambio(CambioDeEstadoInputDTO cambioDTO) {
 
-        Solicitud solicitud = solicitudRepository.findById(solicitudId);
+        solicitudRepository.changeById(cambioDTO.getSolicitudId(),cambioDTO.getEstado());
 
+        Solicitud solicitud = solicitudRepository.findById(cambioDTO.getSolicitudId());
         cambioDeEstadoRepository.save(CambioDeEstadoDeSolicitud(cambioDTO, solicitud));
 
-        //TODO: modificar el hecho tambien
-        
+        if (cambioDTO.getEstado().equals(Estado.Aceptada)){
+            hechoRepository.changeEstadoDenuncia(solicitud.getHecho().getId(), true);
+        }
+
     }
 
     private CambioDeEstadoDeSolicitud CambioDeEstadoDeSolicitud(CambioDeEstadoInputDTO cambioDTO, Solicitud solicitud){
 
-
-        CambioDeEstadoDeSolicitud cambio = new CambioDeEstadoDeSolicitud(cambioDTO.getEstado(), LocalDate.now(),
-                cambioDTO.getAdministradorId(),solicitud,UUID.randomUUID());
-
+        return new CambioDeEstadoDeSolicitud(cambioDTO.getEstado(), LocalDate.now(), cambioDTO.getAdministradorId()
+                , solicitud,UUID.randomUUID());
     }
 
     @Override
     public CambioDeEstadoOutputDTO revisarCambio(UUID solicitudId) {
 
-        CambioDeEstadoDeSolicitud cambio = solicitudRepository.findById(solicitudId).getRegistroDeCambio();
-
-        return CambioDeEstadoOutputDTO(cambio);
+        return CambioDeEstadoOutputDTO(cambioDeEstadoRepository.findBySolicitudId(solicitudId));
     }
 
     private CambioDeEstadoOutputDTO CambioDeEstadoOutputDTO(CambioDeEstadoDeSolicitud cambio){
