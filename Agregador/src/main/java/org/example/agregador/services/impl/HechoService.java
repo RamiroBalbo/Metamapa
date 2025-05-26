@@ -74,6 +74,8 @@ public class HechoService implements IHechoService {
                 .collectList()
                 .block();
 
+        //TODO: SETEAR ORIGENES DE LOS HECHOS,Y PEDIRLE HECHOS A FUENTE DINAMICA Y ESTATICA
+
         List<Hecho> hechos = null;
         if (desastres != null) {
             hechos = desastres.stream().map(this::desastreAHecho).toList();
