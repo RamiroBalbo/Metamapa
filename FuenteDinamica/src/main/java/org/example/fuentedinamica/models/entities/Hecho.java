@@ -2,6 +2,7 @@ package org.example.fuentedinamica.models.entities;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.example.fuentedinamica.models.entities.Personas.Contribuyente;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -22,8 +23,8 @@ public class Hecho {
     private LocalDate fechaDelAcontecimiento;
     private LocalDate fechaDeCarga;
     private Boolean consultado;
-    private UUID idContribuyente;
-    private UUID idMultimedia;
+    private Contribuyente contribuyente;
+    private Multimedia multimedia;
 
     public Hecho() {
         this.consultado = false;

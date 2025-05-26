@@ -1,10 +1,16 @@
 package org.example.fuentedinamica.services.impl;
 
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
+import org.example.fuentedinamica.models.dtos.inputDTOs.MultimediaInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
 import org.example.fuentedinamica.models.entities.Hecho;
+import org.example.fuentedinamica.models.entities.Multimedia;
+import org.example.fuentedinamica.models.entities.Personas.Contribuyente;
+import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
+import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
+import org.example.fuentedinamica.models.repositories.impl.MultimediaRepository;
 import org.example.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,6 +23,12 @@ import java.util.UUID;
 public class HechoService implements IHechoService {
     @Autowired
     private IHechoRepository hechoRepository;
+
+    @Autowired
+    private IContribuyenteRepository contribuyenteRepository;
+
+    @Autowired
+    private IMultimediaRepository multimediaRepository;
 
     @Autowired
     private MultimediaService multimediaService;
@@ -34,12 +46,14 @@ public class HechoService implements IHechoService {
 
         hecho.setFechaDeCarga(LocalDate.now());
 
-        hecho.setIdContribuyente(dto.getIdContribuyente());
+        Contribuyente contribuyente = contribuyenteRepository.findById(dto.getIdContribuyente());
+        hecho.setContribuyente(contribuyente);
 
         // Pasar un contenido multimedia es opcional
         if (dto.getMultimedia() != null) {
-            MultimediaOutputDTO multimedia = this.multimediaService.create(dto.getMultimedia());
-            hecho.setIdMultimedia(multimedia.getId());
+            MultimediaOutputDTO multimediaOutputDTO = this.multimediaService.create(dto.getMultimedia());
+            Multimedia multimedia = multimediaRepository.findById(multimediaOutputDTO.getId());
+            hecho.setMultimedia(multimedia);
         }
 
         this.hechoRepository.save(hecho);
@@ -101,8 +115,8 @@ public class HechoService implements IHechoService {
         hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
         hechoOutputDTO.setLat(hecho.getLat());
         hechoOutputDTO.setLon(hecho.getLon());
-        hechoOutputDTO.setIdContribuyente(hecho.getIdContribuyente());
-        hechoOutputDTO.setIdMultimedia(hecho.getIdMultimedia());
+        hechoOutputDTO.setIdContribuyente(hecho.getContribuyente().getId());
+        hechoOutputDTO.setIdMultimedia(hecho.getMultimedia().getId());
 
         return hechoOutputDTO;
     }
