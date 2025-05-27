@@ -1,0 +1,11 @@
+@relation solicitudes
+
+@attribute descripcion string
+@attribute clase {spam,no_spam}
+
+@data
+"Hola, quiero cambiar mi domicilio", no_spam
+"Oferta exclusiva para ti, gana dinero rápido", spam
+"Necesito información sobre mi cuenta", no_spam
+"Compra ahora y recibe un regalo gratis", spam
+"Consulta sobre mi factura", no_spam
