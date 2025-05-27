@@ -76,11 +76,8 @@ public class ColeccionService implements IColeccionService {
 
     public void addHechoToColeccion(UUID hechoId, UUID coleccionId) {
         Hecho hecho = hechoRepository.findById(hechoId);
-        
+
         coleccionRepository.addHechoToColeccion(hecho, coleccionId);
-
-
-
 
     }
 }

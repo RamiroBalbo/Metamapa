@@ -1,5 +1,6 @@
 package org.example.agregador.controllers;
 
+import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +33,12 @@ public class ColeccionController {
     @PostMapping("/{coleccionId}/hechos/{hechoId}")
     public void addHechoToColeccion(@PathVariable UUID hechoId, @PathVariable UUID coleccionId) {
         coleccionService.addHechoToColeccion(hechoId, coleccionId);
+    }
+
+
+    @PostMapping
+    public ColeccionOutputDTO create(@RequestBody ColeccionInputDTO coleccionInputDTO) {
+        return coleccionService.create(coleccionInputDTO);
     }
 
 

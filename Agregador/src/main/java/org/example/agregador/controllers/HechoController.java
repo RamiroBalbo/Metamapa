@@ -3,8 +3,6 @@ package org.example.agregador.controllers;
 
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 
-import org.example.agregador.models.entities.Coleccion;
-import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
