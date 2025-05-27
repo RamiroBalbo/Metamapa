@@ -14,20 +14,22 @@ import java.util.UUID;
 public class ColeccionesRepository implements IColeccionesRepository {
     private List<Coleccion> colecciones;
 
+    @Override
     public ColeccionesRepository() {
         this.colecciones = new ArrayList<>();
     }
 
-
+    @Override
     public Coleccion findById(UUID id) {
         return this.colecciones.stream().filter(coleccion -> coleccion.getIdColeccion().equals(id)).findFirst().orElse(null);
     }
 
+    @Override
     public List<Coleccion> findAll() {
         return this.colecciones;
     }
 
-
+    @Override
     public void save(Coleccion coleccion) {
         this.colecciones.add(coleccion);
     }
@@ -38,6 +40,11 @@ public class ColeccionesRepository implements IColeccionesRepository {
 
         coleccion.getCriteriosDePertenencia().forEach(pertenencia -> pertenencia.aplicarFiltro(hechosCopia));
         coleccion.getHechos().addAll(hechosCopia);
+    }
+
+    @Override
+    public void addHechoToColeccion(Hecho hecho, UUID coleccionId){
+        findById(coleccionId).getHechos().add(hecho);
     }
 
 

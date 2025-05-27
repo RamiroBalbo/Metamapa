@@ -11,4 +11,5 @@ public interface IColeccionesRepository {
     public Coleccion findById(UUID id);
     public List<Coleccion> findAll();
     public void update(Coleccion coleccion, List<Hecho> hechos);
+    public void addHechoToColeccion(Hecho hecho, UUID coleccionId);
 }
