@@ -15,8 +15,8 @@ public class HechoInputDTO {
     private String descripcion;
     private String categoria;
     private LocalDate fechaDelAcontecimiento;
-    private Long lat;
-    private Long lon;
+    private Double lat;
+    private Double lon;
     private UUID idContribuyente;
     private MultimediaInputDTO multimedia;
 }

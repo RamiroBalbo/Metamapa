@@ -18,8 +18,8 @@ public class Hecho {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private Long lat;
-    private Long lon;
+    private Double lat;
+    private Double lon;
     private LocalDate fechaDelAcontecimiento;
     private LocalDate fechaDeCarga;
     private Boolean consultado;
