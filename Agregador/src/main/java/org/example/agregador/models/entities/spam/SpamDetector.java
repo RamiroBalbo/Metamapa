@@ -23,8 +23,8 @@ import java.util.ArrayList;
 @Builder
 @Setter
 @Getter
-public class SpamDetector implements ISpamDetector {
-    private static final String ARFF_FILE_NAME = "spam.arff";
+public class SpamDetector {
+    private static final String ARFF_PATH = "../../resources/solicitudes.arff";
     public static DataSource source;
     public static Instances data;
     public static Classifier classifier;
@@ -32,7 +32,7 @@ public class SpamDetector implements ISpamDetector {
     public static StringToWordVector filter;
 
     // Default
-    public void init() throws Exception {
+    public static void init() throws Exception {
         source = new DataSource("../../resources/solicitudes.arff");
         data = source.getDataSet();
 
@@ -50,7 +50,7 @@ public class SpamDetector implements ISpamDetector {
         entrenarModelo();
     }
 
-    public void entrenarModelo() throws Exception {
+    public static void entrenarModelo() throws Exception {
         filter.setInputFormat(data);
 
         J48 tree = new J48();
@@ -65,7 +65,7 @@ public class SpamDetector implements ISpamDetector {
         classifier = filteredClassifier;
     }
 
-    public boolean esSpam(String descripcion) throws Exception {
+    public static boolean esSpam(String descripcion) throws Exception {
         // 1. Crear atributos (descripcion + clase)
         ArrayList<Attribute> attributes = new ArrayList<>();
         attributes.add(new Attribute("descripcion", (ArrayList<String>) null)); // texto
@@ -96,12 +96,12 @@ public class SpamDetector implements ISpamDetector {
         return filteredInstances.classAttribute().value((int) result).equals("spam");
     }
 
-    public void agregarSolicitudSpam(String descripcion) throws IOException {
+    public static void agregarSolicitudSpam(String descripcion) throws IOException {
         // Formatear la línea ARFF: el texto entre comillas dobles, separado por coma y el estado
         String nuevaLinea = "\"" + descripcion.replace("\"", "'") + "\"," + "spam" + "\n";
 
         // Abrir el archivo en modo append para agregar al final
-        BufferedWriter bw = new BufferedWriter(new FileWriter(ARFF_FILE_NAME, true));
+        BufferedWriter bw = new BufferedWriter(new FileWriter(ARFF_PATH, true));
         bw.write(nuevaLinea);
     }
 }

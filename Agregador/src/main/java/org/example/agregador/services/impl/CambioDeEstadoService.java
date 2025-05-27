@@ -5,6 +5,7 @@ import org.example.agregador.models.dtos.outputDTOs.CambioDeEstadoOutputDTO;
 import org.example.agregador.models.entities.CambioDeEstadoDeSolicitud;
 import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Solicitud;
+import org.example.agregador.models.entities.spam.SpamDetector;
 import org.example.agregador.models.repositories.ICambioDeEstadoRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
@@ -13,8 +14,10 @@ import org.example.agregador.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.logging.Logger;
 
 @Service
 public class CambioDeEstadoService implements ICambiosDeEstadoService {
@@ -33,6 +36,10 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
 
         Solicitud solicitud = solicitudRepository.findById(cambioDTO.getSolicitudId());
         cambioDeEstadoRepository.save(CambioDeEstadoDeSolicitud(cambioDTO, solicitud));
+
+        if (cambioDTO.getEstado().equals(Estado.Spam)){
+            SpamDetector.agregarSolicitudSpam(solicitud.getDescripcion());
+        }
 
         if (cambioDTO.getEstado().equals(Estado.Aceptada)){
             hechoRepository.changeEstadoDenuncia(solicitud.getHecho().getId(), true);

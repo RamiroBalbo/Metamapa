@@ -22,12 +22,8 @@ public class Solicitud {
     private LocalDate fechaResolucion;
     private UUID solicitudId;
 
-    public Boolean descripccionValida() throws Exception {
-        if (descripcion.length() > MAX_CARACTERES_DESCRIPCION) {
-            throw new Exception("Descripccion Invalida");
-        }
-
-        return true;
+    public Boolean descripcionValida() {
+        return descripcion.length() <= MAX_CARACTERES_DESCRIPCION;
     }
 
     public Solicitud(Hecho hecho, String descripcion, Contribuyente contribuyente) {
