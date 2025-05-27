@@ -40,11 +40,6 @@ public class SolicitudService implements ISolicitudService {
         solicitudRepository.save(solicitud);
     }
 
-    @Override
-    public void cargarSolicitudSpam(SolicitudDTO solicitud) {
-
-    }
-
     private Solicitud Solicitud(SolicitudDTO solicitudDTO) {
 
         Hecho hecho = hechoRepository.findById(solicitudDTO.getHechoId());
