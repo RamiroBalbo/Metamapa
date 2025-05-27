@@ -24,10 +24,16 @@ public class FuenteProxyController {
     }
 
     @GetMapping("/hechos")
-    public List<HechoOutputDTO> obtenerTodosLosDesastres(){
-        List<HechoOutputDTO> todosLosHechos = new ArrayList<>();
-        todosLosHechos.addAll(apiDesastresService.getAllDesastresPaginados());
-        todosLosHechos.addAll(apiMetaMapaService.getHechosWhitFilters(null,null,null));//ojo, ver
-        return todosLosHechos;
+    public Mono<List<HechoOutputDTO>> obtenerTodosLosHechos(){
+
+        Mono<List<HechoOutputDTO>> todosLosDesastres = apiDesastresService.getAllDesastresPaginados();
+        Mono<List<HechoOutputDTO>> hechos = apiMetaMapaService.getHechosWithFilters(null,null,null);//ojo, ver
+
+        return Mono.zip(todosLosDesastres,hechos).map(tuple ->{
+            List<HechoOutputDTO> hechosYdesastres = new ArrayList<>();
+            hechosYdesastres.addAll(tuple.getT1());
+            hechosYdesastres.addAll(tuple.getT2());
+            return hechosYdesastres;
+        });
     }
 }

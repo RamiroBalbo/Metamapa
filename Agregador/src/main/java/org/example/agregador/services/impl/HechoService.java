@@ -1,8 +1,10 @@
 package org.example.agregador.services.impl;
 
 import org.example.agregador.models.dtos.inputDTOs.ApiDesastreDTO;
+import org.example.agregador.models.dtos.inputDTOs.HechoDinamicoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
 import org.example.agregador.services.IHechoService;
@@ -11,6 +13,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,7 +34,7 @@ public class HechoService implements IHechoService {
     }
 
 
-    @Override   //TODO: NO CREO QUE LOS OVERRIDES SON NECESARIOS
+    @Override
     public HechoOutputDTO findById(UUID id) {
 
         return hechoOutputDTO(hechoRepository.findById(id));
@@ -74,19 +77,36 @@ public class HechoService implements IHechoService {
                 .collectList()
                 .block();
 
-        List<>
+        List<HechoDinamicoInputDTO> dinamicos = webClient.get().
+                uri("/api/fuenteDinamica/hechos")
+                .retrieve().bodyToFlux(HechoDinamicoInputDTO.class)
+                .collectList().block();
 
         //TODO: SETEAR ORIGENES DE LOS HECHOS,Y PEDIRLE HECHOS A FUENTE DINAMICA Y ESTATICA
 
-        List<Hecho> hechos = null;
+        List<Hecho> hechosDesastres = null;
+        List<Hecho> hechosDinamicos = null;
+        List<Hecho> hechosEstaticos = null;
         if (desastres != null) {
-            hechos = desastres.stream().map(this::desastreAHecho).toList();
+            hechosDesastres = desastres.stream().map(this::DesastreAHecho).toList();
         }
+        if(dinamicos != null) {
+            hechosDinamicos = dinamicos.stream().map(this::DinamicoAHecho).toList();
+        }
+        if(estaticos != null) {
+            hechosEstaticos = estaticos.stream().map(this::EstaticoAHecho).toList();
+        }
+
+
+        List<Hecho> hechos = new ArrayList<>();
+        hechos.addAll(hechosDesastres);
+        hechos.addAll(hechosDinamicos);
+        hechos.addAll(hechosEstaticos);
 
         return hechos;
     }
 
-    private Hecho desastreAHecho(ApiDesastreDTO desastre) {
+    private Hecho DesastreAHecho(ApiDesastreDTO desastre) {
         Hecho hecho = new Hecho();
         hecho.setTitulo(desastre.getTitulo());
         hecho.setDescripcion(desastre.getDescripcion());
@@ -94,7 +114,26 @@ public class HechoService implements IHechoService {
         hecho.setLat(desastre.getLatitud());
         hecho.setLon(desastre.getLongitud());
         hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
+        hecho.setOrigen(Origen.proxy);
+
 
         return hecho;
+    }
+
+    private Hecho DinamicoAHecho(HechoDinamicoInputDTO hechoDinamicoInputDTO) {
+        Hecho hecho = new Hecho();
+        hecho.setTitulo(hechoDinamicoInputDTO.getTitulo());
+        hecho.setDescripcion(hechoDinamicoInputDTO.getDescripcion());
+        hecho.setCategoria(hechoDinamicoInputDTO.getCategoria());
+        hecho.setLat(hechoDinamicoInputDTO.getLat());
+        hecho.setLon(hechoDinamicoInputDTO.getLon());
+        hecho.setFechaDelAcontecimiento(hechoDinamicoInputDTO.getFechaDelAcontecimiento());
+        hecho.setFechaDeCarga(hechoDinamicoInputDTO.getFechaDeCarga());
+        hecho.setOrigen(Origen.contribuyente);
+
+        return hecho;
+    }
+        
+        
     }
 }
