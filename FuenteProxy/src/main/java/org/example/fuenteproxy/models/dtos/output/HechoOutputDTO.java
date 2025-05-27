@@ -14,4 +14,13 @@ public class HechoOutputDTO {
     private Double lat;
     private Double lon;
     private LocalDate fecha;
+
+    public HechoOutputDTO(String titulo, String descripcion, String categoria, Double lat, Double lon, LocalDate fecha) {
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.categoria = categoria;
+        this.lat = lat;
+        this.lon = lon;
+        this.fecha = fecha;
+    }
 }

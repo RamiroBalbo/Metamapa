@@ -8,6 +8,7 @@ import org.example.fuenteproxy.services.IMetaMapaService;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 
 import java.util.List;
@@ -22,25 +23,19 @@ public class MetaMapaService implements IMetaMapaService {
     }
 
     private HechoOutputDTO transformarM(HechoDTO hechodto){ //preguntar
-        HechoOutputDTO unHecho = new HechoOutputDTO();
-        unHecho.setTitulo(hechodto.getTitulo());
-        unHecho.setDescripcion(hechodto.getDescripcion());
-        unHecho.setCategoria(hechodto.getCategoria());
-        unHecho.setLat(hechodto.getLat());
-        unHecho.setLon(hechodto.getLon());
-        unHecho.setFecha(hechodto.getFecha());
-        return unHecho;
+        return new HechoOutputDTO(hechodto.getTitulo(),hechodto.getDescripcion(),
+                hechodto.getCategoria(),hechodto.getLat(),hechodto.getLon(),hechodto.getFecha() );
     }
 
-    public List<HechoOutputDTO> getHechosWhitFilters(Integer limit, Integer skip, String select){
+    public Mono<List<HechoOutputDTO>> getHechosWithFilters(Integer limit, Integer skip, String select){
         return webClient.get().uri(uriBuilder -> uriBuilder.path("/hechos").
-                queryParam("limit",limit).
-                queryParam("skip",skip).
-                queryParam("select",select).build()).
+                        queryParam("limit",limit).
+                        queryParam("skip",skip).
+                        queryParam("select",select).build()).
                 retrieve().
                 bodyToMono(HechoResponseDTO.class).
                 map(HechoResponseDTO::getHechos).
-                map(lista->lista.stream().map(this::transformarM).collect(Collectors.toList())).block();//rev
+                map(lista->lista.stream().map(this::transformarM).collect(Collectors.toList()));//rev
     }
 
     public Flux<ColeccionDTO> getCollections(){
@@ -56,3 +51,4 @@ public class MetaMapaService implements IMetaMapaService {
     //Solicitudes de eliminacion con post
     //y este
 }
+

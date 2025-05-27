@@ -9,7 +9,8 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 public interface IMetaMapaService {
-    List<HechoOutputDTO> getHechosWhitFilters(Integer limit, Integer skip, String select);
+    Mono<List<HechoOutputDTO>> getHechosWithFilters(Integer limit, Integer skip, String select);
     Flux<ColeccionDTO> getCollections();
     Flux<HechoDTO> getHechoInCollectionByID(Integer id);
 }
+

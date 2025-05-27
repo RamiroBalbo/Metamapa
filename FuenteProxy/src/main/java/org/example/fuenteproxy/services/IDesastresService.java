@@ -7,7 +7,7 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 public interface IDesastresService {
-    List<HechoOutputDTO> getDesastres(Integer pagina, Integer cantidad);
-    List<HechoOutputDTO> getAllDesastresPaginados();
+    Mono<List<HechoOutputDTO>> getDesastres(Integer pagina, Integer cantidad);
+    Mono<List<HechoOutputDTO>> getAllDesastresPaginados();
     Mono<DesastresDTO> getDesastreById(Long id);
 }

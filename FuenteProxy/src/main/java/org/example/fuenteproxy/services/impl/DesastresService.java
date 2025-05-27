@@ -21,17 +21,13 @@ public class DesastresService implements IDesastresService {
     }
 
     private HechoOutputDTO transformar(DesastresDTO desastre){ //preguntar
-        HechoOutputDTO unHecho = new HechoOutputDTO();
-        unHecho.setTitulo(desastre.getTitulo());
-        unHecho.setDescripcion(desastre.getDescripcion());
-        unHecho.setCategoria(desastre.getCategoria());
-        unHecho.setLat(desastre.getLatitud());
-        unHecho.setLon(desastre.getLongitud());
-        unHecho.setFecha(desastre.getFecha_hecho());
-        return unHecho;
+        return new HechoOutputDTO(desastre.getTitulo(),
+                desastre.getDescripcion(),
+                desastre.getCategoria(),
+                desastre.getLatitud(),desastre.getLongitud(),desastre.getFecha_hecho());
     }
 
-    public List<HechoOutputDTO> getDesastres(Integer pagina, Integer cantHechos){
+    public Mono<List<HechoOutputDTO>> getDesastres(Integer pagina, Integer cantHechos){
         return webClient.get().
                 uri(uriBuilder -> uriBuilder.path("/desastres").
                 queryParam("pagina", pagina).
@@ -39,23 +35,26 @@ public class DesastresService implements IDesastresService {
                 retrieve().
                 bodyToMono(DesastresResponseDTO.class).
                 map(DesastresResponseDTO::getData).
-                map(lista->lista.stream().map(this::transformar).collect(Collectors.toList())).block();
+                map(lista->lista.stream().map(this::transformar).collect(Collectors.toList()));
     }
 
-    public List<HechoOutputDTO> getAllDesastresPaginados(){ //preguntar
+    private Mono<List<HechoOutputDTO>> getAllDesastresRec(Integer pagina,Integer cantHechos, List<HechoOutputDTO> acumulador){
+        return getDesastres(pagina,cantHechos).flatMap(lista->{
+            if(lista.isEmpty()){
+                return Mono.just(acumulador);
+            }else{
+                acumulador.addAll(lista);
+                return getAllDesastresRec(pagina+1,cantHechos,acumulador);
+            }
+        });
+    }
+
+    public Mono<List<HechoOutputDTO>> getAllDesastresPaginados(){ //preguntar
         Integer pagina=0;
         Integer cantHechos=100;
         List<HechoOutputDTO> hechos = new ArrayList<HechoOutputDTO>();
-        
-        while(true){
-            List<HechoOutputDTO> desastresPagina = getDesastres(pagina,cantHechos);//OJO
-            if(desastresPagina==null || desastresPagina.isEmpty()){
-                break;
-            }
-            hechos.addAll(desastresPagina);
-            pagina++;
-        }
-        return hechos;
+
+        return getAllDesastresRec(pagina,cantHechos,hechos);
     }
 
     public Mono<DesastresDTO> getDesastreById(Long id){ //Esto lo agregue por la especificacion de la api
