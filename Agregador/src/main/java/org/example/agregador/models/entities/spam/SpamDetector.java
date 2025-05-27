@@ -24,6 +24,7 @@ import java.util.logging.Logger;
 @Setter
 @Getter
 public class SpamDetector {
+    //TODO: Implementar un Logger en utils q usen todos
     private static final Logger Logger = java.util.logging.Logger.getLogger(SpamDetector.class.getName());
 
     private static final String ARFF_PATH = "../../resources/solicitudes.arff";
@@ -33,7 +34,8 @@ public class SpamDetector {
     public static String[] options;
     public static StringToWordVector filter;
 
-    //TODO: Nose q tan optimo es el manejo de errores
+    //TODO: Nose q tan optimo es el manejo de errores, y si esta bien q haya un try catch en el dominio
+
     // Default
     public static void init() {
         try {
