@@ -34,7 +34,7 @@ public class HechoService implements IHechoService {
     }
 
 
-    @Override   //TODO: NO CREO QUE LOS OVERRIDES SON NECESARIOS
+    @Override
     public HechoOutputDTO findById(UUID id) {
 
         return hechoOutputDTO(hechoRepository.findById(id));
