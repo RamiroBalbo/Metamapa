@@ -23,7 +23,7 @@ import java.util.ArrayList;
 @Builder
 @Setter
 @Getter
-public class SpamDetector {
+public class SpamDetector implements ISpamDetector {
     private static final String ARFF_FILE_NAME = "spam.arff";
     public static DataSource source;
     public static Instances data;
@@ -96,48 +96,13 @@ public class SpamDetector {
         return filteredInstances.classAttribute().value((int) result).equals("spam");
     }
 
-    // Esto va en repository, en el service agregarSOlicitud
-    public void agregarSolicitud(String descripcion) throws IOException {
+    public void agregarSolicitudSpam(String descripcion) throws IOException {
         // Formatear la línea ARFF: el texto entre comillas dobles, separado por coma y el estado
         String nuevaLinea = "\"" + descripcion.replace("\"", "'") + "\"," + "spam" + "\n";
 
         // Abrir el archivo en modo append para agregar al final
         BufferedWriter bw = new BufferedWriter(new FileWriter(ARFF_FILE_NAME, true));
         bw.write(nuevaLinea);
-    }
-
-
-    public Classifier entrenarModelo(String pathArff) throws Exception {
-        // 1. Cargar datos
-        DataSource source = new DataSource(pathArff);
-        Instances data = source.getDataSet();
-
-        // 2. Definir el índice de la clase
-        if (data.classIndex() == -1) {
-            data.setClassIndex(data.numAttributes() - 1);
-        }
-
-        // 3. Configurar filtro TF-IDF para texto
-        StringToWordVector filter = new StringToWordVector();
-        filter.setTFTransform(true);
-        filter.setIDFTransform(true);
-        filter.setLowerCaseTokens(true);
-        filter.setInputFormat(data);
-
-        // 4. Crear clasificador base y setear opciones
-        J48 tree = new J48();
-        String[] options = weka.core.Utils.splitOptions("-C 0.25 -M 2");
-        ((OptionHandler) tree).setOptions(options);
-
-        // 5. Crear clasificador filtrado
-        FilteredClassifier filteredClassifier = new FilteredClassifier();
-        filteredClassifier.setFilter(filter);
-        filteredClassifier.setClassifier(tree);
-
-        // 6. Entrenar modelo
-        filteredClassifier.buildClassifier(data);
-
-        return filteredClassifier;
     }
 }
 
