@@ -49,18 +49,7 @@ public class HechoService implements IHechoService {
     }
 
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
-        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getId());
-        hechoOutputDTO.setTitulo(hecho.getTitulo());
-        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setCategoria(hecho.getCategoria());
-        hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
-        hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
-        hechoOutputDTO.setLat(hecho.getLat());
-        hechoOutputDTO.setLon(hecho.getLon());
-        hechoOutputDTO.setOrigen(hecho.getOrigen());
-
-        return hechoOutputDTO;
+        return getHechoOutputDTO(hecho);
     }
 
     @Scheduled(cron = "0 0 * * * *")
@@ -162,6 +151,21 @@ public class HechoService implements IHechoService {
         hecho.setOrigen(Origen.contribuyente);
 
         return hecho;
+    }
+
+    static HechoOutputDTO getHechoOutputDTO(Hecho hecho) {
+        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
+        hechoOutputDTO.setId(hecho.getId());
+        hechoOutputDTO.setTitulo(hecho.getTitulo());
+        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
+        hechoOutputDTO.setCategoria(hecho.getCategoria());
+        hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
+        hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
+        hechoOutputDTO.setLat(hecho.getLat());
+        hechoOutputDTO.setLon(hecho.getLon());
+        hechoOutputDTO.setOrigen(hecho.getOrigen());
+
+        return hechoOutputDTO;
     }
 
 }

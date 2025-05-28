@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import static org.example.agregador.services.impl.HechoService.getHechoOutputDTO;
+
 @Service
 public class ColeccionService implements IColeccionService {
 
@@ -47,18 +49,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
-        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getId());
-        hechoOutputDTO.setTitulo(hecho.getTitulo());
-        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setCategoria(hecho.getCategoria());
-        hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
-        hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
-        hechoOutputDTO.setLat(hecho.getLat());
-        hechoOutputDTO.setLon(hecho.getLon());
-        hechoOutputDTO.setOrigen(hecho.getOrigen());
-
-        return hechoOutputDTO;
+        return getHechoOutputDTO(hecho);
     }
 
     public void updateAll(List<Hecho> hechos){
