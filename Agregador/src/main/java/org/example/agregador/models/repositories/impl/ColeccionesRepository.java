@@ -14,7 +14,6 @@ import java.util.UUID;
 public class ColeccionesRepository implements IColeccionesRepository {
     private List<Coleccion> colecciones;
 
-    @Override
     public ColeccionesRepository() {
         this.colecciones = new ArrayList<>();
     }
