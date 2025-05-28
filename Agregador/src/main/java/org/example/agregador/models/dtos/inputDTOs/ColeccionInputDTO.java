@@ -7,5 +7,5 @@ import lombok.Getter;
 @Getter
 public class ColeccionInputDTO {
     private String TituloColeccion;
-    private String DescripcionColeccion; //TODO: Ver tema filtros
+    private String DescripcionColeccion;
 }

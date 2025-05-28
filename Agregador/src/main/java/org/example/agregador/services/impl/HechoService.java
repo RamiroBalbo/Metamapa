@@ -2,7 +2,7 @@ package org.example.agregador.services.impl;
 
 import org.example.agregador.models.dtos.inputDTOs.ApiDesastreDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoDinamicoInputDTO;
-import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoOutputDTO;
+import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
@@ -73,10 +73,10 @@ public class HechoService implements IHechoService {
                 .retrieve().bodyToFlux(HechoDinamicoInputDTO.class)
                 .collectList().block();
 
-        List<HechoEstaticoOutputDTO> estaticos = webClient.get()
+        List<HechoEstaticoInputDTO> estaticos = webClient.get()
                 .uri("/api/fuenteEstatica/hechos")
                 .retrieve()
-                .bodyToFlux(HechoEstaticoOutputDTO.class)
+                .bodyToFlux(HechoEstaticoInputDTO.class)
                 .collectList()
                 .block();
 
@@ -105,14 +105,14 @@ public class HechoService implements IHechoService {
         return hechos;
     }
 
-    private Hecho EstaticoAHecho(HechoEstaticoOutputDTO hechoEstaticoOutputDTO) {
+    Hecho EstaticoAHecho(HechoEstaticoInputDTO hechoEstaticoInputDTO) {
         Hecho hecho = new Hecho();
-        hecho.setTitulo(hechoEstaticoOutputDTO.getTitulo());
-        hecho.setDescripcion(hechoEstaticoOutputDTO.getDescripcion());
-        hecho.setCategoria(hechoEstaticoOutputDTO.getCategoria());
-        hecho.setLat(hechoEstaticoOutputDTO.getLat());
-        hecho.setLon(hechoEstaticoOutputDTO.getLon());
-        hecho.setFechaDelAcontecimiento(hechoEstaticoOutputDTO.getFecha());
+        hecho.setTitulo(hechoEstaticoInputDTO.getTitulo());
+        hecho.setDescripcion(hechoEstaticoInputDTO.getDescripcion());
+        hecho.setCategoria(hechoEstaticoInputDTO.getCategoria());
+        hecho.setLat(hechoEstaticoInputDTO.getLat());
+        hecho.setLon(hechoEstaticoInputDTO.getLon());
+        hecho.setFechaDelAcontecimiento(hechoEstaticoInputDTO.getFecha());
         hecho.setId(UUID.randomUUID());
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setHechoDenunciado(false);
@@ -121,7 +121,7 @@ public class HechoService implements IHechoService {
         return hecho;
     }
 
-    private Hecho DesastreAHecho(ApiDesastreDTO desastre) {
+    Hecho DesastreAHecho(ApiDesastreDTO desastre) {
         Hecho hecho = new Hecho();
         hecho.setTitulo(desastre.getTitulo());
         hecho.setDescripcion(desastre.getDescripcion());
@@ -138,7 +138,7 @@ public class HechoService implements IHechoService {
         return hecho;
     }
 
-    private Hecho DinamicoAHecho(HechoDinamicoInputDTO hechoDinamicoInputDTO) {
+    Hecho DinamicoAHecho(HechoDinamicoInputDTO hechoDinamicoInputDTO) {
         Hecho hecho = new Hecho();
         hecho.setTitulo(hechoDinamicoInputDTO.getTitulo());
         hecho.setDescripcion(hechoDinamicoInputDTO.getDescripcion());

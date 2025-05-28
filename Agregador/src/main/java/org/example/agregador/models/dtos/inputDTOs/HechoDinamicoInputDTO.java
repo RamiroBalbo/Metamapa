@@ -1,13 +1,14 @@
 package org.example.agregador.models.dtos.inputDTOs;
 
 import lombok.Data;
+import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
 @Data
-@Setter
+@Getter
 public class HechoDinamicoInputDTO {
     private UUID id;
     private String titulo;
