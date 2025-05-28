@@ -1,6 +1,6 @@
 package org.example.fuenteestatica.services.impl;
 
-import org.example.fuenteestatica.models.dtos.output.HechoOutput;
+import org.example.fuenteestatica.models.dtos.output.HechoOutputDTO;
 import org.example.fuenteestatica.models.entities.Hecho;
 import org.example.fuenteestatica.models.repositories.IFuenteEstaticaRepository;
 import org.example.fuenteestatica.services.IFuenteEstaticaService;
@@ -18,9 +18,9 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
     }
 
     @Override
-    public List<HechoOutput> findAll(){
+    public List<HechoOutputDTO> findAll(){
         List<Hecho> hechos = fuenteEstaticaRepository.obtenerHechos();
-        return hechos.stream().map(hecho-> new HechoOutput(
+        return hechos.stream().map(hecho-> new HechoOutputDTO(
                 hecho.getTitulo(),
                 hecho.getDescripcion(),
                 hecho.getCategoria(),

@@ -2,6 +2,7 @@ package org.example.agregador.services.impl;
 
 import org.example.agregador.models.dtos.inputDTOs.ApiDesastreDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoDinamicoInputDTO;
+import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
@@ -82,7 +83,12 @@ public class HechoService implements IHechoService {
                 .retrieve().bodyToFlux(HechoDinamicoInputDTO.class)
                 .collectList().block();
 
-        //TODO: SETEAR ORIGENES DE LOS HECHOS,Y PEDIRLE HECHOS A FUENTE DINAMICA Y ESTATICA
+        List<HechoEstaticoOutputDTO> estaticos = webClient.get()
+                .uri("/api/fuenteEstatica/hechos")
+                .retrieve()
+                .bodyToFlux(HechoEstaticoOutputDTO.class)
+                .collectList()
+                .block();
 
         List<Hecho> hechosDesastres = null;
         List<Hecho> hechosDinamicos = null;
@@ -104,6 +110,19 @@ public class HechoService implements IHechoService {
         hechos.addAll(hechosEstaticos);
 
         return hechos;
+    }
+
+    private Hecho EstaticoAHecho(HechoEstaticoOutputDTO hechoEstaticoOutputDTO) {
+        Hecho hecho = new Hecho();
+        hecho.setTitulo(hechoEstaticoOutputDTO.getTitulo());
+        hecho.setDescripcion(hechoEstaticoOutputDTO.getDescripcion());
+        hecho.setCategoria(hechoEstaticoOutputDTO.getCategoria());
+        hecho.setLat(hechoEstaticoOutputDTO.getLat());
+        hecho.setLon(hechoEstaticoOutputDTO.getLon());
+        hecho.setFechaDelAcontecimiento(hechoEstaticoOutputDTO.getFecha());
+        hecho.setOrigen(Origen.dataSet);
+
+        return hecho;
     }
 
     private Hecho DesastreAHecho(ApiDesastreDTO desastre) {
@@ -133,7 +152,5 @@ public class HechoService implements IHechoService {
 
         return hecho;
     }
-        
-        
-    }
+    
 }

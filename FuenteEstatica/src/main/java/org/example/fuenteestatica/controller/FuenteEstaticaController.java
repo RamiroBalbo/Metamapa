@@ -1,6 +1,6 @@
 package org.example.fuenteestatica.controller;
 
-import org.example.fuenteestatica.models.dtos.output.HechoOutput;
+import org.example.fuenteestatica.models.dtos.output.HechoOutputDTO;
 import org.example.fuenteestatica.services.IFuenteEstaticaService;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,7 +21,7 @@ public class FuenteEstaticaController {
     }
 
     @GetMapping
-    public List<HechoOutput> findAll() {
+    public List<HechoOutputDTO> findAll() {
         return fuenteEstaticaService.findAll();
     }
 

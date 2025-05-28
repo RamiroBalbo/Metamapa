@@ -1,4 +1,4 @@
-package org.example.fuenteestatica.models.dtos.output;
+package org.example.agregador.models.dtos.inputDTOs;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -7,7 +7,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 
-public class HechoOutput {
+public class HechoEstaticoOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
@@ -16,7 +16,7 @@ public class HechoOutput {
     private LocalDate fecha;
 
 
-    public HechoOutput(String titulo, String descripcion, String categoria, Double lat, Double lon, LocalDate fecha) {
+    public HechoEstaticoOutputDTO(String titulo, String descripcion, String categoria, Double lat, Double lon, LocalDate fecha) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.categoria = categoria;

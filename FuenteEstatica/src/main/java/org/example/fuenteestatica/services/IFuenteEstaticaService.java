@@ -1,10 +1,9 @@
 package org.example.fuenteestatica.services;
 
-import org.example.fuenteestatica.models.dtos.output.HechoOutput;
-import org.example.fuenteestatica.models.entities.Hecho;
+import org.example.fuenteestatica.models.dtos.output.HechoOutputDTO;
 
 import java.util.List;
 
 public interface IFuenteEstaticaService {
-    public List<HechoOutput> findAll();
+    public List<HechoOutputDTO> findAll();
 }
