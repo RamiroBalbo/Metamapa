@@ -29,9 +29,15 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public void save(Hecho hecho) {
+    public Hecho findByTitulo(String titulo) {
+        return this.hechos.stream().filter(hecho -> hecho.getTitulo().equals(titulo)).findFirst().orElse(null);
+    }
+
+    @Override
+    public Hecho save(Hecho hecho) {
         hecho.setId(randomUUID());
         this.hechos.add(hecho);
+        return hecho;
     }
 
     @Override

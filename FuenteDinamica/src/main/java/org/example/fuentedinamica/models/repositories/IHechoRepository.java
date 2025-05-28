@@ -8,6 +8,7 @@ import java.util.UUID;
 public interface IHechoRepository {
     public List<Hecho> findAll();
     public Hecho findById(UUID id);
-    public void save(Hecho hecho);
+    public Hecho save(Hecho hecho);
     public void update(Hecho hecho) throws Exception;
+    public Hecho findByTitulo(String titulo);
 }
