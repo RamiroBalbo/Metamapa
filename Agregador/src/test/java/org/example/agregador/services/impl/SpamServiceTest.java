@@ -69,7 +69,7 @@ class SolicitudServiceTest {
         verify(solicitudRepository, never()).save(any(Solicitud.class));
     }
     @Test
-    @DisplayName("Validar que una solicitud válida se guarda correctamente")
+    @DisplayName("Validar que una solicitud que se intenta cargar no es spam")
     void testCargarDenunciaNoSpam() {
         SolicitudDTO solicitudDTO = new SolicitudDTO();
         UUID idHechoUUID = UUID.randomUUID();
@@ -77,7 +77,7 @@ class SolicitudServiceTest {
 
         solicitudDTO.setHechoId(idHechoUUID);
         solicitudDTO.setContribuyenteId(idContribuyente);
-        solicitudDTO.setDescripcion("Las deforestacion sucedio en Brazil, no en Nigeria");
+        solicitudDTO.setDescripcion("El agua del arroyo huele mal");
 
         Hecho hecho = new Hecho();
         Contribuyente contribuyente = new Contribuyente();
@@ -89,7 +89,7 @@ class SolicitudServiceTest {
             solicitudService.cargarDenuncia(solicitudDTO);
             verify(solicitudRepository).save(any(Solicitud.class));
         } catch (Exception e) {
-            fail("No debería lanzar excepción: " + e.getMessage());
+            fail(e.getMessage());
         }
     }
 
