@@ -59,7 +59,7 @@ public class ColeccionService implements IColeccionService {
         hechoOutputDTO.setOrigen(hecho.getOrigen());
 
         return hechoOutputDTO;
-    } //TODO: codigo repetido con HechoService, considerar pasar logica a otro lado
+    }
 
     public void updateAll(List<Hecho> hechos){
         coleccionRepository.findAll().forEach(coleccion -> coleccionRepository.update(coleccion, hechos) );

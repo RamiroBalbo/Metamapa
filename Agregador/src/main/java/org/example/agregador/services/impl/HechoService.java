@@ -60,7 +60,7 @@ public class HechoService implements IHechoService {
         hechoOutputDTO.setOrigen(hecho.getOrigen());
 
         return hechoOutputDTO;
-    } //TODO: codigo repetido con ColeccionService, considerar pasar logica a otro lado(quizas un objeto maper)
+    }
 
     @Scheduled(cron = "0 0 * * * *")
     public void actualizarHechos () {
@@ -105,8 +105,11 @@ public class HechoService implements IHechoService {
 
 
         List<Hecho> hechos = new ArrayList<>();
+        assert hechosDesastres != null;
         hechos.addAll(hechosDesastres);
+        assert hechosDinamicos != null;
         hechos.addAll(hechosDinamicos);
+        assert hechosEstaticos != null;
         hechos.addAll(hechosEstaticos);
 
         return hechos;
@@ -120,6 +123,7 @@ public class HechoService implements IHechoService {
         hecho.setLat(hechoEstaticoOutputDTO.getLat());
         hecho.setLon(hechoEstaticoOutputDTO.getLon());
         hecho.setFechaDelAcontecimiento(hechoEstaticoOutputDTO.getFecha());
+        hecho.setId(UUID.randomUUID());
         hecho.setOrigen(Origen.dataSet);
 
         return hecho;
@@ -133,6 +137,7 @@ public class HechoService implements IHechoService {
         hecho.setLat(desastre.getLatitud());
         hecho.setLon(desastre.getLongitud());
         hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
+        hecho.setId(UUID.randomUUID());
         hecho.setOrigen(Origen.proxy);
 
 
@@ -148,9 +153,10 @@ public class HechoService implements IHechoService {
         hecho.setLon(hechoDinamicoInputDTO.getLon());
         hecho.setFechaDelAcontecimiento(hechoDinamicoInputDTO.getFechaDelAcontecimiento());
         hecho.setFechaDeCarga(hechoDinamicoInputDTO.getFechaDeCarga());
+        hecho.setId(hechoDinamicoInputDTO.getId());
         hecho.setOrigen(Origen.contribuyente);
 
         return hecho;
     }
-    
+
 }

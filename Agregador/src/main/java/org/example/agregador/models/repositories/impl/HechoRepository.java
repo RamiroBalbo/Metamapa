@@ -28,7 +28,7 @@ public class HechoRepository implements IHechoRepository {
 
 
     public void save(Hecho hecho) {
-        this.hechos.add(hecho); //TODO: Las UUID de los hechos ya vendrian seteadas o se setean aca?
+        this.hechos.add(hecho);
     };
 
     public void saveAll(List<Hecho> hechos) {
