@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import java.time.LocalDate;
 import java.util.List;
 
-public class TestEntrega1 extends SetUpEntrega1 {
+public class TestEntrega1  {
     @org.junit.jupiter.api.Test
     @DisplayName("Un visualizador puede obtener la misma lista de hechos al visualizar sin filtros")
     public void ObtenerHechos() {

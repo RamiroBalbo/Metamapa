@@ -61,13 +61,9 @@ class HechoServiceTest {
 
         List<org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO> dinamicos = List.of(dinamicoDTO);
 
-        org.example.fuenteestatica.models.dtos.output.HechoOutputDTO estaticoDTO = new org.example.fuenteestatica.models.dtos.output.HechoOutputDTO();
-        estaticoDTO.setTitulo("Titulo3");
-        estaticoDTO.setDescripcion("Descripcion3");
-        estaticoDTO.setCategoria("Categoria3");
-        estaticoDTO.setLat(10.0);
-        estaticoDTO.setLon(10.0);
-        estaticoDTO.setFecha(LocalDate.of(2025, 5, 28));
+        org.example.fuenteestatica.models.dtos.output.HechoOutputDTO estaticoDTO =
+                new org.example.fuenteestatica.models.dtos.output.HechoOutputDTO
+                        ("Titulo3", "Descripcion3", "Categoria3", 10.0, 10.0, LocalDate.of(2025, 5, 28));
 
         List<org.example.fuenteestatica.models.dtos.output.HechoOutputDTO> estaticos = List.of(estaticoDTO);
 

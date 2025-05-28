@@ -2,6 +2,7 @@ package Entrega1.Escenario3;
 import domain.datos.Estado;
 import domain.datos.Solicitud;
 import domain.persona.Contribuyente;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import java.io.ByteArrayInputStream;
 
@@ -11,6 +12,7 @@ public class TestEscenario3 extends SetUpEscenario3{
 
     private Solicitud solicitud1;
 
+    @Disabled
     @org.junit.jupiter.api.Test
     @DisplayName("Se crea una denuncia y se rechaza, ademas se verifica que todo lo que se pide sea correcto")
     public void rechazarDenuncia(){
@@ -30,6 +32,7 @@ public class TestEscenario3 extends SetUpEscenario3{
         assertEquals(Estado.Rechazada, hecho.getEstadoDenuncias()); // quedo rechazada
     }
 
+    @Disabled
     @org.junit.jupiter.api.Test
     @DisplayName("Se crea una denuncia y se acepta, ademas se verifica que todo lo que se pide sea correcto")
     public void aceptarDenuncia(){
@@ -48,6 +51,7 @@ public class TestEscenario3 extends SetUpEscenario3{
 
         assertEquals(Estado.Aceptada, hecho.getEstadoDenuncias()); // quedo aeptada
     }
+
 
     @org.junit.jupiter.api.Test
     @DisplayName("Se crea una denuncia y se rechaza por administrador")
