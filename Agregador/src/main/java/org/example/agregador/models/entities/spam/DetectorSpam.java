@@ -5,10 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import weka.classifiers.Classifier;
 import weka.classifiers.meta.FilteredClassifier;
-import weka.core.Attribute;
-import weka.core.DenseInstance;
-import weka.core.Instances;
-import weka.core.OptionHandler;
+import weka.core.*;
 import weka.core.converters.ConverterUtils.DataSource;
 
 import weka.classifiers.trees.J48;
@@ -79,39 +76,26 @@ public class DetectorSpam {
     }
 
     public static boolean esSpam(String descripcion) throws Exception {
-        // 1. Crear atributos (descripcion + clase)
-        ArrayList<Attribute> attributes = new ArrayList<>();
-        attributes.add(new Attribute("descripcion", (ArrayList<String>) null)); // texto
+        Instance instance = new DenseInstance(2);
+        instance.setDataset(data); // Usamos el dataset original
 
-        // Nuevos valores de clase
-        ArrayList<String> classValues = new ArrayList<>();
-        classValues.add("no_spam");
-        classValues.add("spam");
-        attributes.add(new Attribute("estado", classValues)); // clase
+        instance.setValue(data.attribute("descripcion"), descripcion);
 
-        // 2. Crear estructura de datos
-        Instances instances = new Instances("TestInstance", attributes, 1);
-        instances.setClassIndex(1); // "estado" es la clase
+        Instances predictionInstance = new Instances(data, 0);
+        predictionInstance.add(instance);
+        predictionInstance.setClassIndex(data.classIndex());
 
-        // 3. Crear nueva instancia con el texto
-        DenseInstance instance = new DenseInstance(2);
-        // Al primer atributo 0 seteale la descripciom
-        instance.setValue(attributes.get(0), descripcion);
-        instances.add(instance);
+        Instances filteredPrediction = Filter.useFilter(predictionInstance, filter);
 
-        // 4. Aplicar filtro TF-IDF
-        Instances filteredInstances = Filter.useFilter(instances, filter);
+        double result = classifier.classifyInstance(filteredPrediction.firstInstance());
+        String label = data.classAttribute().value((int) result);
 
-        // 5. Clasificar
-        double result = classifier.classifyInstance(filteredInstances.firstInstance());
-
-        // 6. Verificar si la clase predicha es "spam"
-        return filteredInstances.classAttribute().value((int) result).equals("spam");
+        System.out.println("Predicted: " + label);
+        return label.equals("spam");
     }
 
     public static void agregarSolicitudSpam(String descripcion) {
         try {
-            // Formatear la línea ARFF: el texto entre comillas dobles, separado por coma y el estado
             String nuevaLinea = "\"" + descripcion.replace("\"", "'") + "\"," + "spam" + "\n";
 
             // Abrir el archivo en modo append para agregar al final

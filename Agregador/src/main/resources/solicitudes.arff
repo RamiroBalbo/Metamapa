@@ -1,17 +1,306 @@
-@relation solicitudes
+@relation denuncias
 
 @attribute descripcion string
-@attribute clase {spam,no_spam}
+@attribute estado {no_spam,spam}
 
 @data
-"No se", spam
-"No me gusto", spam
-"El incendio causo 3000 heridos, no 2000", no_spam
-"iwinciwnciwnwicei oqmcom", spam
-"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
-"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
-"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
-"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
-"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
-"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
-"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
+"Esto es una farsa, según los vecinos",spam
+"El agua del arroyo huele mal y no hicieron nada",no_spam
+"Las plantas están marchitas por residuos",no_spam
+"Denuncio que hay residuos electrónicos tirados en la vía pública",no_spam
+"Hay derrames de petróleo en la costa y no hicieron nada",no_spam
+"El uso de agroquímicos está afectando la salud",no_spam
+"La pesca ilegal ha aumentado y no hicieron nada",no_spam
+"Todo mal",spam
+"No entiendo, según los vecinos",spam
+"La pesca ilegal ha aumentado y no hicieron nada",no_spam
+"Todo mal y no hicieron nada",spam
+"Esto es una farsa y no hicieron nada",spam
+"Contaminación industrial en el río Paraná",no_spam
+"Denuncio que no tiene sentido",spam
+"No sirve, según los vecinos",spam
+"Hay residuos electrónicos tirados en la vía pública y no hicieron nada",no_spam
+"La caza de especies en peligro es evidente, según los vecinos",no_spam
+"Se talaron árboles ilegalmente en Misiones",no_spam
+"El agua del arroyo huele mal",no_spam
+"El aire está contaminado por las fábricas y no hicieron nada",no_spam
+"No es mi problema",spam
+"Denuncio que esto es una farsa",spam
+"Es una porqueria",spam
+"Se quemaron pastizales protegidos",no_spam
+"Quiero denunciar algo pero no se que, según los vecinos",spam
+"Quiero denunciar algo pero no se que y no hicieron nada",spam
+"No sé qué pasó",spam
+"Los animales están muriendo por contaminación y no hicieron nada",no_spam
+"Una pérdida de tiempo, según los vecinos",spam
+"No se, según los vecinos",spam
+"Denuncio que no me interesa",spam
+"Hay derrames de petróleo en la costa y no hicieron nada",no_spam
+"El agua del arroyo huele mal",no_spam
+"Hay derrames de petróleo en la costa",no_spam
+"No lo recomiendo",spam
+"La caza de especies en peligro es evidente y no hicieron nada",no_spam
+"La deforestación ocurrió en la Amazonia",no_spam
+"Denuncio que contaminación industrial en el río paraná",no_spam
+"Denuncio que no entiendo",spam
+"Esto es una farsa y no hicieron nada",spam
+"Se talaron árboles ilegalmente en Misiones",no_spam
+"Quiero denunciar algo pero no se que y no hicieron nada",spam
+"Denuncio que los animales están muriendo por contaminación",no_spam
+"Esto es una farsa",spam
+"Todo mal",spam
+"El uso de agroquímicos está afectando la salud y no hicieron nada",no_spam
+"No me gusto",spam
+"No me gusto, según los vecinos",spam
+"No me interesa y no hicieron nada",spam
+"No es mi problema",spam
+"La deforestación ocurrió en la Amazonia",no_spam
+"Todo mal, según los vecinos",spam
+"No sirve y no hicieron nada",spam
+"Todo mal y no hicieron nada",spam
+"Se talaron árboles ilegalmente en Misiones y no hicieron nada",no_spam
+"Las plantas están marchitas por residuos",no_spam
+"El aire está contaminado por las fábricas, según los vecinos",no_spam
+"Denuncio que no es justo",spam
+"La empresa vertió residuos tóxicos y no hicieron nada",no_spam
+"No entiendo y no hicieron nada",spam
+"El uso de agroquímicos está afectando la salud, según los vecinos",no_spam
+"Se quemaron pastizales protegidos y no hicieron nada",no_spam
+"No se",spam
+"Los animales están muriendo por contaminación y no hicieron nada",no_spam
+"Todo mal",spam
+"Es una porqueria y no hicieron nada",spam
+"La pesca ilegal ha aumentado y no hicieron nada",no_spam
+"No entiendo",spam
+"Quiero denunciar algo pero no se que, según los vecinos",spam
+"No es justo, según los vecinos",spam
+"Denuncio que no lo recomiendo",spam
+"Contaminación industrial en el río Paraná",no_spam
+"No sirve y no hicieron nada",spam
+"La caza de especies en peligro es evidente y no hicieron nada",no_spam
+"La deforestación ocurrió en la Amazonia, según los vecinos",no_spam
+"Las plantas están marchitas por residuos, según los vecinos",no_spam
+"Denuncio que no me gusto",spam
+"Denuncio que todo mal",spam
+"Es una porqueria, según los vecinos",spam
+"No me gusto y no hicieron nada",spam
+"No me interesa, según los vecinos",spam
+"La empresa vertió residuos tóxicos, según los vecinos",no_spam
+"Denuncio que no entiendo",spam
+"Denuncio que no es mi problema",spam
+"Denuncio que no es mi problema",spam
+"La caza de especies en peligro es evidente",no_spam
+"No es mi problema, según los vecinos",spam
+"La caza de especies en peligro es evidente",no_spam
+"El uso de agroquímicos está afectando la salud, según los vecinos",no_spam
+"No es justo y no hicieron nada",spam
+"Las plantas están marchitas por residuos, según los vecinos",no_spam
+"La pesca ilegal ha aumentado",no_spam
+"Se quemaron pastizales protegidos, según los vecinos",no_spam
+"No entiendo",spam
+"La empresa vertió residuos tóxicos",no_spam
+"Denuncio que el aire está contaminado por las fábricas",no_spam
+"Los animales están muriendo por contaminación, según los vecinos",no_spam
+"Se quemaron pastizales protegidos y no hicieron nada",no_spam
+"Esto es una farsa",spam
+"La pesca ilegal ha aumentado",no_spam
+"Se quemaron pastizales protegidos",no_spam
+"No lo recomiendo",spam
+"Denuncio que se talaron árboles ilegalmente en misiones",no_spam
+"La caza de especies en peligro es evidente",no_spam
+"Denuncio que no entiendo",spam
+"Contaminación industrial en el río Paraná, según los vecinos",no_spam
+"No tiene sentido y no hicieron nada",spam
+"No se y no hicieron nada",spam
+"No sirve",spam
+"Se quemaron pastizales protegidos y no hicieron nada",no_spam
+"Es una porqueria y no hicieron nada",spam
+"No me gusto",spam
+"Los animales están muriendo por contaminación y no hicieron nada",no_spam
+"Denuncio que no me interesa",spam
+"Las plantas están marchitas por residuos",no_spam
+"La pesca ilegal ha aumentado y no hicieron nada",no_spam
+"Contaminación industrial en el río Paraná y no hicieron nada",no_spam
+"No es justo",spam
+"No sirve",spam
+"No se",spam
+"Hay derrames de petróleo en la costa y no hicieron nada",no_spam
+"Denuncio que no lo recomiendo",spam
+"No sé qué pasó",spam
+"La pesca ilegal ha aumentado",no_spam
+"No tiene sentido, según los vecinos",spam
+"No es justo y no hicieron nada",spam
+"La minería contaminó el agua potable",no_spam
+"Denuncio que la deforestación ocurrió en la amazonia",no_spam
+"Quiero denunciar algo pero no se que y no hicieron nada",spam
+"Todo mal",spam
+"El uso de agroquímicos está afectando la salud",no_spam
+"No es justo",spam
+"Denuncio que la minería contaminó el agua potable",no_spam
+"Contaminación industrial en el río Paraná y no hicieron nada",no_spam
+"Denuncio que no se",spam
+"Esto es una farsa y no hicieron nada",spam
+"Denuncio que las plantas están marchitas por residuos",no_spam
+"Hay derrames de petróleo en la costa",no_spam
+"No sirve, según los vecinos",spam
+"La pesca ilegal ha aumentado, según los vecinos",no_spam
+"No entiendo",spam
+"No sirve y no hicieron nada",spam
+"Denuncio que el uso de agroquímicos está afectando la salud",no_spam
+"Se talaron árboles ilegalmente en Misiones y no hicieron nada",no_spam
+"La empresa vertió residuos tóxicos",no_spam
+"Las plantas están marchitas por residuos y no hicieron nada",no_spam
+"Se quemaron pastizales protegidos",no_spam
+"No me gusto",spam
+"Esto es una farsa, según los vecinos",spam
+"La pesca ilegal ha aumentado",no_spam
+"Denuncio que la caza de especies en peligro es evidente",no_spam
+"No tiene sentido",spam
+"No sirve, según los vecinos",spam
+"El aire está contaminado por las fábricas, según los vecinos",no_spam
+"La empresa vertió residuos tóxicos",no_spam
+"Esto es una farsa y no hicieron nada",spam
+"La minería contaminó el agua potable y no hicieron nada",no_spam
+"Denuncio que una pérdida de tiempo",spam
+"Denuncio que hay derrames de petróleo en la costa",no_spam
+"La pesca ilegal ha aumentado y no hicieron nada",no_spam
+"Las plantas están marchitas por residuos, según los vecinos",no_spam
+"La pesca ilegal ha aumentado",no_spam
+"Denuncio que hay residuos electrónicos tirados en la vía pública",no_spam
+"La empresa vertió residuos tóxicos",no_spam
+"No es mi problema",spam
+"Denuncio que no me interesa",spam
+"Todo mal y no hicieron nada",spam
+"Denuncio que los animales están muriendo por contaminación",no_spam
+"No se",spam
+"Contaminación industrial en el río Paraná",no_spam
+"Hay derrames de petróleo en la costa y no hicieron nada",no_spam
+"Denuncio que esto es una farsa",spam
+"La deforestación ocurrió en la Amazonia",no_spam
+"Hay derrames de petróleo en la costa y no hicieron nada",no_spam
+"No entiendo, según los vecinos",spam
+"La minería contaminó el agua potable",no_spam
+"La caza de especies en peligro es evidente y no hicieron nada",no_spam
+"Las plantas están marchitas por residuos y no hicieron nada",no_spam
+"El uso de agroquímicos está afectando la salud, según los vecinos",no_spam
+"Todo mal y no hicieron nada",spam
+"No me interesa, según los vecinos",spam
+"No es mi problema",spam
+"No es mi problema",spam
+"Denuncio que contaminación industrial en el río paraná",no_spam
+"La minería contaminó el agua potable y no hicieron nada",no_spam
+"No es mi problema y no hicieron nada",spam
+"No lo recomiendo, según los vecinos",spam
+"Hay residuos electrónicos tirados en la vía pública, según los vecinos",no_spam
+"La deforestación ocurrió en la Amazonia, según los vecinos",no_spam
+"Denuncio que no tiene sentido",spam
+"No me gusto, según los vecinos",spam
+"No me gusto y no hicieron nada",spam
+"La caza de especies en peligro es evidente y no hicieron nada",no_spam
+"El aire está contaminado por las fábricas",no_spam
+"El agua del arroyo huele mal",no_spam
+"No sé qué pasó",spam
+"Denuncio que no entiendo",spam
+"No me interesa y no hicieron nada",spam
+"El uso de agroquímicos está afectando la salud",no_spam
+"El uso de agroquímicos está afectando la salud, según los vecinos",no_spam
+"Denuncio que hay residuos electrónicos tirados en la vía pública",no_spam
+"La caza de especies en peligro es evidente",no_spam
+"Hay residuos electrónicos tirados en la vía pública",no_spam
+"La pesca ilegal ha aumentado y no hicieron nada",no_spam
+"No sirve",spam
+"Hay residuos electrónicos tirados en la vía pública y no hicieron nada",no_spam
+"No lo recomiendo, según los vecinos",spam
+"Hay derrames de petróleo en la costa",no_spam
+"Una pérdida de tiempo y no hicieron nada",spam
+"No lo recomiendo",spam
+"No me gusto",spam
+"Hay derrames de petróleo en la costa",no_spam
+"No sirve y no hicieron nada",spam
+"No es justo",spam
+"El aire está contaminado por las fábricas y no hicieron nada",no_spam
+"Hay derrames de petróleo en la costa",no_spam
+"Denuncio que no entiendo",spam
+"Denuncio que contaminación industrial en el río paraná",no_spam
+"Se quemaron pastizales protegidos",no_spam
+"Una pérdida de tiempo",spam
+"Denuncio que esto es una farsa",spam
+"Denuncio que no tiene sentido",spam
+"Esto es una farsa",spam
+"Contaminación industrial en el río Paraná y no hicieron nada",no_spam
+"No sirve",spam
+"Una pérdida de tiempo y no hicieron nada",spam
+"Denuncio que la deforestación ocurrió en la amazonia",no_spam
+"La deforestación ocurrió en la Amazonia",no_spam
+"Denuncio que no me gusto",spam
+"Denuncio que la empresa vertió residuos tóxicos",no_spam
+"Los animales están muriendo por contaminación",no_spam
+"Todo mal",spam
+"No es justo y no hicieron nada",spam
+"La pesca ilegal ha aumentado, según los vecinos",no_spam
+"La pesca ilegal ha aumentado, según los vecinos",no_spam
+"No sirve",spam
+"Esto es una farsa",spam
+"Quiero denunciar algo pero no se que",spam
+"No es mi problema",spam
+"La pesca ilegal ha aumentado, según los vecinos",no_spam
+"No me interesa y no hicieron nada",spam
+"El agua del arroyo huele mal",no_spam
+"Quiero denunciar algo pero no se que",spam
+"La empresa vertió residuos tóxicos y no hicieron nada",no_spam
+"El aire está contaminado por las fábricas, según los vecinos",no_spam
+"Denuncio que una pérdida de tiempo",spam
+"No me interesa y no hicieron nada",spam
+"Quiero denunciar algo pero no se que",spam
+"Es una porqueria y no hicieron nada",spam
+"Es una porqueria",spam
+"Contaminación industrial en el río Paraná y no hicieron nada",no_spam
+"No se, según los vecinos",spam
+"Los animales están muriendo por contaminación y no hicieron nada",no_spam
+"Es una porqueria y no hicieron nada",spam
+"Esto es una farsa",spam
+"Contaminación industrial en el río Paraná, según los vecinos",no_spam
+"No entiendo",spam
+"La deforestación ocurrió en la Amazonia",no_spam
+"Esto es una farsa",spam
+"El uso de agroquímicos está afectando la salud",no_spam
+"El uso de agroquímicos está afectando la salud y no hicieron nada",no_spam
+"Denuncio que no sé qué pasó",spam
+"Las plantas están marchitas por residuos, según los vecinos",no_spam
+"Hay derrames de petróleo en la costa y no hicieron nada",no_spam
+"La pesca ilegal ha aumentado y no hicieron nada",no_spam
+"No entiendo y no hicieron nada",spam
+"Denuncio que todo mal",spam
+"Esto es una farsa y no hicieron nada",spam
+"El uso de agroquímicos está afectando la salud",no_spam
+"Se quemaron pastizales protegidos y no hicieron nada",no_spam
+"Es una porqueria y no hicieron nada",spam
+"No entiendo",spam
+"Contaminación industrial en el río Paraná y no hicieron nada",no_spam
+"No es justo, según los vecinos",spam
+"Denuncio que el uso de agroquímicos está afectando la salud",no_spam
+"Quiero denunciar algo pero no se que",spam
+"No es justo",spam
+"No entiendo y no hicieron nada",spam
+"No me interesa y no hicieron nada",spam
+"No es justo, según los vecinos",spam
+"El agua del arroyo huele mal, según los vecinos",no_spam
+"No se y no hicieron nada",spam
+"Denuncio que contaminación industrial en el río paraná",no_spam
+"La deforestación ocurrió en la Amazonia",no_spam
+"Hay residuos electrónicos tirados en la vía pública",no_spam
+"No sé qué pasó",spam
+"Denuncio que la deforestación ocurrió en la amazonia",no_spam
+"La empresa vertió residuos tóxicos y no hicieron nada",no_spam
+"No lo recomiendo",spam
+"Los animales están muriendo por contaminación, según los vecinos",no_spam
+"No entiendo, según los vecinos",spam
+"No me interesa",spam
+"Contaminación industrial en el río Paraná, según los vecinos",no_spam
+"La minería contaminó el agua potable",no_spam
+"No me interesa",spam
+"Denuncio que la minería contaminó el agua potable",no_spam
+"La deforestación ocurrió en la Amazonia",no_spam
+"No me gusto",spam
+"Los animales están muriendo por contaminación, según los vecinos",no_spam
+"Denuncio que el aire está contaminado por las fábricas",no_spam
