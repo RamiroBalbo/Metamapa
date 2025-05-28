@@ -20,38 +20,26 @@ public class SolicitudService implements ISolicitudService {
     @Autowired
     private IContribuyenteRepository contribuyenteRepository;
     @Autowired
-
     private IHechoRepository hechoRepository;
 
     @Override
     public void cargarDenuncia(SolicitudDTO solicitudDTO) throws Exception {
+        Solicitud solicitud = this.crearSolicitud(solicitudDTO);
 
-        Solicitud solicitud = this.Solicitud(solicitudDTO);
-
-        if (solicitud.descripcionValida()){
+        if (!solicitud.descripcionValida()) {
             throw new Exception("La descripción no es válida");
         }
 
-        try {
-            // Por mas que se considere un spam, podria falso (falso positivo)
-            // por esta razon no lo subo en el spam dataSet (solicitudes.arff)
-            if (DetectorSpam.esSpam(solicitud.getDescripcion())) {
-                throw new Exception("La solicitud es spam");
-            };
-        } catch (Exception e) {
-            // Excepcion por error en el funcionamiento de spamDetector
-            throw new Exception("Error en el funcionamiento de spamDetector" + e);
+        if (DetectorSpam.esSpam(solicitud.getDescripcion())) {
+            throw new Exception("La solicitud ha sido detectada como spam");
         }
 
         solicitudRepository.save(solicitud);
     }
 
-    private Solicitud Solicitud(SolicitudDTO solicitudDTO) {
-
+    private Solicitud crearSolicitud(SolicitudDTO solicitudDTO) {
         Hecho hecho = hechoRepository.findById(solicitudDTO.getHechoId());
         Contribuyente contribuyente = contribuyenteRepository.findById(solicitudDTO.getContribuyenteId());
-
         return new Solicitud(hecho, solicitudDTO.getDescripcion(), contribuyente);
     }
-
 }

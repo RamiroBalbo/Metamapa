@@ -1,0 +1,98 @@
+package org.example.agregador.services.impl;
+
+import org.example.agregador.models.dtos.inputDTOs.SolicitudDTO;
+import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.Personas.Contribuyente;
+import org.example.agregador.models.entities.Solicitud;
+import org.example.agregador.models.entities.spam.DetectorSpam;
+import org.example.agregador.models.repositories.IContribuyenteRepository;
+import org.example.agregador.models.repositories.IHechoRepository;
+import org.example.agregador.models.repositories.ISolicitudRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+
+@SpringBootTest
+class SolicitudServiceTest {
+
+    @Mock
+    private ISolicitudRepository solicitudRepository;
+
+    @Mock
+    private IContribuyenteRepository contribuyenteRepository;
+
+    @Mock
+    private IHechoRepository hechoRepository;
+
+    @InjectMocks
+    private SolicitudService solicitudService;
+
+    public SolicitudServiceTest() {
+        MockitoAnnotations.openMocks(this);
+    }
+
+    @BeforeEach
+    public void SetUp() {
+        DetectorSpam.init();
+    }
+
+    @Test
+    @DisplayName("Validar que una solicitud que se intenta cargar es spam")
+    void testCargarDenunciaSpam() {
+        SolicitudDTO solicitudDTO = new SolicitudDTO();
+        UUID idHechoUUID = UUID.randomUUID();
+
+        solicitudDTO.setHechoId(idHechoUUID);
+
+        solicitudDTO.setDescripcion("No se");
+
+        Hecho hecho = new Hecho();
+
+        when(hechoRepository.findById(idHechoUUID)).thenReturn(hecho);
+
+        Exception exception = assertThrows(Exception.class, () -> {
+            solicitudService.cargarDenuncia(solicitudDTO);
+        });
+
+        assertEquals("La solicitud ha sido detectada como spam", exception.getMessage());
+        verify(solicitudRepository, never()).save(any(Solicitud.class));
+    }
+    @Test
+    @DisplayName("Validar que una solicitud válida se guarda correctamente")
+    void testCargarDenunciaNoSpam() {
+        SolicitudDTO solicitudDTO = new SolicitudDTO();
+        UUID idHechoUUID = UUID.randomUUID();
+        UUID idContribuyente = UUID.randomUUID();
+
+        solicitudDTO.setHechoId(idHechoUUID);
+        solicitudDTO.setContribuyenteId(idContribuyente);
+        solicitudDTO.setDescripcion("Las deforestacion sucedio en Brazil, no en Nigeria");
+
+        Hecho hecho = new Hecho();
+        Contribuyente contribuyente = new Contribuyente();
+
+        when(hechoRepository.findById(idHechoUUID)).thenReturn(hecho);
+        when(contribuyenteRepository.findById(idContribuyente)).thenReturn(contribuyente);
+
+        try {
+            solicitudService.cargarDenuncia(solicitudDTO);
+            verify(solicitudRepository).save(any(Solicitud.class));
+        } catch (Exception e) {
+            fail("No debería lanzar excepción: " + e.getMessage());
+        }
+    }
+
+
+
+}

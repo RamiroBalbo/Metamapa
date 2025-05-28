@@ -27,7 +27,8 @@ public class DetectorSpam {
     //TODO: Implementar un Logger en utils q usen todos
     private static final Logger Logger = java.util.logging.Logger.getLogger(DetectorSpam.class.getName());
 
-    public static final String ARFF_PATH = "../../resources/solicitudes.arff";
+    //TODO: No harcodear la direccion del dataset de solicitudes.arff
+    public static final String ARFF_PATH = "/home/ramabalbo/UTN/DDSI/2025-tpa-mi-no-grupo-06/Agregador/src/main/resources/solicitudes.arff";
     public static Instances data;
     public static Classifier classifier;
     public static String[] options;
@@ -38,7 +39,7 @@ public class DetectorSpam {
     // Default
     public static void init() {
         try {
-            var source = new DataSource(ARFF_PATH);
+            DataSource source = new DataSource(ARFF_PATH);
             data = source.getDataSet();
 
             if (data.classIndex() == -1) {

@@ -4,8 +4,14 @@
 @attribute clase {spam,no_spam}
 
 @data
-"Nose", spam
+"No se", spam
 "No me gusto", spam
 "El incendio causo 3000 heridos, no 2000", no_spam
 "iwinciwnciwnwicei oqmcom", spam
+"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
+"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
+"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
+"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
+"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
+"Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
 "Las deforestacion sucedio en Brazil, no en Nigeria", no_spam
