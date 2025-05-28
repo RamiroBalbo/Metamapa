@@ -1,23 +1,28 @@
 package org.example.fuenteproxy.mockMetaMapa;
 
-import jakarta.websocket.server.PathParam;
 import org.example.fuenteproxy.models.dtos.metaMapa.ColeccionDTO;
 import org.example.fuenteproxy.models.dtos.metaMapa.HechoDTO;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
 @RequestMapping("/metamapa")
 public class mockMMController {
     @GetMapping("/hechos")
-    public List<HechoDTO> getHechos(@RequestParam(required = false) Integer limit,
-                                    @RequestParam(required=false) Integer skip,
-                                    @RequestParam(required = false) String select){
+    public List<HechoDTO> getHechos(@RequestParam(required = false) String categoria,
+                                    @RequestParam(required = false)
+                                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha_reporte_desde,
+                                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha_reporte_hasta,
+                                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha_acontecimiento_desde,
+                                    @RequestParam(required = false)
+                                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha_acontecimiento_hasta){
         return List.of();
     }
 
-    @GetMapping("/collecciones")
+    @GetMapping("/colecciones")
     public List<ColeccionDTO> colecciones(){
         return List.of();
     }

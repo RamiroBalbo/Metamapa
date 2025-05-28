@@ -5,12 +5,14 @@ import org.example.fuenteproxy.models.dtos.metaMapa.HechoDTO;
 import org.example.fuenteproxy.models.dtos.metaMapa.HechoResponseDTO;
 import org.example.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import org.example.fuenteproxy.services.IMetaMapaService;
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,11 +29,16 @@ public class MetaMapaService implements IMetaMapaService {
                 hechodto.getCategoria(),hechodto.getLat(),hechodto.getLon(),hechodto.getFecha() );
     }
 
-    public Mono<List<HechoOutputDTO>> getHechosWithFilters(Integer limit, Integer skip, String select){
+    public Mono<List<HechoOutputDTO>> getHechosWithFilters(String categoria, LocalDate fecha_reporte_desde,
+                                                           LocalDate fecha_reporte_hasta,
+                                                           LocalDate fecha_acontecimiento_desde,
+                                                           LocalDate fecha_acontecimiento_hasta){
         return webClient.get().uri(uriBuilder -> uriBuilder.path("/hechos").
-                        queryParam("limit",limit).
-                        queryParam("skip",skip).
-                        queryParam("select",select).build()).
+                        queryParam("categoria",categoria).
+                        queryParam("fecha_reporte_desde",fecha_reporte_desde).
+                        queryParam("fecha_reporte_hasta",fecha_reporte_hasta).
+                        queryParam("fecha_acontecimiento_desde",fecha_acontecimiento_desde).
+                        queryParam("fecha_acontecimiento_hasta",fecha_acontecimiento_hasta).build()).
                 retrieve().
                 bodyToMono(HechoResponseDTO.class).
                 map(HechoResponseDTO::getHechos).

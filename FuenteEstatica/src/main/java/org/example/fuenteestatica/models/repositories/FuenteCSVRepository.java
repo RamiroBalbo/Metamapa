@@ -1,24 +1,28 @@
 package org.example.fuenteestatica.models.repositories;
-import org.example.fuenteestatica.models.entities.fuentes.impl.FuenteEstatica;
-import org.example.fuenteestatica.services.IFuenteEstaticaService;
-import org.springframework.beans.factory.annotation.Value;
 import org.example.fuenteestatica.models.entities.fuentes.impl.FuenteCSV;
+import org.example.fuenteestatica.models.entities.fuentes.impl.FuenteEstatica;
 import org.example.fuenteestatica.models.entities.Hecho;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Repository
 public class FuenteCSVRepository implements IFuenteEstaticaRepository {
-    private FuenteEstatica fuente;
+    private List<FuenteEstatica> fuentes;
 
-    public FuenteCSVRepository(@Value("${archivo.csv1.path}") String pathArchivo) {
-        this.fuente = new FuenteCSV(pathArchivo);
+    public FuenteCSVRepository(@Value("${archivos.csv.path}") String archivoCSV) {
+        this.fuentes = new ArrayList<>();
+        for(String archivo : archivoCSV.split(",")){
+            this.fuentes.add(new FuenteCSV(archivo));
+        }
     }
 
     @Override
     public List<Hecho> obtenerHechos(){
-        return fuente.obtenerHechos();
+        return fuentes.stream().flatMap(arc -> arc.obtenerHechos().stream()).collect(Collectors.toList());
     }
 
 }

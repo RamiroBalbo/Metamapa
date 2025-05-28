@@ -10,6 +10,8 @@ public class FuenteCSV extends FuenteEstatica {
     private String pathArchivo;
 
     public FuenteCSV(String pathArchivo) {
+
+
         this.pathArchivo = pathArchivo;
     }
 
