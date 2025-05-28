@@ -62,6 +62,8 @@ public class ColeccionService implements IColeccionService {
         
         coleccionRepository.update(coleccion, hechoRepository.findAll());
 
+        coleccionRepository.save(coleccion);
+
         return coleccionOutputDTO(coleccion);
     }
 

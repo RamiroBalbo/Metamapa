@@ -90,7 +90,7 @@ public class HechoService implements IHechoService {
         return hechos;
     }
 
-    private List<ApiDesastreDTO> traerDesastres() {
+    List<ApiDesastreDTO> traerDesastres() {
         return webClient.get()
                 .uri("/api/desastres")
                 .retrieve()
@@ -99,7 +99,7 @@ public class HechoService implements IHechoService {
                 .block();
     }
 
-    private List<HechoDinamicoInputDTO> traerHechosDinamicos() {
+    List<HechoDinamicoInputDTO> traerHechosDinamicos() {
         return webClient.get()
                 .uri("/api/fuenteDinamica/hechos")
                 .retrieve()
@@ -108,7 +108,7 @@ public class HechoService implements IHechoService {
                 .block();
     }
 
-    private List<HechoEstaticoInputDTO> traerHechosEstaticos() {
+    List<HechoEstaticoInputDTO> traerHechosEstaticos() {
         return webClient.get()
                 .uri("/api/fuenteEstatica/hechos")
                 .retrieve()
