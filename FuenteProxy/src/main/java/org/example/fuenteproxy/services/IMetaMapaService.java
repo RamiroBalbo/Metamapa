@@ -1,7 +1,7 @@
 package org.example.fuenteproxy.services;
 
 import org.example.fuenteproxy.models.dtos.metaMapa.ColeccionDTO;
-import org.example.fuenteproxy.models.dtos.metaMapa.HechoDTO;
+import org.example.fuenteproxy.models.dtos.metaMapa.HechoInputDTO;
 import org.example.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -15,6 +15,6 @@ public interface IMetaMapaService {
                                                            LocalDate fecha_acontecimiento_desde,
                                                            LocalDate fecha_acontecimiento_hasta);
     Flux<ColeccionDTO> getCollections();
-    Flux<HechoDTO> getHechoInCollectionByID(Integer id);
+    Flux<HechoInputDTO> getHechoInCollectionByID(Integer id);
 }
 

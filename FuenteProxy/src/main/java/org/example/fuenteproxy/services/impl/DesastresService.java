@@ -4,6 +4,7 @@ import org.example.fuenteproxy.models.dtos.desastres.DesastresDTO;
 import org.example.fuenteproxy.models.dtos.desastres.DesastresResponseDTO;
 import org.example.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import org.example.fuenteproxy.services.IDesastresService;
+import org.example.fuenteproxy.services.ITransformadorService;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -15,16 +16,11 @@ import java.util.stream.Collectors;
 @Service
 public class DesastresService implements IDesastresService {
     private WebClient webClient;
+    private ITransformadorService transformador;
 
-    public DesastresService(WebClient.Builder webClientBuilder) {
+    public DesastresService(WebClient.Builder webClientBuilder,ITransformadorService transformadorDeDTOs) {
         this.webClient = webClientBuilder.baseUrl("https://api-ddsi.disilab.ar/public").build();
-    }
-
-    private HechoOutputDTO transformar(DesastresDTO desastre){ //preguntar
-        return new HechoOutputDTO(desastre.getTitulo(),
-                desastre.getDescripcion(),
-                desastre.getCategoria(),
-                desastre.getLatitud(),desastre.getLongitud(),desastre.getFecha_hecho());
+        this.transformador=transformadorDeDTOs;
     }
 
     public Mono<List<HechoOutputDTO>> getDesastres(Integer pagina, Integer cantHechos){
@@ -35,7 +31,8 @@ public class DesastresService implements IDesastresService {
                 retrieve().
                 bodyToMono(DesastresResponseDTO.class).
                 map(DesastresResponseDTO::getData).
-                map(lista->lista.stream().map(this::transformar).collect(Collectors.toList()));
+                map(lista->lista.stream().map(desastre->transformador.transformarDesastreDTO(desastre)).
+                        collect(Collectors.toList()));
     }
 
     private Mono<List<HechoOutputDTO>> getAllDesastresRec(Integer pagina,Integer cantHechos, List<HechoOutputDTO> acumulador){

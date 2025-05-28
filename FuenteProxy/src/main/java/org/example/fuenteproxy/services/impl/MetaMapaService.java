@@ -1,11 +1,11 @@
 package org.example.fuenteproxy.services.impl;
 
 import org.example.fuenteproxy.models.dtos.metaMapa.ColeccionDTO;
-import org.example.fuenteproxy.models.dtos.metaMapa.HechoDTO;
+import org.example.fuenteproxy.models.dtos.metaMapa.HechoInputDTO;
 import org.example.fuenteproxy.models.dtos.metaMapa.HechoResponseDTO;
 import org.example.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import org.example.fuenteproxy.services.IMetaMapaService;
-import org.springframework.cglib.core.Local;
+import org.example.fuenteproxy.services.ITransformadorService;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
@@ -19,15 +19,13 @@ import java.util.stream.Collectors;
 @Service
 public class MetaMapaService implements IMetaMapaService {
     private WebClient webClient;
+    private ITransformadorService transformador;
 
-    public MetaMapaService(WebClient.Builder webClientBuilder) {
+    public MetaMapaService(WebClient.Builder webClientBuilder,ITransformadorService transformadorDTO) {
         this.webClient = webClientBuilder.baseUrl("http://localhost:8080/metamapa").build(); // poner el mockeo
+        this.transformador=transformadorDTO;
     }
 
-    private HechoOutputDTO transformarM(HechoDTO hechodto){ //preguntar
-        return new HechoOutputDTO(hechodto.getTitulo(),hechodto.getDescripcion(),
-                hechodto.getCategoria(),hechodto.getLat(),hechodto.getLon(),hechodto.getFecha() );
-    }
 
     public Mono<List<HechoOutputDTO>> getHechosWithFilters(String categoria, LocalDate fecha_reporte_desde,
                                                            LocalDate fecha_reporte_hasta,
@@ -42,17 +40,18 @@ public class MetaMapaService implements IMetaMapaService {
                 retrieve().
                 bodyToMono(HechoResponseDTO.class).
                 map(HechoResponseDTO::getHechos).
-                map(lista->lista.stream().map(this::transformarM).collect(Collectors.toList()));//rev
+                map(lista->lista.stream().map(dto->transformador.transformarHechoInput(dto))
+                        .collect(Collectors.toList()));//rev
     }
 
     public Flux<ColeccionDTO> getCollections(){
         return webClient.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class);
     } //ok
 
-    public Flux<HechoDTO> getHechoInCollectionByID(Integer id){
+    public Flux<HechoInputDTO> getHechoInCollectionByID(Integer id){
         return webClient.get().uri("/colecciones/{identificador}/hechos",id).
                 retrieve().
-                bodyToFlux(HechoDTO.class);
+                bodyToFlux(HechoInputDTO.class);
     }
 
     //Solicitudes de eliminacion con post

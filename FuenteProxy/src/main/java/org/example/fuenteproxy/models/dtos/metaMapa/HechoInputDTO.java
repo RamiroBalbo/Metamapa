@@ -8,7 +8,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 
-public class HechoDTO {
+public class HechoInputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;

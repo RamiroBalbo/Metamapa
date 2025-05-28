@@ -7,5 +7,5 @@ import java.util.List;
 @Data
 public class HechoResponseDTO {
 
-    private List<HechoDTO> hechos;
+    private List<HechoInputDTO> hechos;
 }
