@@ -4,7 +4,7 @@ import org.example.agregador.models.dtos.inputDTOs.SolicitudDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Personas.Contribuyente;
 import org.example.agregador.models.entities.Solicitud;
-import org.example.agregador.models.entities.spam.SpamDetector;
+import org.example.agregador.models.entities.spam.DetectorSpam;
 import org.example.agregador.models.repositories.IContribuyenteRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
@@ -35,7 +35,7 @@ public class SolicitudService implements ISolicitudService {
         try {
             // Por mas que se considere un spam, podria falso (falso positivo)
             // por esta razon no lo subo en el spam dataSet (solicitudes.arff)
-            if (SpamDetector.esSpam(solicitud.getDescripcion())) {
+            if (DetectorSpam.esSpam(solicitud.getDescripcion())) {
                 throw new Exception("La solicitud es spam");
             };
         } catch (Exception e) {
