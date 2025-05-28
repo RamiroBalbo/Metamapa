@@ -28,7 +28,6 @@ public class DetectorSpam {
     private static final Logger Logger = java.util.logging.Logger.getLogger(DetectorSpam.class.getName());
 
     private static final String ARFF_PATH = "../../resources/solicitudes.arff";
-    public static DataSource source;
     public static Instances data;
     public static Classifier classifier;
     public static String[] options;
@@ -39,7 +38,7 @@ public class DetectorSpam {
     // Default
     public static void init() {
         try {
-            source = new DataSource("../../resources/solicitudes.arff");
+            var source = new DataSource(ARFF_PATH);
             data = source.getDataSet();
 
             if (data.classIndex() == -1) {
