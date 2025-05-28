@@ -1,7 +1,8 @@
-package org.example.fuenteestatica.models.repositories;
+package org.example.fuenteestatica.models.repositories.impl;
 import org.example.fuenteestatica.models.entities.fuentes.impl.FuenteCSV;
 import org.example.fuenteestatica.models.entities.fuentes.impl.FuenteEstatica;
 import org.example.fuenteestatica.models.entities.Hecho;
+import org.example.fuenteestatica.models.repositories.IFuenteCsvRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Repository
-public class FuenteCSVRepository implements IFuenteEstaticaRepository {
+public class FuenteCSVRepository implements IFuenteCsvRepository {
     private List<FuenteEstatica> fuentes;
 
     public FuenteCSVRepository(@Value("${archivos.csv.path}") String archivoCSV) {
