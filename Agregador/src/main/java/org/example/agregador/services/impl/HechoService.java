@@ -14,6 +14,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -124,6 +125,8 @@ public class HechoService implements IHechoService {
         hecho.setLon(hechoEstaticoOutputDTO.getLon());
         hecho.setFechaDelAcontecimiento(hechoEstaticoOutputDTO.getFecha());
         hecho.setId(UUID.randomUUID());
+        hecho.setFechaDeCarga(LocalDate.now());
+        hecho.setHechoDenunciado(false);
         hecho.setOrigen(Origen.dataSet);
 
         return hecho;
@@ -138,6 +141,8 @@ public class HechoService implements IHechoService {
         hecho.setLon(desastre.getLongitud());
         hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
         hecho.setId(UUID.randomUUID());
+        hecho.setFechaDeCarga(LocalDate.now());
+        hecho.setHechoDenunciado(false);
         hecho.setOrigen(Origen.proxy);
 
 
