@@ -78,39 +78,35 @@ public class SpamDetector {
         }
     }
 
-    public static boolean esSpam(String descripcion) {
-        try {
-            // 1. Crear atributos (descripcion + clase)
-            ArrayList<Attribute> attributes = new ArrayList<>();
-            attributes.add(new Attribute("descripcion", (ArrayList<String>) null)); // texto
+    public static boolean esSpam(String descripcion) throws Exception {
+        // 1. Crear atributos (descripcion + clase)
+        ArrayList<Attribute> attributes = new ArrayList<>();
+        attributes.add(new Attribute("descripcion", (ArrayList<String>) null)); // texto
 
-            // Nuevos valores de clase
-            ArrayList<String> classValues = new ArrayList<>();
-            classValues.add("no_spam");
-            classValues.add("spam");
-            attributes.add(new Attribute("estado", classValues)); // clase
+        // Nuevos valores de clase
+        ArrayList<String> classValues = new ArrayList<>();
+        classValues.add("no_spam");
+        classValues.add("spam");
+        attributes.add(new Attribute("estado", classValues)); // clase
 
-            // 2. Crear estructura de datos
-            Instances instances = new Instances("TestInstance", attributes, 1);
-            instances.setClassIndex(1); // "estado" es la clase
+        // 2. Crear estructura de datos
+        Instances instances = new Instances("TestInstance", attributes, 1);
+        instances.setClassIndex(1); // "estado" es la clase
 
-            // 3. Crear nueva instancia con el texto
-            DenseInstance instance = new DenseInstance(2);
-            // Al primer atributo 0 seteale la descripciom
-            instance.setValue(attributes.get(0), descripcion);
-            instances.add(instance);
+        // 3. Crear nueva instancia con el texto
+        DenseInstance instance = new DenseInstance(2);
+        // Al primer atributo 0 seteale la descripciom
+        instance.setValue(attributes.get(0), descripcion);
+        instances.add(instance);
 
-            // 4. Aplicar filtro TF-IDF
-            Instances filteredInstances = Filter.useFilter(instances, filter);
+        // 4. Aplicar filtro TF-IDF
+        Instances filteredInstances = Filter.useFilter(instances, filter);
 
-            // 5. Clasificar
-            double result = classifier.classifyInstance(filteredInstances.firstInstance());
+        // 5. Clasificar
+        double result = classifier.classifyInstance(filteredInstances.firstInstance());
 
-            // 6. Verificar si la clase predicha es "spam"
-            return filteredInstances.classAttribute().value((int) result).equals("spam");
-        } catch (Exception e) {
-            Logger.severe(e.getMessage());
-        }
+        // 6. Verificar si la clase predicha es "spam"
+        return filteredInstances.classAttribute().value((int) result).equals("spam");
     }
 
     public static void agregarSolicitudSpam(String descripcion) {

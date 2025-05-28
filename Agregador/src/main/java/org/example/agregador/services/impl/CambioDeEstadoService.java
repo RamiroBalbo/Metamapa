@@ -37,6 +37,7 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
         Solicitud solicitud = solicitudRepository.findById(cambioDTO.getSolicitudId());
         cambioDeEstadoRepository.save(CambioDeEstadoDeSolicitud(cambioDTO, solicitud));
 
+        // El administrador puede considerar solicitudes como spam
         if (cambioDTO.getEstado().equals(Estado.Spam)){
             SpamDetector.agregarSolicitudSpam(solicitud.getDescripcion());
         }

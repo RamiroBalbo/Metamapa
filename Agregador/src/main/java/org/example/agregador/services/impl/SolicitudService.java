@@ -32,7 +32,18 @@ public class SolicitudService implements ISolicitudService {
             throw new Exception("La descripción no es válida");
         }
 
-        if (SpamDetector.esSpam(solicitud.getDescripcion())) {
+        try {
+            // Por mas que se considere un spam, podria falso (falso positivo)
+            // por esta razon no lo subo en el spam dataSet (solicitudes.arff)
+            if (SpamDetector.esSpam(solicitud.getDescripcion())) {
+                throw new Exception("La solicitud es spam");
+            };
+        } catch (Exception e) {
+            // Excepcion por error en el funcionamiento de spamDetector
+            throw new Exception("Error en el funcionamiento de spamDetector" + e);
+        }
+
+        if () {
             throw new Exception("La solicitud es spam");
         };
 
