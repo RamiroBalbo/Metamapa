@@ -9,7 +9,6 @@ public class FiltroPorEtiqueta extends Filtro {
         this.etiqueta = etiqueta;
     }
 
-    @Override
     protected Boolean condicion(Hecho hecho) {
         return hecho.getEtiquetas() != null && hecho.getEtiquetas().contains(etiqueta);
     }
