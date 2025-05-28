@@ -43,10 +43,6 @@ public class SolicitudService implements ISolicitudService {
             throw new Exception("Error en el funcionamiento de spamDetector" + e);
         }
 
-        if () {
-            throw new Exception("La solicitud es spam");
-        };
-
         //TODO: convertir a outputDTO
         solicitudRepository.save(solicitud);
     }
