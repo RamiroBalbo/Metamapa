@@ -27,7 +27,7 @@ public class DetectorSpam {
     //TODO: Implementar un Logger en utils q usen todos
     private static final Logger Logger = java.util.logging.Logger.getLogger(DetectorSpam.class.getName());
 
-    private static final String ARFF_PATH = "../../resources/solicitudes.arff";
+    public static final String ARFF_PATH = "../../resources/solicitudes.arff";
     public static Instances data;
     public static Classifier classifier;
     public static String[] options;
