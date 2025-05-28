@@ -35,6 +35,12 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO create(HechoInputDTO dto) throws Exception {
+        //TODO: El problema es que solo compara con fuenteDinamica, quizas esto tambien se deberia hacer cuando agregador guarda los hechos en su base de datos
+        Hecho hechoConMismoTitulo = hechoRepository.findByTitulo(dto.getTitulo());
+        if (hechoConMismoTitulo != null) {
+            throw new Exception("Ya existe un hecho creado con el mismo titulo");
+        }
+
         Hecho hecho = new Hecho();
 
         hecho.setTitulo(dto.getTitulo());
@@ -46,19 +52,31 @@ public class HechoService implements IHechoService {
 
         hecho.setFechaDeCarga(LocalDate.now());
 
-        Contribuyente contribuyente = contribuyenteRepository.findById(dto.getIdContribuyente());
-        hecho.setContribuyente(contribuyente);
+        if (dto.getIdContribuyente() != null) {
+            Contribuyente contribuyente = contribuyenteRepository.findById(dto.getIdContribuyente());
+            if (contribuyente == null) {
+                throw new Exception("No se encontro el contribuyente con id " + dto.getIdContribuyente());
+            }
+            hecho.setContribuyente(contribuyente);
+        }
 
         // Pasar un contenido multimedia es opcional
         if (dto.getMultimedia() != null) {
             MultimediaOutputDTO multimediaOutputDTO = this.multimediaService.create(dto.getMultimedia());
             Multimedia multimedia = multimediaRepository.findById(multimediaOutputDTO.getId());
+            if (multimedia == null) {
+                throw new Exception("No se encontro el contenido multimedia con id " + multimediaOutputDTO.getId());
+            }
             hecho.setMultimedia(multimedia);
         }
 
-        this.hechoRepository.save(hecho);
+        Hecho hechoConID = this.hechoRepository.save(hecho);
+        if (hechoConID == null) {
+            throw new Exception("Error al guardar el hecho");
+        }
 
-        return hechoOutputDTO(hecho);
+        // Seteo el id cuando lo guardo por eso lo recupero
+        return hechoOutputDTO(hechoConID);
     }
 
     //TODO: En realidad en el findAll habria q usar filtros quizas, ver en un futuro
@@ -115,8 +133,8 @@ public class HechoService implements IHechoService {
         hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
         hechoOutputDTO.setLat(hecho.getLat());
         hechoOutputDTO.setLon(hecho.getLon());
-        hechoOutputDTO.setIdContribuyente(hecho.getContribuyente().getId());
-        hechoOutputDTO.setIdMultimedia(hecho.getMultimedia().getId());
+        if (hecho.getContribuyente() != null) hechoOutputDTO.setIdContribuyente(hecho.getContribuyente().getId());
+        if (hecho.getMultimedia() != null) hechoOutputDTO.setIdMultimedia(hecho.getMultimedia().getId());
 
         return hechoOutputDTO;
     }
