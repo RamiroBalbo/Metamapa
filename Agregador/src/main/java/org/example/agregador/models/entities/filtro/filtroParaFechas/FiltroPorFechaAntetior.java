@@ -1,6 +1,6 @@
 package org.example.agregador.models.entities.filtro.filtroParaFechas;
 
-import domain.datos.Hecho;
+import org.example.agregador.models.entities.Hecho;
 
 import java.time.LocalDate;
 
@@ -11,6 +11,6 @@ public class FiltroPorFechaAntetior extends FiltroPorFecha {
 
     @Override
     protected Boolean condicion(Hecho hecho) {
-            return hecho.getFecha().isBefore(this.fecha);
+            return hecho.getFechaDelAcontecimiento().isBefore(this.fecha);
     }
 }

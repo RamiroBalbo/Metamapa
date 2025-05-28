@@ -11,7 +11,6 @@ public class FiltroPorFechaPosterior extends FiltroPorFecha {
         this.fecha = fecha;
     }
 
-    @Override
     protected Boolean condicion(Hecho hecho) {
         return hecho.getFecha().isAfter(this.fecha);
     }

@@ -14,7 +14,7 @@ public class SolicitudController {
     private ISolicitudService solicitudService;
 
     @PostMapping
-    public void cargarDenuncia(@RequestBody SolicitudDTO solicitud) {
+    public void cargarDenuncia(@RequestBody SolicitudDTO solicitud) throws Exception {
         solicitudService.cargarDenuncia(solicitud);
     }
 }
