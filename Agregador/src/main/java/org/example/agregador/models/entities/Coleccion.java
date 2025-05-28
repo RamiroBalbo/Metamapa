@@ -26,6 +26,8 @@ public class Coleccion {
         this.descripcion = descripcion;
         this.hechos = new ArrayList<Hecho>();
         this.criteriosDePertenencia = new ArrayList<Filtro>();
+        this.criteriosDePertenencia.add(new Filtro());
+
     }
 
 }
