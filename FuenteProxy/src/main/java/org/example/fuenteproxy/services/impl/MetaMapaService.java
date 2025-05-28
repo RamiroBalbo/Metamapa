@@ -22,7 +22,7 @@ public class MetaMapaService implements IMetaMapaService {
     private ITransformadorService transformador;
 
     public MetaMapaService(WebClient.Builder webClientBuilder,ITransformadorService transformadorDTO) {
-        this.webClient = webClientBuilder.baseUrl("http://localhost:8080/metamapa").build(); // poner el mockeo
+        this.webClient = webClientBuilder.baseUrl("http://localhost:8082/metamapa").build(); // poner el mockeo
         this.transformador=transformadorDTO;
     }
 

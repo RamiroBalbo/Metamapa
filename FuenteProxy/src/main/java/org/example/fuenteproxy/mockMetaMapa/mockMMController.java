@@ -19,7 +19,7 @@ public class mockMMController {
                                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha_acontecimiento_desde,
                                          @RequestParam(required = false)
                                     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha_acontecimiento_hasta){
-        return List.of();
+        return List.of((new HechoInputDTO("Titulo","Desc","Categoria",-52.3333,-86.8888,LocalDate.of(2025,4,3))));
     }
 
     @GetMapping("/colecciones")
