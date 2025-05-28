@@ -10,7 +10,7 @@ public class FiltroPorFechaDeAcontecimiento extends FiltroPorFecha {
         this.fecha = fecha;
     }
 
-    @Override
+
     protected Boolean condicion(Hecho hecho) {
         return hecho.getFecha().equals(this.fecha);
     }

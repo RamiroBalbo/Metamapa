@@ -10,7 +10,6 @@ public class FiltroPorFechaDeCarga extends FiltroPorFecha {
         this.fecha = fecha;
     }
 
-    @Override
     protected Boolean condicion(Hecho hecho) {
         return hecho.getFechaDeCarga().equals(this.fecha);
     }
