@@ -1,6 +1,6 @@
 package org.example.agregador.models.entities.filtro.filtroParaFechas;
 
-import domain.datos.Hecho;
+import org.example.agregador.models.entities.Hecho;
 
 import java.time.LocalDate;
 

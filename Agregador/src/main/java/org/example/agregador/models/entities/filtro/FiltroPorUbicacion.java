@@ -1,6 +1,6 @@
 package org.example.agregador.models.entities.filtro;
 
-import domain.datos.Hecho;
+import org.example.agregador.models.entities.Hecho;
 
 public class FiltroPorUbicacion extends Filtro {
     private Double latitud;

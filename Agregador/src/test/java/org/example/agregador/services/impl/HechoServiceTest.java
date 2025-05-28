@@ -6,15 +6,23 @@ import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.services.IColeccionService;
 import org.example.fuentedinamica.controllers.HechoController;
+import org.example.fuentedinamica.services.IHechoService;
 import org.example.fuenteestatica.controller.FuenteEstaticaController;
+import org.example.fuenteestatica.services.impl.FuenteEstaticaService;
 import org.example.fuenteproxy.controller.FuenteProxyController;
 import org.example.fuenteproxy.models.dtos.output.HechoOutputDTO;
+import org.example.fuenteproxy.services.IIntegradorService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
@@ -26,9 +34,17 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
-@SpringJUnitConfig(HechoService.class)
-@WebFluxTest(HechoService.class)
+
+@SpringBootTest
 class HechoServiceTest {
+
+    @TestConfiguration
+    static class WebClientTestConfig {
+        @Bean
+        public WebClient.Builder webClientBuilder() {
+            return WebClient.builder();
+        }
+    }
 
     @Autowired
     private HechoService hechoService;
@@ -38,6 +54,15 @@ class HechoServiceTest {
 
     @Autowired
     private IColeccionesRepository coleccionRepository;
+
+    @Mock
+    private IIntegradorService fuenteProxyService;
+
+    @Mock
+    private FuenteEstaticaService fuenteEstaticaService;
+
+    @Mock
+    private IHechoService fuenteDinamicaService;
 
 
     @Test
@@ -72,14 +97,14 @@ class HechoServiceTest {
         coleccionInputDTO.setTituloColeccion("TituloColeccion");
         coleccionInputDTO.setDescripcionColeccion("DescripcionColeccion");
 
-        HechoController hechoDinamicoController = mock(HechoController.class);
-        when(hechoDinamicoController.getAllHechos()).thenReturn(dinamicos);
+        when(fuenteProxyService.obtenerTodosIntegrados())
+                .thenReturn(desastres);
 
-        FuenteProxyController hechoProxyController = mock(FuenteProxyController.class);
-        when(hechoProxyController.obtenerTodosLosHechos()).thenReturn((Mono<List<HechoOutputDTO>>) desastres);
+        when(fuenteDinamicaService.findAll())
+                .thenReturn(dinamicos);
 
-        FuenteEstaticaController hechoEstaticoController = mock(FuenteEstaticaController.class);
-        when(hechoEstaticoController.findAll()).thenReturn(estaticos);
+        when(fuenteEstaticaService.findAll())
+                .thenReturn(estaticos);
 
         coleccionService.create(coleccionInputDTO);
 

@@ -6,6 +6,7 @@ import org.example.agregador.services.ICambiosDeEstadoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.UUID;
 
 @RestController
@@ -17,7 +18,7 @@ public class CambioDeEstadoController {
     private ICambiosDeEstadoService cambiosDeEstadoService;
 
     @PostMapping
-    public void realizarCambio(@RequestBody CambioDeEstadoInputDTO cambioDTO) {
+    public void realizarCambio(@RequestBody CambioDeEstadoInputDTO cambioDTO) throws IOException {
         cambiosDeEstadoService.realizarCambio(cambioDTO);
     }
 

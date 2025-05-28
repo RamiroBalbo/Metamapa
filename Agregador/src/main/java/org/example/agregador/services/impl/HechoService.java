@@ -61,24 +61,9 @@ public class HechoService implements IHechoService {
     }
 
     private List<Hecho> traerHechosNuevos () {
-        List<ApiDesastreDTO> desastres = webClient.get()
-                .uri("/api/desastres")
-                .retrieve()
-                .bodyToFlux(ApiDesastreDTO.class)
-                .collectList()
-                .block();
-
-        List<HechoDinamicoInputDTO> dinamicos = webClient.get().
-                uri("/api/fuenteDinamica/hechos")
-                .retrieve().bodyToFlux(HechoDinamicoInputDTO.class)
-                .collectList().block();
-
-        List<HechoEstaticoInputDTO> estaticos = webClient.get()
-                .uri("/api/fuenteEstatica/hechos")
-                .retrieve()
-                .bodyToFlux(HechoEstaticoInputDTO.class)
-                .collectList()
-                .block();
+        List<ApiDesastreDTO> desastres = traerDesastres();
+        List<HechoDinamicoInputDTO> dinamicos = traerHechosDinamicos();
+        List<HechoEstaticoInputDTO> estaticos = traerHechosEstaticos();
 
         List<Hecho> hechosDesastres = null;
         List<Hecho> hechosDinamicos = null;
@@ -103,6 +88,33 @@ public class HechoService implements IHechoService {
         hechos.addAll(hechosEstaticos);
 
         return hechos;
+    }
+
+    private List<ApiDesastreDTO> traerDesastres() {
+        return webClient.get()
+                .uri("/api/desastres")
+                .retrieve()
+                .bodyToFlux(ApiDesastreDTO.class)
+                .collectList()
+                .block();
+    }
+
+    private List<HechoDinamicoInputDTO> traerHechosDinamicos() {
+        return webClient.get()
+                .uri("/api/fuenteDinamica/hechos")
+                .retrieve()
+                .bodyToFlux(HechoDinamicoInputDTO.class)
+                .collectList()
+                .block();
+    }
+
+    private List<HechoEstaticoInputDTO> traerHechosEstaticos() {
+        return webClient.get()
+                .uri("/api/fuenteEstatica/hechos")
+                .retrieve()
+                .bodyToFlux(HechoEstaticoInputDTO.class)
+                .collectList()
+                .block();
     }
 
     Hecho EstaticoAHecho(HechoEstaticoInputDTO hechoEstaticoInputDTO) {
