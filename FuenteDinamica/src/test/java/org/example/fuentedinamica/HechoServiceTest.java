@@ -22,6 +22,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -47,7 +48,7 @@ public class HechoServiceTest {
 
     @Test
     @DisplayName("Creación de un hecho a partir de una fuente dinámica, sin multimedia")
-    public void createHecho() throws Exception {
+    public void createHecho() {
         UUID id = UUID.randomUUID();
         Contribuyente mockContribuyente = new Contribuyente();
         mockContribuyente.setId(id);
@@ -72,7 +73,12 @@ public class HechoServiceTest {
         inputDTO.setLon(5.0);
         inputDTO.setIdContribuyente(id);
 
-        HechoOutputDTO output = hechoService.create(inputDTO);
+        HechoOutputDTO output = null;
+        try {
+             output = hechoService.create(inputDTO);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
         
         ArgumentCaptor<Hecho> captor = ArgumentCaptor.forClass(Hecho.class);
         verify(hechoRepository).save(captor.capture());
@@ -89,6 +95,7 @@ public class HechoServiceTest {
         assertSame(mockContribuyente, saved.getContribuyente());
         assertNull(saved.getMultimedia());
 
+        assertNotNull(output);
         assertNotNull(output.getId());
         assertEquals(saved.getId(), output.getId());
         assertEquals("Quema de arboles en el Amazona", output.getTitulo());
