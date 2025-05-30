@@ -1,16 +1,14 @@
 package org.example.fuentedinamica.services.impl;
 
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
-import org.example.fuentedinamica.models.dtos.inputDTOs.MultimediaInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
 import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.models.entities.Multimedia;
-import org.example.fuentedinamica.models.entities.Personas.Contribuyente;
-import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
+import org.example.fuentedinamica.models.entities.Persona;
+import org.example.fuentedinamica.models.repositories.IPersonaRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
-import org.example.fuentedinamica.models.repositories.impl.MultimediaRepository;
 import org.example.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,7 +23,7 @@ public class HechoService implements IHechoService {
     private IHechoRepository hechoRepository;
 
     @Autowired
-    private IContribuyenteRepository contribuyenteRepository;
+    private IPersonaRepository contribuyenteRepository;
 
     @Autowired
     private IMultimediaRepository multimediaRepository;
@@ -53,7 +51,7 @@ public class HechoService implements IHechoService {
         hecho.setFechaDeCarga(LocalDate.now());
 
         if (dto.getIdContribuyente() != null) {
-            Contribuyente contribuyente = contribuyenteRepository.findById(dto.getIdContribuyente());
+            Persona contribuyente = contribuyenteRepository.findById(dto.getIdContribuyente());
             if (contribuyente == null) {
                 throw new Exception("No se encontro el contribuyente con id " + dto.getIdContribuyente());
             }

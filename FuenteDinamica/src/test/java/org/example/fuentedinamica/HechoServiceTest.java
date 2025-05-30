@@ -4,7 +4,7 @@ import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.models.entities.Personas.Contribuyente;
-import org.example.fuentedinamica.models.repositories.IContribuyenteRepository;
+import org.example.fuentedinamica.models.repositories.IPersonaRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.example.fuentedinamica.services.impl.HechoService;
@@ -15,14 +15,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
-import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -34,7 +30,7 @@ public class HechoServiceTest {
     private IHechoRepository hechoRepository;
 
     @Mock
-    private IContribuyenteRepository contribuyenteRepository;
+    private IPersonaRepository contribuyenteRepository;
 
     @Mock
     private IMultimediaRepository multimediaRepository;
