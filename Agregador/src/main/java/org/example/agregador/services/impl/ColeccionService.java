@@ -25,12 +25,17 @@ public class ColeccionService implements IColeccionService {
     @Autowired
     private IHechoRepository hechoRepository;
 
-    public ColeccionOutputDTO findById(UUID id){
-        return coleccionOutputDTO(coleccionRepository.findById(id));
+    public ColeccionOutputDTO findById(UUID id) {
+        return coleccionRepository.findById(id)
+                .map(this::coleccionOutputDTO)
+                .orElseThrow(() -> new RuntimeException("Colección no encontrada"));
     }
 
     public List<ColeccionOutputDTO> findAll(){
-        return coleccionRepository.findAll().stream().map(this::coleccionOutputDTO).toList();
+        Iterable<Coleccion> iterable = coleccionRepository.findAll();
+        List<ColeccionOutputDTO> aDevolver = new ArrayList<>();
+        iterable.forEach(coleccion -> aDevolver.add(coleccionOutputDTO(coleccion)));
+        return aDevolver;
     }
 
 
