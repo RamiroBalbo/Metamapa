@@ -5,6 +5,7 @@ import lombok.Setter;
 import lombok.Data;
 import org.example.fuentedinamica.models.entities.enums.FormatosMultimedia;
 
+import java.nio.file.Path;
 import java.util.UUID;
 
 @Getter
@@ -13,6 +14,6 @@ import java.util.UUID;
 public class MultimediaOutputDTO {
     private UUID id;
     private String nombreArchivo;
+    private String pathArchivo;
     private FormatosMultimedia formato;
-    private Double tamanio;
 }

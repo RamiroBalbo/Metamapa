@@ -6,9 +6,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.Getter;
 import lombok.Setter;
+import org.example.fuentedinamica.models.entities.enums.Rol;
 
 import java.time.LocalDate;
-import java.time.Period;
 import java.util.UUID;
 
 @Getter

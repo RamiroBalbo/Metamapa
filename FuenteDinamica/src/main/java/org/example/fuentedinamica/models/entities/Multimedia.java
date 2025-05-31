@@ -1,9 +1,6 @@
 package org.example.fuentedinamica.models.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -21,7 +18,6 @@ import static org.example.fuentedinamica.models.entities.enums.FormatosMultimedi
 @Setter
 @Getter
 @Entity
-//TODO: Deberian guardarse en una nube y pasar la ruta en el OutputDTO
 public class Multimedia {
     private static final Double TAMANIO_MAX_KB = 5000.0;
 
@@ -29,18 +25,24 @@ public class Multimedia {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @NotBlank
+    @Transient
     private byte[] contenido;
 
+    // aca se guarda el nombre del archivo que subio el contribuyente
     @NotBlank
     private String nombreArchivo;
 
+    // TODO: La idea es q el contenido se guarde en la nube
+    // Y despues crear un enum que mapee las distintas nubes con sus respectiva rutas (AWS, Oracle, etc.)
     @NotBlank
-    private FormatosMultimedia formato;
+    private String multimediaPath = "../../resources/multimedia/";
+
+    // aca se guarda la ruta absoluta del archivo: multimediaPath + nombreArchivo
+    @NotBlank
+    private String filePath;
 
     @NotBlank
-    @Max(5000)
-    private Double tamanioKB;
+    private FormatosMultimedia formato;
 
     private Map<String, FormatosMultimedia> valuesAsMap() {
         Map<String, FormatosMultimedia> map = new HashMap<>();
@@ -55,7 +57,7 @@ public class Multimedia {
     }
 
     public Boolean tamanioMaxEnKB() {
-        return this.tamanioKB <= TAMANIO_MAX_KB;
+        return this.getTamanioKB() <= TAMANIO_MAX_KB;
     }
 
     public Boolean formatoDisponible(String formato) {
