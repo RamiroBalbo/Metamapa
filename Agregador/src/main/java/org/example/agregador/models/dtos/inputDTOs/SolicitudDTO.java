@@ -13,6 +13,5 @@ public class SolicitudDTO {
     private UUID hechoId;
     private String descripcion;
     private UUID contribuyenteId;
-    private LocalDate fechaResolucion;
 
 }

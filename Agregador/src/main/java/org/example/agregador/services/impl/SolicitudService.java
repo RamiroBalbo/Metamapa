@@ -24,22 +24,22 @@ public class SolicitudService implements ISolicitudService {
 
     @Override
     public void cargarDenuncia(SolicitudDTO solicitudDTO) throws Exception {
-        Solicitud solicitud = this.crearSolicitud(solicitudDTO);
 
-        if (!solicitud.descripcionValida()) {
-            throw new Exception("La descripción no es válida");
-        }
+        Hecho hecho = hechoRepository.findById(solicitudDTO.getHechoId())
+                .orElseThrow(() -> new Exception("Hecho no encontrado con id: " + solicitudDTO.getHechoId() +
+                        "mientras se creaba una solicitud"));
 
-        if (DetectorSpam.esSpam(solicitud.getDescripcion())) {
-            throw new Exception("La solicitud ha sido detectada como spam");
+        Contribuyente contribuyente = contribuyenteRepository.findById(solicitudDTO.getContribuyenteId())
+                .orElseThrow(() -> new Exception("Contribuyente no encontrado con id: " + solicitudDTO.getContribuyenteId() +
+                         "mientras se creaba una solicitud"));
+
+        Solicitud solicitud = new Solicitud(hecho, solicitudDTO.getDescripcion(), contribuyente);
+
+        if (!solicitud.descripcionValida()) {       //TODO: Hacer esto en el front
+            throw new Exception("La descripción de la solicitud no es válida");
         }
 
         solicitudRepository.save(solicitud);
     }
 
-    private Solicitud crearSolicitud(SolicitudDTO solicitudDTO) {
-        Hecho hecho = hechoRepository.findById(solicitudDTO.getHechoId());
-        Contribuyente contribuyente = contribuyenteRepository.findById(solicitudDTO.getContribuyenteId());
-        return new Solicitud(hecho, solicitudDTO.getDescripcion(), contribuyente);
-    }
 }
