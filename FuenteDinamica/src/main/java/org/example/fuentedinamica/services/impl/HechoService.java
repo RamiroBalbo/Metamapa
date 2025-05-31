@@ -1,6 +1,7 @@
 package org.example.fuentedinamica.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.apache.catalina.mapper.Mapper;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
@@ -11,7 +12,10 @@ import org.example.fuentedinamica.models.repositories.IPersonaRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.example.fuentedinamica.services.IHechoService;
+import org.example.utils.Mapper.ModelMapperConfig;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -19,8 +23,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+@Import(ModelMapperConfig.class)
+
 @Service
 public class HechoService implements IHechoService {
+
+    @Autowired
+    private ModelMapper modelMapper;
+
     @Autowired
     private IHechoRepository hechoRepository;
 
@@ -72,7 +82,7 @@ public class HechoService implements IHechoService {
         this.hechoRepository.save(hecho);
 
         // Se supone q luego de hacer el save stea el id en el objeto, aparte de setarlo guardalo en la BD
-        return hechoOutputDTO(hecho);
+        return modelMapper.map(hecho, HechoOutputDTO.class);
     }
 
     @Override
@@ -80,7 +90,7 @@ public class HechoService implements IHechoService {
         // Devuelve todos los hechos que no han sido consultados
         List<Hecho> hechos = this.hechoRepository.findHechosByConsultadoFalse();
 
-        return hechos.stream().map(this::hechoOutputDTO).toList();
+        return hechos.stream().map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class)).toList();
     }
 
     @Override
@@ -109,22 +119,6 @@ public class HechoService implements IHechoService {
         // Entiendo q el save hace un update se detecta que ya existe un hecho con el mismo id
         hechoRepository.save(hecho);
 
-        return hechoOutputDTO(hecho);
-    }
-
-    private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
-        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getId());
-        hechoOutputDTO.setTitulo(hecho.getTitulo());
-        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setCategoria(hecho.getCategoria());
-        hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
-        hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
-        hechoOutputDTO.setLat(hecho.getLat());
-        hechoOutputDTO.setLon(hecho.getLon());
-        if (hecho.getContribuyente() != null) hechoOutputDTO.setIdContribuyente(hecho.getContribuyente().getId());
-        if (hecho.getMultimedia() != null) hechoOutputDTO.setIdMultimedia(hecho.getMultimedia().getId());
-
-        return hechoOutputDTO;
+        return modelMapper.map(hecho, HechoOutputDTO.class);
     }
 }

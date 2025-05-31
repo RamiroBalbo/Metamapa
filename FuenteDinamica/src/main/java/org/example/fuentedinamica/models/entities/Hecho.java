@@ -14,7 +14,6 @@ import java.util.UUID;
 @Setter
 @Entity
 public class Hecho {
-    //TODO: Moverlo a un config.properties
     private static final long DIAS_PARA_MODIFICAR = 7;
 
     @Id
@@ -25,7 +24,6 @@ public class Hecho {
     private String titulo;
 
     @NotBlank
-    @Size(min = 30, max = 500)
     private String descripcion;
 
     @NotBlank

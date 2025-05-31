@@ -23,8 +23,7 @@ import static org.example.fuentedinamica.models.entities.enums.FormatosMultimedi
 @Entity
 //TODO: Deberian guardarse en una nube y pasar la ruta en el OutputDTO
 public class Multimedia {
-    //TODO: Moverlo a un config.properties
-    private static final Long TAMANIO_MAX_KB = 5000L;
+    private static final Double TAMANIO_MAX_KB = 5000.0;
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -40,7 +39,7 @@ public class Multimedia {
     private FormatosMultimedia formato;
 
     @NotBlank
-    @Max(5000L)
+    @Max(5000)
     private Double tamanioKB;
 
     private Map<String, FormatosMultimedia> valuesAsMap() {

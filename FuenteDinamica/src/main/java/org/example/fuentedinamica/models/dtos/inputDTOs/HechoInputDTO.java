@@ -18,7 +18,6 @@ public class HechoInputDTO {
     private String titulo;
 
     @NotBlank
-    @Size(min = 30, max = 500)
     private String descripcion;
 
     @NotBlank

@@ -6,12 +6,20 @@ import org.example.fuentedinamica.models.entities.enums.FormatosMultimedia;
 import org.example.fuentedinamica.models.entities.Multimedia;
 import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.example.fuentedinamica.services.IMultimediaService;
+import org.example.utils.Mapper.ModelMapperConfig;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
+
+@Import(ModelMapperConfig.class)
 
 //TODO: Guardar unicamente lso path en la base de datos y escribir el contenido Multimedia en un directorio
 @Service
 public class MultimediaService implements IMultimediaService {
+    @Autowired
+    private ModelMapper modelMapper;
+
     @Autowired
     private IMultimediaRepository multimediaRepository;
 
@@ -37,17 +45,6 @@ public class MultimediaService implements IMultimediaService {
 
         multimediaRepository.save(multimedia);
 
-        return this.multimediaOutputDTO(multimedia);
-    }
-
-    private MultimediaOutputDTO multimediaOutputDTO(Multimedia multimedia) {
-        MultimediaOutputDTO multimediaOutputDTO = new MultimediaOutputDTO();
-
-        multimediaOutputDTO.setId(multimedia.getId());
-        multimediaOutputDTO.setNombreArchivo(multimedia.getNombreArchivo());
-        multimediaOutputDTO.setFormato(multimedia.getFormato());
-        multimediaOutputDTO.setTamanio(multimedia.getTamanioKB());
-
-        return multimediaOutputDTO;
+        return modelMapper.map(multimedia, MultimediaOutputDTO.class);
     }
 }
