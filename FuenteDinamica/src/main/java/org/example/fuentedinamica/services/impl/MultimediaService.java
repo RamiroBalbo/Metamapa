@@ -9,6 +9,7 @@ import org.example.fuentedinamica.services.IMultimediaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+//TODO: Guardar unicamente lso path en la base de datos y escribir el contenido Multimedia en un directorio
 @Service
 public class MultimediaService implements IMultimediaService {
     @Autowired

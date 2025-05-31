@@ -1,10 +1,12 @@
 package org.example.fuentedinamica.models.repositories;
 
 import org.example.fuentedinamica.models.entities.Persona;
+import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
 
+@Repository
 public interface IPersonaRepository {
-    public Persona findById(UUID id);
-    public void save(Persona contribuyente);
+    Persona findById(UUID id);
+    void save(Persona contribuyente);
 }

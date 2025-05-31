@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -34,7 +35,7 @@ public class HechoService implements IHechoService {
     @Override
     public HechoOutputDTO create(HechoInputDTO dto) throws Exception {
         //TODO: El problema es que solo compara con fuenteDinamica, quizas esto tambien se deberia hacer cuando agregador guarda los hechos en su base de datos
-        Hecho hechoConMismoTitulo = hechoRepository.findByTitulo(dto.getTitulo());
+        Hecho hechoConMismoTitulo = hechoRepository.findHechoByTitulo(dto.getTitulo());
         if (hechoConMismoTitulo != null) {
             throw new Exception("Ya existe un hecho creado con el mismo titulo");
         }
@@ -99,7 +100,7 @@ public class HechoService implements IHechoService {
             throw new Exception("El contribuyente no está registrado");
         }
 
-        Hecho hecho = this.hechoRepository.findById(id);
+        Optional<Hecho> hecho = this.hechoRepository.findById(id);
         if (hecho == null) {
             throw new Exception("No existe el hecho con el id " + id);
         }
@@ -116,7 +117,8 @@ public class HechoService implements IHechoService {
         if (dto.getLat() != null) hecho.setLat(dto.getLat());
         //TODO: quizas hacer que se pueda actualizar contenido multimedia. Tendria que agregar un update en MultimediaService.
 
-        hechoRepository.update(hecho);
+        // Entiendo q el save hace un update se detecta que ya existe un hecho con el mismo id
+        hechoRepository.save(hecho);
 
         return hechoOutputDTO(hecho);
     }
