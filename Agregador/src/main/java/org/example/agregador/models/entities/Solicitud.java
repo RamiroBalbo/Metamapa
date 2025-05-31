@@ -1,26 +1,40 @@
 package org.example.agregador.models.entities;
 
+import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.example.agregador.models.entities.Personas.Contribuyente;
 
 import java.time.LocalDate;
 import java.util.UUID;
-import java.util.concurrent.ExecutionException;
 
-
-@Setter
+@Entity
 @Getter
-
+@Setter
+@NoArgsConstructor
 public class Solicitud {
+
     private static final int MAX_CARACTERES_DESCRIPCION = 500;
 
-    private Hecho hecho;
-    private String descripcion;
-    private Estado estado;
-    private Contribuyente contribuyente;
-    private LocalDate fechaResolucion;
+    @Id
     private UUID solicitudId;
+
+    @ManyToOne
+    @JoinColumn(name = "hecho_id")
+    private Hecho hecho;
+
+    @Column(length = MAX_CARACTERES_DESCRIPCION)
+    private String descripcion;
+
+    @Enumerated(EnumType.STRING)
+    private Estado estado;
+
+    @ManyToOne
+    @JoinColumn(name = "contribuyente_id")
+    private Contribuyente contribuyente;
+
+    private LocalDate fechaResolucion;
 
     public Boolean descripcionValida() {
         return descripcion.length() <= MAX_CARACTERES_DESCRIPCION;
@@ -30,7 +44,7 @@ public class Solicitud {
         this.hecho = hecho;
         this.descripcion = descripcion;
         this.contribuyente = contribuyente;
-        this.solicitudId = UUID.randomUUID();
         this.estado = Estado.Pendiente;
+        this.solicitudId = UUID.randomUUID();
     }
 }

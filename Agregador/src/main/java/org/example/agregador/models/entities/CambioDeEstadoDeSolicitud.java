@@ -1,26 +1,36 @@
 package org.example.agregador.models.entities;
 
-
+import jakarta.persistence.*;
 import lombok.*;
-
 import java.time.LocalDate;
 import java.util.UUID;
 
+@Entity
 @Getter
 @Setter
-
+@NoArgsConstructor
+@AllArgsConstructor
 public class CambioDeEstadoDeSolicitud {
-    private Estado estadoActual;
-    private UUID administradorId;
-    private LocalDate fechaResolucion;
-    private Solicitud solicitud;
+
+    @Id
     private UUID cambioId;
 
-    public CambioDeEstadoDeSolicitud(Estado estadoActual, LocalDate fechaResolucion, UUID administradorId, Solicitud solicitud, UUID cambioId) {
+    @Enumerated(EnumType.STRING)
+    private Estado estadoActual;
+
+    private UUID administradorId;
+
+    private LocalDate fechaResolucion;
+
+    @ManyToOne
+    @JoinColumn(name = "solicitud_id")
+    private Solicitud solicitud;
+
+    public CambioDeEstadoDeSolicitud(Estado estadoActual, UUID administradorId, Solicitud solicitud) {
+        this.cambioId = UUID.randomUUID();
         this.estadoActual = estadoActual;
         this.fechaResolucion = LocalDate.now();
         this.administradorId = administradorId;
         this.solicitud = solicitud;
-        this.cambioId = UUID.randomUUID();
     }
 }
