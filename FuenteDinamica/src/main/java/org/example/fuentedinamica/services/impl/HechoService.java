@@ -1,5 +1,6 @@
 package org.example.fuentedinamica.services.impl;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
@@ -35,8 +36,7 @@ public class HechoService implements IHechoService {
     @Override
     public HechoOutputDTO create(HechoInputDTO dto) throws Exception {
         //TODO: El problema es que solo compara con fuenteDinamica, quizas esto tambien se deberia hacer cuando agregador guarda los hechos en su base de datos
-        Hecho hechoConMismoTitulo = hechoRepository.findHechoByTitulo(dto.getTitulo());
-        if (hechoConMismoTitulo != null) {
+        if (hechoRepository.existsByTitulo(dto.getTitulo())) {
             throw new Exception("Ya existe un hecho creado con el mismo titulo");
         }
 
@@ -52,58 +52,47 @@ public class HechoService implements IHechoService {
         hecho.setFechaDeCarga(LocalDate.now());
 
         if (dto.getIdContribuyente() != null) {
-            Persona contribuyente = contribuyenteRepository.findById(dto.getIdContribuyente());
-            if (contribuyente == null) {
-                throw new Exception("No se encontro el contribuyente con id " + dto.getIdContribuyente());
-            }
+            Optional<Persona> contribuyenteOpt = contribuyenteRepository.findById(dto.getIdContribuyente());
+            Persona contribuyente = contribuyenteOpt.orElseThrow(() ->
+                    new EntityNotFoundException("No se encontro el contribuyente con id " + dto.getIdContribuyente()));
+
             hecho.setContribuyente(contribuyente);
         }
 
-        // Pasar un contenido multimedia es opcional
-        if (dto.getMultimedia() != null) {
-            MultimediaOutputDTO multimediaOutputDTO = this.multimediaService.create(dto.getMultimedia());
-            Multimedia multimedia = multimediaRepository.findById(multimediaOutputDTO.getId());
-            if (multimedia == null) {
-                throw new Exception("No se encontro el contenido multimedia con id " + multimediaOutputDTO.getId());
-            }
+        if (dto.getInputMultimedia() != null) {
+            MultimediaOutputDTO multimediaOutputDTO = this.multimediaService.create(dto.getInputMultimedia());
+
+            Optional<Multimedia> multimediaOpt = multimediaRepository.findById(multimediaOutputDTO.getId());
+            Multimedia multimedia = multimediaOpt.orElseThrow(() ->
+                    new EntityNotFoundException("No se encontro el contenido multimedia con id " + multimediaOutputDTO.getId()));
+
             hecho.setMultimedia(multimedia);
         }
 
-        Hecho hechoConID = this.hechoRepository.save(hecho);
-        if (hechoConID == null) {
-            throw new Exception("Error al guardar el hecho");
-        }
+        this.hechoRepository.save(hecho);
 
-        // Seteo el id cuando lo guardo por eso lo recupero
-        return hechoOutputDTO(hechoConID);
+        // Se supone q luego de hacer el save stea el id en el objeto, aparte de setarlo guardalo en la BD
+        return hechoOutputDTO(hecho);
     }
 
-    //TODO: En realidad en el findAll habria q usar filtros quizas, ver en un futuro
     @Override
-    public List<HechoOutputDTO> findAll() throws Exception {
-        List<Hecho> hechos = this.hechoRepository.findAll();
-        if (hechos == null) {
-            throw new Exception("No se encontraron hechos");
-        }
+    public List<HechoOutputDTO> findAll() {
+        // Devuelve todos los hechos que no han sido consultados
+        List<Hecho> hechos = this.hechoRepository.findHechosByConsultadoFalse();
 
-        List<Hecho> hechosNuevos = hechos.stream()
-                .filter(hecho -> hecho.getConsultado() == false)
-                .peek(hecho -> hecho.setConsultado(true))
-                .toList();
-
-        return hechosNuevos.stream().map(this::hechoOutputDTO).toList();
+        return hechos.stream().map(this::hechoOutputDTO).toList();
     }
 
     @Override
     public HechoOutputDTO update(UUID id, HechoInputDTO dto) throws Exception {
+        //TODO: Quizas esta validacion en un futuro no sea necesaria
         if (dto.getIdContribuyente() == null) {
             throw new Exception("El contribuyente no está registrado");
         }
 
-        Optional<Hecho> hecho = this.hechoRepository.findById(id);
-        if (hecho == null) {
-            throw new Exception("No existe el hecho con el id " + id);
-        }
+        Optional<Hecho> hechoOpt = this.hechoRepository.findById(id);
+        Hecho hecho = hechoOpt.orElseThrow(() ->
+                new EntityNotFoundException("No existe el hecho con el id " + id));
 
         if (!hecho.modificacionPermitida()) {
             throw new Exception("Ya se paso el tiempo de validez para modificar");

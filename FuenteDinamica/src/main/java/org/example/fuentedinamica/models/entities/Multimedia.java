@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 import org.example.fuentedinamica.models.entities.enums.FormatosMultimedia;
@@ -27,10 +29,19 @@ public class Multimedia {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
+
+    @NotBlank
     private byte[] contenido;
+
+    @NotBlank
     private String nombreArchivo;
+
+    @NotBlank
     private FormatosMultimedia formato;
-    private Long tamanioKB;
+
+    @NotBlank
+    @Max(5000L)
+    private Double tamanioKB;
 
     private Map<String, FormatosMultimedia> valuesAsMap() {
         Map<String, FormatosMultimedia> map = new HashMap<>();
@@ -40,8 +51,8 @@ public class Multimedia {
         return map;
     }
 
-    public Long getTamanioKB() {
-        return contenido != null ? contenido.length / 1024L : 0;
+    public Double getTamanioKB() {
+        return contenido != null ? contenido.length / 1024.0 : 0;
     }
 
     public Boolean tamanioMaxEnKB() {

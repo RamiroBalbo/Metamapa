@@ -9,9 +9,10 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.UUID;
 
-@Data
 @Setter
 @Getter
+@Data
+//TODO: Esto luego se valida en la request
 public class HechoInputDTO {
     @NotBlank
     private String titulo;
@@ -34,5 +35,5 @@ public class HechoInputDTO {
 
     private UUID idContribuyente;
 
-    private MultimediaInputDTO multimedia;
+    private MultimediaInputDTO inputMultimedia;
 }

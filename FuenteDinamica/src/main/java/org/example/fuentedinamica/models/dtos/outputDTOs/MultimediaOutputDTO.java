@@ -14,5 +14,5 @@ public class MultimediaOutputDTO {
     private UUID id;
     private String nombreArchivo;
     private FormatosMultimedia formato;
-    private Long tamanio;
+    private Double tamanio;
 }
