@@ -18,6 +18,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 @Service
 public class HechoService implements IHechoService {
@@ -30,22 +32,24 @@ public class HechoService implements IHechoService {
     private WebClient webClient;
 
     @Autowired
-    public HechoService(WebClient.Builder webClientBuilder, IHechoRepository hechoRepository) {
+    public HechoService(WebClient.Builder webClientBuilder) {
         this.webClient = webClientBuilder.baseUrl("http://localhost:8081").build();
-        this.hechoRepository = hechoRepository;
     }
 
 
     @Override
     public HechoOutputDTO findById(UUID id) {
-
-        return hechoOutputDTO(hechoRepository.findById(id));
+        Hecho hecho = hechoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Hecho de id: " + id + " no encontrado"));
+        return hechoOutputDTO(hecho);
     }
 
     @Override
     public List<HechoOutputDTO> findAll() {
-
-        return hechoRepository.findAll().stream().map(this::hechoOutputDTO).toList();
+        Iterable<Hecho> iterable = hechoRepository.findAll();
+        return StreamSupport.stream(iterable.spliterator(), false)
+                .map(this::hechoOutputDTO)
+                .collect(Collectors.toList());
     }
 
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
