@@ -4,6 +4,7 @@ import org.example.agregador.models.dtos.inputDTOs.CambioDeEstadoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.CambioDeEstadoOutputDTO;
 import org.example.agregador.models.entities.CambioDeEstadoDeSolicitud;
 import org.example.agregador.models.entities.Estado;
+import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Solicitud;
 import org.example.agregador.models.entities.spam.DetectorSpam;
 import org.example.agregador.models.repositories.ICambioDeEstadoRepository;
@@ -29,33 +30,48 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
     @Override
     public void realizarCambio(CambioDeEstadoInputDTO cambioDTO) {
 
-        solicitudRepository.changeById(cambioDTO.getSolicitudId(),cambioDTO.getEstado());
 
-        Solicitud solicitud = solicitudRepository.findById(cambioDTO.getSolicitudId());
-        cambioDeEstadoRepository.save(CambioDeEstadoDeSolicitud(cambioDTO, solicitud));
+        Solicitud solicitud = solicitudRepository.findById(cambioDTO.getSolicitudId())
+                .orElseThrow(() -> new RuntimeException("Solicitud no encontrada"));
 
-        // El administrador puede considerar solicitudes como spam
-        if (cambioDTO.getEstado().equals(Estado.Spam)){
+
+        solicitud.setEstado(cambioDTO.getEstado());
+        solicitud.setFechaResolucion(LocalDate.now());
+        solicitudRepository.save(solicitud);
+
+
+        CambioDeEstadoDeSolicitud cambio = new CambioDeEstadoDeSolicitud(
+                cambioDTO.getEstado(),
+                cambioDTO.getAdministradorId(),
+                solicitud
+        );
+        cambioDeEstadoRepository.save(cambio);
+
+        if (cambioDTO.getEstado().equals(Estado.Spam)) {
             DetectorSpam.agregarSolicitudSpam(solicitud.getDescripcion());
         }
 
-        if (cambioDTO.getEstado().equals(Estado.Aceptada)){
-            hechoRepository.changeEstadoDenuncia(solicitud.getHecho().getId(), true);
+        if (cambioDTO.getEstado().equals(Estado.Aceptada)) {
+            Hecho hecho = solicitud.getHecho();
+            hecho.setHechoDenunciado(true);
+            hechoRepository.save(hecho);
         }
-
     }
 
-    private CambioDeEstadoDeSolicitud CambioDeEstadoDeSolicitud(CambioDeEstadoInputDTO cambioDTO, Solicitud solicitud){
-
-        return new CambioDeEstadoDeSolicitud(cambioDTO.getEstado(), LocalDate.now(), cambioDTO.getAdministradorId()
-                , solicitud,UUID.randomUUID());
+    private CambioDeEstadoDeSolicitud CambioDeEstadoDeSolicitud(CambioDeEstadoInputDTO cambioDTO, Solicitud solicitud) {
+        return new CambioDeEstadoDeSolicitud(cambioDTO.getEstado(),
+                cambioDTO.getAdministradorId(), solicitud);
     }
 
     @Override
     public CambioDeEstadoOutputDTO revisarCambio(UUID solicitudId) {
 
-        return CambioDeEstadoOutputDTO(cambioDeEstadoRepository.findBySolicitudId(solicitudId));
+        CambioDeEstadoDeSolicitud cambio = cambioDeEstadoRepository.findById(solicitudId)
+                .orElseThrow(() -> new RuntimeException("Cambio de estado no encontrado"));
+
+        return CambioDeEstadoOutputDTO(cambio);
     }
+
 
     private CambioDeEstadoOutputDTO CambioDeEstadoOutputDTO(CambioDeEstadoDeSolicitud cambio){
         CambioDeEstadoOutputDTO cambioDTO = new CambioDeEstadoOutputDTO();
