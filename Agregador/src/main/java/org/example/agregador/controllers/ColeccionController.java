@@ -30,7 +30,7 @@ public class ColeccionController {
 
     @PostMapping("/{coleccionId}/hechos/{hechoId}")
     public void addHechoToColeccion(@PathVariable UUID hechoId, @PathVariable UUID coleccionId) {
-        coleccionService.addHechoToColeccion(hechoId, coleccionId);
+        coleccionService.addHechoToColeccionById(hechoId, coleccionId);
     }
 
 

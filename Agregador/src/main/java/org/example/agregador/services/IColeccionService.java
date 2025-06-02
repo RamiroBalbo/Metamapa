@@ -13,5 +13,6 @@ public interface IColeccionService {
     ColeccionOutputDTO findById(UUID id);
     List<ColeccionOutputDTO> findAll();
     void updateAll(List<Hecho> hechos);
-    void addHechoToColeccion(UUID hechoId, UUID coleccionId);
+    void addHechoToColeccionById(UUID hechoId, UUID coleccionId);
+    public void reload(UUID coleccionId);
 }
