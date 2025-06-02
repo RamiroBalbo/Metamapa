@@ -73,9 +73,13 @@ public class ColeccionService implements IColeccionService {
     }
 
     public void addHechoToColeccion(UUID hechoId, UUID coleccionId) {
-        Hecho hecho = hechoRepository.findById(hechoId);
+        Hecho hecho = hechoRepository.findById(hechoId)
+                .orElseThrow(() -> new RuntimeException("Hecho no encontrado"));
+        Coleccion coleccion = coleccionRepository.findById(coleccionId)
+                .orElseThrow(() -> new RuntimeException("Coleccion no encontrada"));
 
-        coleccionRepository.addHechoToColeccion(hecho, coleccionId);
+        coleccion.getHechos().add(hecho);
 
+        coleccionRepository.save(coleccion);
     }
 }
