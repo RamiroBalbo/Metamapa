@@ -9,16 +9,18 @@ import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
+import org.example.utils.Mapper.ModelMapperConfig;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.StreamSupport;
-
 import static org.example.agregador.services.impl.HechoService.getHechoOutputDTO;
+
+@Import(ModelMapperConfig.class)
 
 @Service
 public class ColeccionService implements IColeccionService {
@@ -27,30 +29,22 @@ public class ColeccionService implements IColeccionService {
     private IColeccionesRepository coleccionRepository;
     @Autowired
     private IHechoRepository hechoRepository;
+    @Autowired
+    private ModelMapper modelMapper;
 
     public ColeccionOutputDTO findById(UUID id) {
         return coleccionRepository.findById(id)
-                .map(this::coleccionOutputDTO)
+                .map(coleccion -> modelMapper.map(coleccion, ColeccionOutputDTO.class))
                 .orElseThrow(() -> new RuntimeException("Colección no encontrada al buscarla por ID"));
     }
 
     public List<ColeccionOutputDTO> findAll(){
         Iterable<Coleccion> iterable = coleccionRepository.findAll();
         List<ColeccionOutputDTO> aDevolver = new ArrayList<>();
-        iterable.forEach(coleccion -> aDevolver.add(coleccionOutputDTO(coleccion)));
+        iterable.forEach(coleccion -> aDevolver.add(modelMapper.map(coleccion, ColeccionOutputDTO.class)));
         return aDevolver;
     }
 
-
-    private ColeccionOutputDTO coleccionOutputDTO(Coleccion coleccion){
-        ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
-        coleccionOutputDTO.setIdColeccion(coleccion.getIdColeccion());
-        coleccionOutputDTO.setDescripcionColeccion(coleccion.getDescripcion());
-        coleccionOutputDTO.setTituloColeccion(coleccion.getTitulo());
-        coleccionOutputDTO.setHechos(listHechoOutputDTO(coleccion.getHechos()));
-
-        return coleccionOutputDTO;
-    }
 
     private List<HechoOutputDTO> listHechoOutputDTO(List<Hecho> hechos){
         return hechos.stream().map(this::hechoOutputDTO).toList();
@@ -75,7 +69,7 @@ public class ColeccionService implements IColeccionService {
 
         coleccionRepository.save(coleccion);
 
-        return coleccionOutputDTO(coleccion);
+        return modelMapper.map(coleccion, ColeccionOutputDTO.class);
     }
 
     public void addHechoToColeccionById(UUID hechoId, UUID coleccionId) {
