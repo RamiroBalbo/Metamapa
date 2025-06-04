@@ -2,59 +2,60 @@ package org.example.fuenteproxy.services.impl;
 
 import org.example.fuenteproxy.models.dtos.desastres.DesastresDTO;
 import org.example.fuenteproxy.models.dtos.desastres.DesastresResponseDTO;
-import org.example.fuenteproxy.models.dtos.output.HechoOutputDTO;
+import org.example.fuenteproxy.models.entities.Hecho;
+import org.example.fuenteproxy.models.repositories.IHechoRepository;
 import org.example.fuenteproxy.services.IDesastresService;
-import org.example.fuenteproxy.services.ITransformadorService;
+import org.example.utils.Mapper.ModelMapperConfig;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
+@Import(ModelMapperConfig.class)
 @Service
 public class DesastresService implements IDesastresService {
     private WebClient webClient;
-    private ITransformadorService transformador;
+    private IHechoRepository hechoRepository;
 
-    public DesastresService(WebClient.Builder webClientBuilder,ITransformadorService transformadorDeDTOs) {
+    @Autowired
+    private ModelMapper modelMapper;
+
+    public DesastresService(WebClient.Builder webClientBuilder,IHechoRepository hechoRepositorio) {
         this.webClient = webClientBuilder.baseUrl("https://api-ddsi.disilab.ar/public").build();
-        this.transformador=transformadorDeDTOs;
+        this.hechoRepository=hechoRepositorio;
     }
 
-    public Mono<List<HechoOutputDTO>> getDesastres(Integer pagina, Integer cantHechos){
+    public List<Hecho> getDesastres(Integer pagina, Integer cantHechos){ //Rev
         return webClient.get().
                 uri(uriBuilder -> uriBuilder.path("/desastres").
                 queryParam("pagina", pagina).
                 queryParam("cantidad", cantHechos).build()).
                 retrieve().
                 bodyToMono(DesastresResponseDTO.class).
-                map(DesastresResponseDTO::getData).
-                map(lista->lista.stream().map(desastre->transformador.transformarDesastreDTO(desastre)).
-                        collect(Collectors.toList()));
+                map(lista->lista.getData().stream().
+                        map(hecho->modelMapper.map(hecho,Hecho.class)).toList()).block();
     }
 
-    private Mono<List<HechoOutputDTO>> getAllDesastresRec(Integer pagina,Integer cantHechos, List<HechoOutputDTO> acumulador){
-        return getDesastres(pagina,cantHechos).flatMap(lista->{
-            if(lista.isEmpty()){
-                return Mono.just(acumulador);
-            }else{
-                acumulador.addAll(lista);
-                return getAllDesastresRec(pagina+1,cantHechos,acumulador);
+    public List<Hecho> getAllDesastresPaginados(){ //preguntar, ver si uso directamente hecho o uso el dto
+        List<Hecho> hechos = new ArrayList<>();
+        Integer pagina=1;
+        while(true){
+            List<Hecho> lista = getDesastres(pagina,100); //100 es lo maximo, trae los que tiene
+            if(lista==null|lista.isEmpty()){
+                break;
             }
-        });
+            hechos.addAll(lista);
+            pagina++;
+        }
+        return hechos;
     }
 
-    public Mono<List<HechoOutputDTO>> getAllDesastresPaginados(){ //preguntar
-        Integer pagina=0;
-        Integer cantHechos=100;
-        List<HechoOutputDTO> hechos = new ArrayList<HechoOutputDTO>();
-
-        return getAllDesastresRec(pagina,cantHechos,hechos);
-    }
-
-    public Mono<DesastresDTO> getDesastreById(Long id){ //Esto lo agregue por la especificacion de la api
+    public Mono<DesastresDTO> getDesastreById(Long id){ //Esto lo agregue por la especificacion de la api/Y volverlo sincronico
         return webClient.
                 get().
                 uri("/desastres/{id}",id).

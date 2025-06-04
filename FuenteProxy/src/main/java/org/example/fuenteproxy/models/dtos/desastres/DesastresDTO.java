@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 @Getter
 public class DesastresDTO {
+    Long id;
     String titulo;
     String descripcion;
     String categoria;

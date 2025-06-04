@@ -1,23 +1,20 @@
 
 package org.example.fuenteproxy.services.impl;
-import domain.datos.Hecho;
-import org.example.fuenteproxy.models.dtos.output.HechoOutputDTO;
-import org.example.fuenteproxy.services.ITransformadorService;
+import org.example.fuenteproxy.models.entities.Hecho;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.doReturn;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT) // Revisar
 class MetaMapaServiceTest {
 
     @TestConfiguration
@@ -28,23 +25,26 @@ class MetaMapaServiceTest {
         }
     }
 
-    @SpyBean
     private MetaMapaService metaMapaService;
 
+    @BeforeEach
+    void setup() {
+        metaMapaService = Mockito.mock(MetaMapaService.class);
+    }
 
     @Test
     void testGetHechosWithFilters() {
 
-        HechoOutputDTO hecho = new HechoOutputDTO("Titulo", "Descripccion", "Categoria",
+        Hecho hecho = new Hecho(null,"Titulo", "Descripccion", "Categoria",
                 10.0,10.0, LocalDate.now());
 
-        Mono<List<HechoOutputDTO>> desastres = Mono.just(List.of(hecho));
+        List<Hecho> desastres = List.of(hecho);
 
         doReturn(desastres).when(metaMapaService).getHechosWithFilters
                 (null, null, null, null, null);
 
-        List<HechoOutputDTO> hechos = metaMapaService.getHechosWithFilters
-                (null, null, null, null, null).block();
+        List<Hecho> hechos = metaMapaService.getHechosWithFilters
+                (null, null, null, null, null);
 
         assertNotNull(hechos);
 

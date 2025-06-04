@@ -3,31 +3,38 @@ package org.example.fuenteproxy.services.impl;
 import org.example.fuenteproxy.models.dtos.metaMapa.ColeccionDTO;
 import org.example.fuenteproxy.models.dtos.metaMapa.HechoInputDTO;
 import org.example.fuenteproxy.models.dtos.metaMapa.HechoResponseDTO;
-import org.example.fuenteproxy.models.dtos.output.HechoOutputDTO;
+import org.example.fuenteproxy.models.entities.Hecho;
+import org.example.fuenteproxy.models.repositories.IHechoRepository;
 import org.example.fuenteproxy.services.IMetaMapaService;
-import org.example.fuenteproxy.services.ITransformadorService;
+import org.example.utils.Mapper.ModelMapperConfig;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
+
 
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
 
+@Import(ModelMapperConfig.class)
 @Service
 public class MetaMapaService implements IMetaMapaService {
     private WebClient webClient;
-    private ITransformadorService transformador;
+    private IHechoRepository hechoRepository;
 
-    public MetaMapaService(WebClient.Builder webClientBuilder,ITransformadorService transformadorDTO) {
+    @Autowired
+    private ModelMapper modelMapper;
+
+    public MetaMapaService(WebClient.Builder webClientBuilder,IHechoRepository hechoRepositorio) {
         this.webClient = webClientBuilder.baseUrl("http://localhost:8082/metamapa").build(); // poner el mockeo
-        this.transformador=transformadorDTO;
+        this.hechoRepository=hechoRepositorio;
     }
 
 
-    public Mono<List<HechoOutputDTO>> getHechosWithFilters(String categoria, LocalDate fecha_reporte_desde,
+    public List<Hecho> getHechosWithFilters(String categoria, LocalDate fecha_reporte_desde,
                                                            LocalDate fecha_reporte_hasta,
                                                            LocalDate fecha_acontecimiento_desde,
                                                            LocalDate fecha_acontecimiento_hasta){
@@ -40,8 +47,8 @@ public class MetaMapaService implements IMetaMapaService {
                 retrieve().
                 bodyToMono(HechoResponseDTO.class).
                 map(HechoResponseDTO::getHechos).
-                map(lista->lista.stream().map(dto->transformador.transformarHechoInput(dto))
-                        .collect(Collectors.toList()));//rev
+                map(lista->lista.stream().map(hecho->modelMapper.map(hecho, Hecho.class))
+                        .toList()).block();//rev
     }
 
     public Flux<ColeccionDTO> getCollections(){
