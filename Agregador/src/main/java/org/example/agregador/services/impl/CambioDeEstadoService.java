@@ -11,11 +11,16 @@ import org.example.agregador.models.repositories.ICambioDeEstadoRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
 import org.example.agregador.services.ICambiosDeEstadoService;
+import org.example.utils.Mapper.ModelMapperConfig;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.UUID;
+
+@Import(ModelMapperConfig.class)
 
 @Service
 public class CambioDeEstadoService implements ICambiosDeEstadoService {
@@ -26,6 +31,8 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
     private ISolicitudRepository solicitudRepository;
     @Autowired
     private IHechoRepository hechoRepository;
+    @Autowired
+    private ModelMapper modelMapper;
 
     @Override
     public void realizarCambio(CambioDeEstadoInputDTO cambioDTO) {
@@ -39,12 +46,8 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
         solicitud.setFechaResolucion(LocalDate.now());
         solicitudRepository.save(solicitud);
 
+        CambioDeEstadoDeSolicitud cambio = modelMapper.map(cambioDTO, CambioDeEstadoDeSolicitud.class);
 
-        CambioDeEstadoDeSolicitud cambio = new CambioDeEstadoDeSolicitud(
-                cambioDTO.getEstado(),
-                cambioDTO.getAdministradorId(),
-                solicitud
-        );
         cambioDeEstadoRepository.save(cambio);
 
         if (cambioDTO.getEstado().equals(Estado.Spam)) {
@@ -56,11 +59,6 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
             hecho.setHechoDenunciado(true);
             hechoRepository.save(hecho);
         }
-    }
-
-    private CambioDeEstadoDeSolicitud CambioDeEstadoDeSolicitud(CambioDeEstadoInputDTO cambioDTO, Solicitud solicitud) {
-        return new CambioDeEstadoDeSolicitud(cambioDTO.getEstado(),
-                cambioDTO.getAdministradorId(), solicitud);
     }
 
     @Override
