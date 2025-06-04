@@ -61,7 +61,7 @@ public class DetectorSpam {
             filter.setInputFormat(data);
 
             J48 tree = new J48();
-            ((OptionHandler) tree).setOptions(options);
+            tree.setOptions(options);
 
             FilteredClassifier filteredClassifier = new FilteredClassifier();
             filteredClassifier.setFilter(filter);

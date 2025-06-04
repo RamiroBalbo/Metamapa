@@ -16,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -59,7 +60,7 @@ class SolicitudServiceTest {
 
         Hecho hecho = new Hecho();
 
-        when(hechoRepository.findById(idHechoUUID)).thenReturn(hecho);
+        when(hechoRepository.findById(idHechoUUID)).thenReturn(Optional.of(hecho));
 
         Exception exception = assertThrows(Exception.class, () -> {
             solicitudService.cargarDenuncia(solicitudDTO);
@@ -82,8 +83,8 @@ class SolicitudServiceTest {
         Hecho hecho = new Hecho();
         Contribuyente contribuyente = new Contribuyente();
 
-        when(hechoRepository.findById(idHechoUUID)).thenReturn(hecho);
-        when(contribuyenteRepository.findById(idContribuyente)).thenReturn(contribuyente);
+        when(hechoRepository.findById(idHechoUUID)).thenReturn(Optional.of(hecho));
+        when(contribuyenteRepository.findById(idContribuyente)).thenReturn(Optional.of(contribuyente));
 
         try {
             solicitudService.cargarDenuncia(solicitudDTO);
