@@ -1,6 +1,6 @@
 package org.example.fuenteestatica.services;
 
-import org.example.fuenteestatica.models.dtos.output.HechoOutputDTO;
+import org.example.fuenteestatica.models.dtos.outputDTOs.HechoOutputDTO;
 
 import java.util.List;
 

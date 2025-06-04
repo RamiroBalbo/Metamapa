@@ -1,4 +1,4 @@
-package org.example.fuenteestatica.models.dtos.output;
+package org.example.fuenteestatica.models.dtos.outputDTOs;
 import lombok.Getter;
 import lombok.Setter;
 
