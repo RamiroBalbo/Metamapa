@@ -5,11 +5,14 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Getter
 @Setter
 
 public class Hecho {
+    private UUID id;
+
     @CsvBindByName(column = "Título")
     private String Titulo;
 

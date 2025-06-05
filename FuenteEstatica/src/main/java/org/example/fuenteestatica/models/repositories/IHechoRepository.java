@@ -8,6 +8,6 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
-public interface IHechoCsvRepository extends CrudRepository<Hecho, UUID> {
+public interface IHechoRepository extends CrudRepository<Hecho, UUID> {
 
 }

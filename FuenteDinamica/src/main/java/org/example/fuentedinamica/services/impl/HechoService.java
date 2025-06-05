@@ -28,7 +28,7 @@ import java.util.UUID;
 public class HechoService implements IHechoService {
 
     @Autowired
-    private ModelMapper modelMapper;
+    private ModelMapper modelDTO;
 
     @Autowired
     private IHechoRepository hechoRepository;
@@ -81,7 +81,7 @@ public class HechoService implements IHechoService {
         this.hechoRepository.save(hecho);
 
         // Se supone q luego de hacer el save stea el id en el objeto, aparte de setarlo guardalo en la BD
-        return modelMapper.map(hecho, HechoOutputDTO.class);
+        return modelDTO.map(hecho, HechoOutputDTO.class);
     }
 
     @Override
@@ -89,7 +89,7 @@ public class HechoService implements IHechoService {
         // Devuelve todos los hechos que no han sido consultados
         List<Hecho> hechos = this.hechoRepository.findHechosByConsultadoFalse();
 
-        return hechos.stream().map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class)).toList();
+        return hechos.stream().map(hecho -> modelDTO.map(hecho, HechoOutputDTO.class)).toList();
     }
 
     @Override
@@ -118,6 +118,6 @@ public class HechoService implements IHechoService {
         // Entiendo q el save hace un update se detecta que ya existe un hecho con el mismo id
         hechoRepository.save(hecho);
 
-        return modelMapper.map(hecho, HechoOutputDTO.class);
+        return modelDTO.map(hecho, HechoOutputDTO.class);
     }
 }
