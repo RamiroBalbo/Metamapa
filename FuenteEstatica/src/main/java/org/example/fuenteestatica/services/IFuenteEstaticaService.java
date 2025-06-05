@@ -1,9 +1,10 @@
 package org.example.fuenteestatica.services;
 
 import org.example.fuenteestatica.models.dtos.outputDTOs.HechoOutputDTO;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 public interface IFuenteEstaticaService {
-    public List<HechoOutputDTO> findAll();
+    void create();
 }

@@ -1,7 +1,6 @@
 package org.example.fuentedinamica.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
-import org.apache.catalina.mapper.Mapper;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
@@ -12,7 +11,7 @@ import org.example.fuentedinamica.models.repositories.IPersonaRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.example.fuentedinamica.services.IHechoService;
-import org.example.utils.Mapper.ModelMapperConfig;
+import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;

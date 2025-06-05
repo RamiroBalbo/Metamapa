@@ -1,5 +1,6 @@
 package org.example.fuenteestatica.models.entities;
 
+import com.opencsv.bean.CsvBindByName;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,20 +10,22 @@ import java.time.LocalDate;
 @Setter
 
 public class Hecho {
-    private String titulo;
-    private String descripcion;
-    private String categoria;
-    private Double lat;
-    private Double lon;
-    private LocalDate fecha;
+    @CsvBindByName(column = "Título")
+    private String Titulo;
 
-    public Hecho(String titulo, String descripcion, String categoria, Double lat, Double lon, LocalDate fecha) {
-        this.titulo = titulo;
-        this.descripcion = descripcion;
-        this.categoria = categoria;
-        this.lat = lat;
-        this.lon = lon;
-        this.fecha = fecha;
-    }
+    @CsvBindByName(column = "Descripción")
+    private String Descripcion;
+
+    @CsvBindByName(column = "Categoría")
+    private String Categoria;
+
+    @CsvBindByName(column = "Latitud")
+    private float Latitud;
+
+    @CsvBindByName(column = "Longitud")
+    private float Longitud;
+
+    @CsvBindByName(column = "Fechadelhecho")
+    private String Fechadelhecho;
 
 }

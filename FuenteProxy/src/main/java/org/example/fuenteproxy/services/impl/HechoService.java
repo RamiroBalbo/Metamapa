@@ -6,7 +6,7 @@ import org.example.fuenteproxy.models.repositories.IHechoRepository;
 import org.example.fuenteproxy.services.IDesastresService;
 import org.example.fuenteproxy.services.IHechoService;
 import org.example.fuenteproxy.services.IMetaMapaService;
-import org.example.utils.Mapper.ModelMapperConfig;
+import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

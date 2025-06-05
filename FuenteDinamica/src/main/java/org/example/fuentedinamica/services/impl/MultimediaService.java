@@ -6,7 +6,7 @@ import org.example.fuentedinamica.models.entities.enums.FormatosMultimedia;
 import org.example.fuentedinamica.models.entities.Multimedia;
 import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.example.fuentedinamica.services.IMultimediaService;
-import org.example.utils.Mapper.ModelMapperConfig;
+import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
