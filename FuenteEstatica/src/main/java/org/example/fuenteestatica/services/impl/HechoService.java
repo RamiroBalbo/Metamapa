@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Import(ModelMapperConfig.class)
 
@@ -33,29 +35,30 @@ public class HechoService implements IHechoService {
 
     // Carga nuevos hechos de las distitntas fuentes al HechoRepository
     @Override
-    public void reloadData() {
+    public void reloadData() throws IOException {
         List<FuenteEstatica> fuentes = (List<FuenteEstatica>) fuenteRepository.findAll();
+
+        List<Hecho> hechosExistentes = (List<Hecho>) hechoRepository.findAll();
+        Set<String> titulosExistentes= hechosExistentes.stream().map(Hecho::getTitulo).collect(Collectors.toSet());
 
         for (FuenteEstatica fuente : fuentes) {
             List<Hecho> hechos = fuente.importHechosFromFile();
 
-            //TODO: Verificar que no sean iguales
-            List<Hecho> hechosCargados = (List<Hecho>) hechoRepository.findAll();
-
             List<Hecho> nuevos = hechos.stream()
                     .filter(hecho -> !titulosExistentes.contains(hecho.getTitulo()))
                     .toList();
-
             hechoRepository.saveAll(nuevos);
+            titulosExistentes.addAll(nuevos.stream().map(Hecho::getTitulo).toList());
         }
     }
 
-    //TODO: Implementar manejo de errores
     @Override
     public List<HechoOutputDTO> findAll() {
-        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
-
-        return hechos.stream().map(hecho -> mapperDTO.map(hecho, HechoOutputDTO.class)).toList();
+        try {
+            List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+            return hechos.stream().map(hecho -> mapperDTO.map(hecho, HechoOutputDTO.class)).toList();
+            } catch (Exception e) {
+            throw new RuntimeException("Error al encontrar los hechos",e);
+        }
     }
-
 }

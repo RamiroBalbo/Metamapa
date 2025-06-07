@@ -66,9 +66,8 @@ public class HechoService implements IHechoService {
 
 
     public List<HechoOutputDTO> obtenerHechosPersistidos() {
-        Iterable<Hecho> hechos= hechoRepository.findAll();
-        return StreamSupport.stream(hechos.spliterator(), false)
-                .map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
+        List<Hecho> hechos= (List<Hecho>) hechoRepository.findAll();
+        return hechos.stream().map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
                 .collect(Collectors.toList());
     }
 
