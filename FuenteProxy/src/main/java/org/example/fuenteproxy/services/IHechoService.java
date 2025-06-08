@@ -15,5 +15,5 @@ public interface IHechoService {
                                                      LocalDate fecha_reporte_hasta,
                                                      LocalDate fecha_acontecimiento_desde,
                                                      LocalDate fecha_acontecimiento_hasta);
-    Mono<Void> actualizarHechos();
+    Mono<Void> reloadData();
 }

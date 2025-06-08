@@ -17,8 +17,8 @@ public class HechoScheduler {
     }
 
     @Scheduled(fixedRate = 300000)
-    public void actualizarHechos(){
-        hechoService.actualizarHechos().doOnSuccess(v->logger.info("Actualizacion de hechos completado")).
+    public void reloadHechos(){
+        hechoService.reloadData().doOnSuccess(v->logger.info("Actualizacion de hechos completado")).
                 doOnError(e->logger.error("Error en la actualizacion de hechos: {}",e.getMessage())).
                 subscribe();
 

@@ -1,7 +1,5 @@
 package org.example.fuenteestatica.services.impl;
 
-import org.apache.catalina.mapper.Mapper;
-import org.example.fuenteestatica.models.entities.FuenteEstatica;
 import org.example.fuenteestatica.models.repositories.IFuenteRepository;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
@@ -12,6 +10,7 @@ import org.example.fuenteestatica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.io.IOException;
@@ -20,8 +19,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Import(ModelMapperConfig.class)
-
-
 @Service
 public class HechoService implements IHechoService {
 
@@ -36,23 +33,30 @@ public class HechoService implements IHechoService {
 
     // Carga nuevos hechos de las distitntas fuentes al HechoRepository
     @Override
-    public Mono<Void> reloadData() throws IOException {
-        List<FuenteEstatica> fuentes = (List<FuenteEstatica>) fuenteRepository.findAll();
+    public Mono<Void> reloadData(){
+        return Mono.just(fuenteRepository.findAll()).flatMapMany(fuentes -> {
+            List<Hecho> hechosExistentes = (List<Hecho>) hechoRepository.findAll();
+            Set<String> titulosExistentes = hechosExistentes.stream().map(Hecho::getTitulo).collect(Collectors.toSet());
 
-        List<Hecho> hechosExistentes = (List<Hecho>) hechoRepository.findAll();
-        Set<String> titulosExistentes= hechosExistentes.stream().map(Hecho::getTitulo).collect(Collectors.toSet());
+            return Flux.fromIterable(fuentes).flatMap(fuente -> {
+                List<Hecho> hechos;
+                try {
+                    hechos = fuente.importHechosFromFile();
+                } catch (IOException e) {
+                    return Flux.error(new RuntimeException(e));
+                }
+                List<Hecho> nuevos = hechos.stream()
+                        .filter(hecho -> !titulosExistentes.contains(hecho.getTitulo()))
+                        .toList();
 
-        for (FuenteEstatica fuente : fuentes) {
-            List<Hecho> hechos = fuente.importHechosFromFile();
+                hechoRepository.saveAll(nuevos);
+                titulosExistentes.addAll(nuevos.stream().map(Hecho::getTitulo).toList());
 
-            List<Hecho> nuevos = hechos.stream()
-                    .filter(hecho -> !titulosExistentes.contains(hecho.getTitulo()))
-                    .toList();
-            hechoRepository.saveAll(nuevos);
-            titulosExistentes.addAll(nuevos.stream().map(Hecho::getTitulo).toList());
-        }
-        return null;
+                return Mono.empty();
+            });
+        }).then();
     }
+
 
     @Override
     public List<HechoOutputDTO> findAll() {
