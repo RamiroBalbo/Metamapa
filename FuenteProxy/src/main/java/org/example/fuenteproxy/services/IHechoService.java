@@ -2,6 +2,7 @@ package org.example.fuenteproxy.services;
 
 import org.example.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import org.example.fuenteproxy.models.entities.Hecho;
+import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -14,4 +15,5 @@ public interface IHechoService {
                                                      LocalDate fecha_reporte_hasta,
                                                      LocalDate fecha_acontecimiento_desde,
                                                      LocalDate fecha_acontecimiento_hasta);
+    Mono<Void> actualizarHechos();
 }

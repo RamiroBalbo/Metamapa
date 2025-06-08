@@ -12,6 +12,7 @@ import org.example.fuenteestatica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.util.List;
@@ -35,7 +36,7 @@ public class HechoService implements IHechoService {
 
     // Carga nuevos hechos de las distitntas fuentes al HechoRepository
     @Override
-    public void reloadData() throws IOException {
+    public Mono<Void> reloadData() throws IOException {
         List<FuenteEstatica> fuentes = (List<FuenteEstatica>) fuenteRepository.findAll();
 
         List<Hecho> hechosExistentes = (List<Hecho>) hechoRepository.findAll();
@@ -50,6 +51,7 @@ public class HechoService implements IHechoService {
             hechoRepository.saveAll(nuevos);
             titulosExistentes.addAll(nuevos.stream().map(Hecho::getTitulo).toList());
         }
+        return null;
     }
 
     @Override
