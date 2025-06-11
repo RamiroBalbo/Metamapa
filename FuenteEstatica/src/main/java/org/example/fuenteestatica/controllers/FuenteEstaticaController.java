@@ -1,4 +1,4 @@
-package org.example.fuenteestatica.controller;
+package org.example.fuenteestatica.controllers;
 
 import org.example.fuenteestatica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuenteestatica.services.IFuenteEstaticaService;
@@ -18,13 +18,9 @@ public class FuenteEstaticaController {
     @Autowired
     private IFuenteEstaticaService fuenteEstaticaService;
 
-    public FuenteEstaticaController(IFuenteEstaticaService fuenteEstaticaService) {
-        this.fuenteEstaticaService = fuenteEstaticaService;
-    }
-
     @GetMapping
     public List<HechoOutputDTO> findAll() {
-        return fuenteEstaticaService.findAll();
+        return null;
     }
 
 }

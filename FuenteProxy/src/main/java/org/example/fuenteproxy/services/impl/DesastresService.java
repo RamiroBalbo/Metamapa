@@ -5,7 +5,7 @@ import org.example.fuenteproxy.models.dtos.desastres.DesastresResponseDTO;
 import org.example.fuenteproxy.models.entities.Hecho;
 import org.example.fuenteproxy.models.repositories.IHechoRepository;
 import org.example.fuenteproxy.services.IDesastresService;
-import org.example.utils.Mapper.ModelMapperConfig;
+import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;

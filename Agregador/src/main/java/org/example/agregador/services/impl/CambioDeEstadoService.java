@@ -11,7 +11,7 @@ import org.example.agregador.models.repositories.ICambioDeEstadoRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
 import org.example.agregador.services.ICambiosDeEstadoService;
-import org.example.utils.Mapper.ModelMapperConfig;
+import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;

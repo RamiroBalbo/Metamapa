@@ -1,4 +1,4 @@
-package org.example.utils.Mapper;
+package org.example.utils.MapperDTO;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
