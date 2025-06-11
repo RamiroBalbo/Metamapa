@@ -45,7 +45,7 @@ public class HechoService implements IHechoService {
 
     @Scheduled(cron = "0 0 * * * *")
     public void actualizarHechos () {
-        List<Hecho> hechosNuevos = importadorDeFuentes.traerHechosDeFuentes();
+        List<Hecho> hechosNuevos = importadorDeFuentes.traerHechosDeFuentes();      //TODO: verificar que los hechos de proxy, estatica y dinamica son nuevos
         hechoRepository.saveAll(hechosNuevos);
 
         coleccionService.updateAll(hechosNuevos);

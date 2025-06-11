@@ -57,12 +57,12 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
 
     List<Hecho> traerHechosDinamicos() {
 
-        List<ApiDesastreDTO> dinamicosDTOs = webClient.get().uri("/api/fuenteDinamica/hechos").retrieve().bodyToFlux(ApiDesastreDTO.class).collectList().block();
+        List<HechoDinamicoInputDTO> dinamicosDTOs = webClient.get().uri("/api/fuenteDinamica/hechos").retrieve().bodyToFlux(HechoDinamicoInputDTO.class).collectList().block();
 
         List<Hecho> hechosDinamicos = new ArrayList<>();
 
         if (dinamicosDTOs != null) {
-            hechosDinamicos = dinamicosDTOs.stream().map(this::DesastreAHecho).toList();
+            hechosDinamicos = dinamicosDTOs.stream().map(this::DinamicoAHecho).toList();
         }
 
         return hechosDinamicos;
@@ -70,12 +70,12 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
 
     List<Hecho> traerHechosEstaticos() {
 
-        List<ApiDesastreDTO> estaticosDTOs = webClient.get().uri("/api/fuenteEstatica/hechos").retrieve().bodyToFlux(ApiDesastreDTO.class).collectList().block();
+        List<HechoEstaticoInputDTO> estaticosDTOs = webClient.get().uri("/api/fuenteEstatica/hechos").retrieve().bodyToFlux(HechoEstaticoInputDTO.class).collectList().block();
 
         List<Hecho> hechosEstaticos = new ArrayList<>();
 
         if (estaticosDTOs != null) {
-            hechosEstaticos = estaticosDTOs.stream().map(this::DesastreAHecho).toList();
+            hechosEstaticos = estaticosDTOs.stream().map(this::EstaticoAHecho).toList();
         }
 
         return hechosEstaticos;
@@ -124,6 +124,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setFechaDelAcontecimiento(hechoDinamicoInputDTO.getFechaDelAcontecimiento());
         hecho.setFechaDeCarga(hechoDinamicoInputDTO.getFechaDeCarga());
         hecho.setId(hechoDinamicoInputDTO.getId());
+        hecho.setHechoDenunciado(false);
         hecho.setOrigen(Origen.contribuyente);
 
         return hecho;
