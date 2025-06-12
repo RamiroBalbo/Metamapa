@@ -6,13 +6,14 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
 @Getter
 @Setter
 public class Hecho {
     @Id
-    private Long id;
+    private UUID id;
 
     private String titulo;
     private String descripcion;
@@ -21,7 +22,7 @@ public class Hecho {
     private Double lon;
     private LocalDate fecha;
 
-    public Hecho(Long id, String titulo, String descripcion, String categoria, Double lat, Double lon, LocalDate fecha) {
+    public Hecho(UUID id, String titulo, String descripcion, String categoria, Double lat, Double lon, LocalDate fecha) {
         this.id = id;
         this.titulo = titulo;
         this.descripcion = descripcion;
