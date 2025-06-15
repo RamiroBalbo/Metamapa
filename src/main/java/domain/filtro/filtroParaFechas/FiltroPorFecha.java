@@ -1,6 +1,6 @@
 package domain.filtro.filtroParaFechas;
 
-import domain.filtro.Filtro;
+import domain.filtro.FiltrosUtils.Filtro;
 
 import java.time.LocalDate;
 
