@@ -43,6 +43,9 @@ class HechoServiceTest {
     @Autowired
     private IColeccionesRepository coleccionRepository;
 
+    @Autowired
+    private ImportadorDeFuentes importadorDeFuentes;
+
     @SpyBean
     private HechoService hechoService;
 
@@ -89,16 +92,16 @@ class HechoServiceTest {
         coleccionInputDTO.setTituloColeccion("TituloColeccion");
         coleccionInputDTO.setDescripcionColeccion("DescripcionColeccion");
 
-        doReturn(desastres).when(hechoService).traerDesastres();
-        doReturn(dinamicos).when(hechoService).traerHechosDinamicos();
-        doReturn(estaticos).when(hechoService).traerHechosEstaticos();
+        doReturn(desastres).when(importadorDeFuentes).traerDesastres();
+        doReturn(dinamicos).when(importadorDeFuentes).traerHechosDinamicos();
+        doReturn(estaticos).when(importadorDeFuentes).traerHechosEstaticos();
 
         coleccionService.create(coleccionInputDTO);
 
         hechoService.actualizarHechos();
 
-        //Set<Origen> origenes = coleccionRepository.findAll().get(0).getHechos().stream().map(Hecho::getOrigen).collect(Collectors.toSet());
+        Set<Origen> origenes = coleccionRepository.findAll().get(0).getHechos().stream().map(Hecho::getOrigen).collect(Collectors.toSet());
 
-        //assertEquals(3, origenes.size(), "Hay 3 origenes diferentes");
+        assertEquals(3, origenes.size(), "Hay 3 origenes diferentes");
     }
 }

@@ -9,4 +9,5 @@ import java.util.List;
 import java.util.UUID;
 
 public interface IColeccionesRepository extends CrudRepository<Coleccion, UUID> {
+    List<Coleccion> findAll();
 }
