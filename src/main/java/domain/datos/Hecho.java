@@ -23,8 +23,7 @@ public class Hecho {
     private Double lon;
     private LocalDate fecha;
     private LocalDate fechaDeCarga;
-    private Estado estadoDenuncias = Estado.Rechazada;
-    private List<CambioEstadoHecho> registroCambiosEstados;
+    private Boolean hechoDenunciado;
 
     public Hecho(String titulo, String descripcion, String categoria, Double lat, Double lon, LocalDate fecha) {
         this.titulo = titulo;
@@ -36,10 +35,5 @@ public class Hecho {
         this.etiquetas = new ArrayList<>();
         this.fechaDeCarga = LocalDate.now();
     }
-
-    public void registrarCambioEstado(CambioEstadoHecho registroCambioEstado) {
-        this.getRegistroCambiosEstados().add(registroCambioEstado);
-    }
-
 
 }

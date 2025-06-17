@@ -9,7 +9,7 @@ public class FiltroPorFechaAntetior extends FiltroPorFecha {
         this.fecha = fecha;
     }
 
-    @Override
+
     protected Boolean condicion(Hecho hecho) {
             return hecho.getFecha().isBefore(this.fecha);
     }

@@ -6,19 +6,16 @@ import domain.datos.Origen;
 
 import java.util.List;
 
-public class FuenteCSV extends Fuente{
+public abstract class FuenteCSV extends FuenteEstatica{
 
-    private String nombreArchivo;
+    private String pathArchivo;
 
-    public FuenteCSV(String nombrearchivo) {
-        this.nombreArchivo = nombrearchivo;
-        this.origen = Origen.dataSet;
+    public FuenteCSV(String pathArchivo) {
+        this.pathArchivo = pathArchivo;
     }
 
     @Override
-    public List<Hecho> importarHechos(){
-
-        return ConvertorDeCSV.conseguirListaDeHechos(this.nombreArchivo);
-
+    protected List<Hecho> obtenerHechos() {
+        return ConvertorDeCSV.conseguirListaDeHechos(this.pathArchivo);
     }
 }

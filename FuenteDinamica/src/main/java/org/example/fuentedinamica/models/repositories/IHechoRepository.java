@@ -1,0 +1,16 @@
+package org.example.fuentedinamica.models.repositories;
+
+import jakarta.validation.constraints.NotBlank;
+import org.example.fuentedinamica.models.entities.Hecho;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.UUID;
+
+@Repository
+public interface IHechoRepository extends CrudRepository<Hecho, UUID> {
+    boolean existsByTitulo(@NotBlank String titulo);
+
+    List<Hecho> findHechosByConsultadoFalse();
+}

@@ -12,7 +12,6 @@ public class FiltroEntreFechas extends FiltroPorFecha {
         this.fechaFin = fechaFin;
     }
 
-    @Override
     protected Boolean condicion(Hecho hecho) {
         return hecho.getFecha() != null &&
                 (hecho.getFecha().isEqual(this.fecha) || hecho.getFecha().isAfter(this.fecha)
