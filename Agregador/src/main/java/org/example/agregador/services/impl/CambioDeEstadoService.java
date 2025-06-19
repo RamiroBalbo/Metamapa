@@ -35,6 +35,7 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
     private ModelMapper modelMapper;
 
     @Override
+    // Realiza el cambio de estado de una solicitud
     public void realizarCambio(CambioDeEstadoInputDTO cambioDTO) {
 
 
