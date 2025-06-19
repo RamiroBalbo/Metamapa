@@ -1,4 +1,4 @@
-package org.example.fuenteproxy.controllers;
+package org.example.fuenteproxy.controller;
 
 import org.example.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import org.example.fuenteproxy.services.IHechoService;

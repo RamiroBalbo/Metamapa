@@ -8,8 +8,6 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.List;
 
-
-//TODO: Implementar manejo de errores
 public class CsvDaoMapper {
     public static <T> List<T> map(String filePath, Class<T> clazz) throws IOException {
         try (Reader reader = new FileReader(filePath)) {
