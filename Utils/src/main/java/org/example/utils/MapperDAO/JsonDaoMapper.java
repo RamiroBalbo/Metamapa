@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
+//TODO: Implementar manejo de errores
 public class JsonDaoMapper {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
