@@ -44,7 +44,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
 
     List<Hecho> traerDesastres() {
 
-        List<ApiDesastreDTO> desastresDTOs = webClient.get().uri("/api/desastres").retrieve().bodyToFlux(ApiDesastreDTO.class).collectList().block();
+        List<ApiDesastreDTO> desastresDTOs = webClient.get().uri("/api/fuenteProxy/hechos").retrieve().bodyToFlux(ApiDesastreDTO.class).collectList().block();
 
         List<Hecho> hechosDesastres = new ArrayList<>();
 
