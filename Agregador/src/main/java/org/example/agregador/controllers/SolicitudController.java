@@ -17,7 +17,13 @@ public class SolicitudController {
     private ISolicitudService solicitudService;
 
     @PostMapping
-    public void cargarDenuncia(@RequestBody SolicitudDTO solicitud) throws Exception {
+    public void cargarDenuncia(@RequestBody SolicitudInputDTO solicitud) throws Exception {
         solicitudService.cargarDenuncia(solicitud);
     }
+
+    @GetMapping("/denuncia/{denunciaId}")
+    public SolicitudOutputDTO getSolicitud(@PathVariable UUID denunciaID){
+        return solicitudService.getSolicitud(denunciaID);
+    }
+    //TODO: findAll
 }

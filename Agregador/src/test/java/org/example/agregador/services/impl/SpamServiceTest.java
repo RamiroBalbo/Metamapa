@@ -51,7 +51,7 @@ class SolicitudServiceTest {
     @Test
     @DisplayName("Validar que una solicitud que se intenta cargar es spam")
     void testCargarDenunciaSpam() {
-        SolicitudDTO solicitudDTO = new SolicitudDTO();
+        SolicitudInputDTO solicitudDTO = new SolicitudInputDTO();
         UUID idHechoUUID = UUID.randomUUID();
 
         solicitudDTO.setHechoId(idHechoUUID);
@@ -72,7 +72,7 @@ class SolicitudServiceTest {
     @Test
     @DisplayName("Validar que una solicitud que se intenta cargar no es spam")
     void testCargarDenunciaNoSpam() {
-        SolicitudDTO solicitudDTO = new SolicitudDTO();
+        SolicitudInputDTO solicitudDTO = new SolicitudInputDTO();
         UUID idHechoUUID = UUID.randomUUID();
         UUID idContribuyente = UUID.randomUUID();
 

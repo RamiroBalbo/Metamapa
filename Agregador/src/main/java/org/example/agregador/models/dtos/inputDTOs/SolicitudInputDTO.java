@@ -4,12 +4,11 @@ import domain.persona.Contribuyente;
 import lombok.Data;
 import lombok.Getter;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
 @Data
 @Getter
-public class SolicitudDTO {
+public class SolicitudInputDTO {
     private UUID hechoId;
     private String descripcion;
     private UUID contribuyenteId;

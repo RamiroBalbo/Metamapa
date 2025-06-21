@@ -51,4 +51,20 @@ public class SolicitudService implements ISolicitudService {
         solicitudRepository.save(solicitud);
     }
 
+    public SolicitudOutputDTO getSolicitud(UUID denunciaID){
+
+        List<Solicitud> solicitudes = solicitudRepository.getSolicitudBySolicitudId(denunciaID);
+
+        if(solicitudes.size() > 1){
+            //TODO: Aca se puede chequear que haya una sola solicitud por ID
+        }
+
+        if(solicitudes.isEmpty()){
+            //TODO: Exception de vacia
+        }
+
+        Solicitud solicitud = solicitudes.get(0);
+        return modelMapper.map(solicitud, SolicitudOutputDTO.class);
+    }
+
 }
