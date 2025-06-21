@@ -5,10 +5,13 @@ import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.entities.filtro.Filtro;
+import org.example.agregador.models.entities.filtro.FiltroPorOrigen;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
+import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +22,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.StreamSupport;
 import static org.example.agregador.services.impl.HechoService.getHechoOutputDTO;
+import org.example.utils.*;
 
 @Import(ModelMapperConfig.class)
 
@@ -108,12 +112,25 @@ public class ColeccionService implements IColeccionService {
 
     public void addFiltroAndReload(UUID coleccionID, Filtro filtro){
         Coleccion coleccion = coleccionRepository.findById(coleccionID)
-                .orElseThrow(() -> new RuntimeException("Coleccion no encontrada en addFiltroAndReload"));
+                .orElseThrow(() -> new NotFoundException("No se encontro la coleccion en el repositorio"));
 
         coleccion.getCriteriosDePertenencia().add(filtro);
 
         coleccionRepository.save(coleccion);
         reload(coleccionID);
+
+    }
+
+    public void addCriterioFuente(UUID coleccionId, Origen origen){
+        FiltroPorOrigen filtro = new FiltroPorOrigen(origen);
+
+        Coleccion coleccion = coleccionRepository.findById(coleccionId)
+                .orElseThrow(() -> new NotFoundException("No se encontro la coleccion en el repositorio"));
+
+        List<Hecho> hechos = filtro.aplicarFiltro(coleccion.getHechos());
+    }
+
+    public void deleteCriterioFuente(UUID coleccionId, Origen origen){
 
     }
 }
