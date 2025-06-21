@@ -1,6 +1,6 @@
 package org.example.agregador.services.impl;
 
-import org.example.agregador.models.dtos.inputDTOs.SolicitudDTO;
+import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Personas.Contribuyente;
 import org.example.agregador.models.entities.Solicitud;

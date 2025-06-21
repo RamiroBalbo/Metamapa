@@ -2,6 +2,7 @@ package org.example.agregador.services;
 
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
+import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
@@ -16,7 +17,9 @@ public interface IColeccionService {
     List<ColeccionOutputDTO> findAll();
     void updateAll(List<Hecho> hechos);
     void addHechoToColeccionById(UUID hechoId, UUID coleccionId);
-    public void reload(UUID coleccionId);
+    void reload(UUID coleccionId);
+
+    List<HechoOutputDTO> getAllHechosFromColeccion(UUID coleccionId);
 
     void addFiltroAndReload(UUID coleccionId, Filtro filtro);
     void deleteFiltroAndReload(UUID coleccionId, Filtro filtro);

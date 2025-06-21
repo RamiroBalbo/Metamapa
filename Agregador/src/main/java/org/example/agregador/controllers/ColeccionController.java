@@ -2,10 +2,12 @@ package org.example.agregador.controllers;
 
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
+import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.entities.filtro.FiltroPorOrigen;
 import org.example.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,6 +25,13 @@ public class ColeccionController {
     @GetMapping("/colecciones")
     public List<ColeccionOutputDTO> getAllColecciones() {
         return coleccionService.findAll();
+    }
+
+    //TODO: GET /colecciones/{coleccionesId}/hechos
+    @GetMapping("/colecciones/{coleccionId}/hechos")
+    public ResponseEntity<List<HechoOutputDTO>> getAllHechosFromColeccion(@PathVariable UUID coleccionId) {
+       List<HechoOutputDTO> data = coleccionService.getAllHechosFromColeccion(coleccionId);
+       return ResponseEntity.status(200).body(data);
     }
 
     @GetMapping("/colecciones/{id}")
@@ -45,8 +54,10 @@ public class ColeccionController {
         coleccionService.addFiltroAndReload(coleccionId, new FiltroPorOrigen(origen));
     }
 
+    //TODO: Agregar a todos los controllers el responseEntity
     @DeleteMapping("/{coleccionId}/Fuente")
-    public void deleteCriterioFuente(@PathVariable UUID coleccionId, @RequestParam Origen origen) {
+    public ResponseEntity<Void> deleteCriterioFuente(@PathVariable UUID coleccionId, @RequestParam Origen origen) {
         coleccionService.deleteFiltroAndReload(coleccionId, new FiltroPorOrigen(origen));
+        return ResponseEntity.status(204).build();
     }
 }

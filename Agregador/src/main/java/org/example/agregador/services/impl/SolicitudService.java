@@ -1,16 +1,24 @@
 package org.example.agregador.services.impl;
 
-import org.example.agregador.models.dtos.inputDTOs.SolicitudDTO;
+import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
+import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Personas.Contribuyente;
 import org.example.agregador.models.entities.Solicitud;
-import org.example.agregador.models.entities.spam.DetectorSpam;
 import org.example.agregador.models.repositories.IContribuyenteRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
 import org.example.agregador.services.ISolicitudService;
+import org.example.utils.MapperDTO.ModelMapperConfig;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.UUID;
+
+@Import(ModelMapperConfig.class)
 
 @Service
 public class SolicitudService implements ISolicitudService {
@@ -21,14 +29,15 @@ public class SolicitudService implements ISolicitudService {
     private IContribuyenteRepository contribuyenteRepository;
     @Autowired
     private IHechoRepository hechoRepository;
+    @Autowired
+    private ModelMapper modelMapper;
 
     @Override
-    public void cargarDenuncia(SolicitudDTO solicitudDTO) throws Exception {
+    public void cargarDenuncia(SolicitudInputDTO solicitudDTO) throws Exception {
 
         Hecho hecho = hechoRepository.findById(solicitudDTO.getHechoId())
                 .orElseThrow(() -> new Exception("Hecho no encontrado con id: " + solicitudDTO.getHechoId() +
                         "mientras se creaba una solicitud"));
-
         Contribuyente contribuyente = contribuyenteRepository.findById(solicitudDTO.getContribuyenteId())
                 .orElseThrow(() -> new Exception("Contribuyente no encontrado con id: " + solicitudDTO.getContribuyenteId() +
                          "mientras se creaba una solicitud"));
