@@ -9,6 +9,7 @@ import org.example.agregador.models.repositories.IContribuyenteRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
 import org.example.agregador.services.ISolicitudService;
+import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,17 +54,10 @@ public class SolicitudService implements ISolicitudService {
 
     public SolicitudOutputDTO getSolicitud(UUID denunciaID){
 
-        List<Solicitud> solicitudes = solicitudRepository.getSolicitudBySolicitudId(denunciaID);
+        Solicitud solicitud = solicitudRepository.findById(denunciaID)
+                .orElseThrow(() -> new NotFoundException("Solitud de id: " + denunciaID +
+                        "no encontrada"));
 
-        if(solicitudes.size() > 1){
-            //TODO: Aca se puede chequear que haya una sola solicitud por ID
-        }
-
-        if(solicitudes.isEmpty()){
-            //TODO: Exception de vacia
-        }
-
-        Solicitud solicitud = solicitudes.get(0);
         return modelMapper.map(solicitud, SolicitudOutputDTO.class);
     }
 
