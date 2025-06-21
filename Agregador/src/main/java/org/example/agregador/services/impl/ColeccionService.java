@@ -121,16 +121,14 @@ public class ColeccionService implements IColeccionService {
 
     }
 
-    public void addCriterioFuente(UUID coleccionId, Origen origen){
-        FiltroPorOrigen filtro = new FiltroPorOrigen(origen);
-
-        Coleccion coleccion = coleccionRepository.findById(coleccionId)
+    public void deleteFiltroAndReload(UUID coleccionID, Filtro filtro){
+        Coleccion coleccion = coleccionRepository.findById(coleccionID)
                 .orElseThrow(() -> new NotFoundException("No se encontro la coleccion en el repositorio"));
 
-        List<Hecho> hechos = filtro.aplicarFiltro(coleccion.getHechos());
-    }
+        coleccion.getCriteriosDePertenencia().remove(filtro);
 
-    public void deleteCriterioFuente(UUID coleccionId, Origen origen){
+        coleccionRepository.save(coleccion);
+        reload(coleccionID);
 
     }
 }

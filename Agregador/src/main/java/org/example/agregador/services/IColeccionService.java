@@ -5,6 +5,7 @@ import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
+import org.example.agregador.models.entities.filtro.Filtro;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +18,6 @@ public interface IColeccionService {
     void addHechoToColeccionById(UUID hechoId, UUID coleccionId);
     public void reload(UUID coleccionId);
 
-    void addCriterioFuente(UUID coleccionId, Origen origen);
-    void deleteCriterioFuente(UUID coleccionId, Origen origen);
+    void addFiltroAndReload(UUID coleccionId, Filtro filtro);
+    void deleteFiltroAndReload(UUID coleccionId, Filtro filtro);
 }
