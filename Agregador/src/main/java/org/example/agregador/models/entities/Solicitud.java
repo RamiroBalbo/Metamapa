@@ -4,7 +4,7 @@ package org.example.agregador.models.entities;
     import lombok.Getter;
     import lombok.NoArgsConstructor;
     import lombok.Setter;
-    import org.example.agregador.models.entities.Personas.Contribuyente;
+    import org.example.agregador.models.entities.Personas.Persona;
 
     import java.time.LocalDate;
     import java.util.UUID;
@@ -32,7 +32,7 @@ package org.example.agregador.models.entities;
 
         @ManyToOne
         @JoinColumn(name = "contribuyente_id")
-        private Contribuyente contribuyente;
+        private Persona persona;
 
         private LocalDate fechaResolucion;
 
@@ -40,10 +40,10 @@ package org.example.agregador.models.entities;
             return descripcion.length() <= MAX_CARACTERES_DESCRIPCION;
         }
 
-        public Solicitud(Hecho hecho, String descripcion, Contribuyente contribuyente) {
+        public Solicitud(Hecho hecho, String descripcion, Persona persona) {
             this.hecho = hecho;
             this.descripcion = descripcion;
-            this.contribuyente = contribuyente;
+            this.persona = persona;
             this.estado = Estado.Pendiente;
             this.solicitudId = UUID.randomUUID();
         }

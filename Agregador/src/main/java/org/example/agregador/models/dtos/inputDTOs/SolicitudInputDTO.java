@@ -1,6 +1,5 @@
 package org.example.agregador.models.dtos.inputDTOs;
 
-import domain.persona.Contribuyente;
 import lombok.Data;
 import lombok.Getter;
 

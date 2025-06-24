@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.example.agregador.models.entities.Personas.Contribuyente;
+import org.example.agregador.models.entities.Personas.Persona;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -24,7 +24,7 @@ public class Hecho {
 
     @ManyToOne
     @JoinColumn(name = "contribuyente_id")
-    private Contribuyente contribuyente;
+    private Persona persona;
 
     @Enumerated(EnumType.STRING)
     private Origen origen;
@@ -54,12 +54,12 @@ public class Hecho {
         return diasPasados <= DIAS_PARA_MODIFICAR;
     }
 
-    public Hecho(Contribuyente contribuyente, Origen origen, List<String> etiquetas, String titulo,
+    public Hecho(Persona persona, Origen origen, List<String> etiquetas, String titulo,
                  String descripcion, String categoria, Double lat, Double lon,
                  LocalDate fechaDelAcontecimiento) {
 
         this.id = UUID.randomUUID();
-        this.contribuyente = contribuyente;
+        this.persona = persona;
         this.origen = origen;
         this.etiquetas = etiquetas;
         this.titulo = titulo;
