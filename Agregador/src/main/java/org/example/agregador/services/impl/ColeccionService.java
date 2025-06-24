@@ -140,4 +140,18 @@ public class ColeccionService implements IColeccionService {
     private List<HechoOutputDTO> listHechoOutputDTO(List<Hecho> hechos){
         return hechos.stream().map(this::hechoOutputDTO).toList();
     }
+
+    public void patchTituloYDescripcion(UUID coleccionId, String titulo, String descripcion){
+        Coleccion coleccion = coleccionRepository.findById(coleccionId)
+                .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
+
+        coleccion.setTitulo(titulo);
+        coleccion.setDescripcion(descripcion);
+
+        coleccionRepository.save(coleccion);
+    }
+
+    public void deleteColeccionById(UUID coleccionId) {
+        coleccionRepository.deleteById(coleccionId);
+    }
 }
