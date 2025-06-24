@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.example.agregador.models.consenso.EstadoConsenso;
-import org.example.agregador.models.entities.Personas.Contribuyente;
 import org.example.agregador.models.entities.Personas.Persona;
 
 import java.time.LocalDate;
