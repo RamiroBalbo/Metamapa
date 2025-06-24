@@ -12,7 +12,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Contribuyente {
+public class Persona {
 
     @Id
     private UUID id;
@@ -23,7 +23,9 @@ public class Contribuyente {
 
     private LocalDate fechaNacimiento;
 
-    public Contribuyente(String nombre, String... args) {
+    private Rol rol;
+
+    public Persona(String nombre, String... args) {
         this.id = UUID.randomUUID();
         this.nombre = nombre;
         this.apellido = args.length > 0 ? args[0] : null;

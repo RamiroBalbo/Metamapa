@@ -2,7 +2,7 @@ package org.example.agregador.services.impl;
 
 import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
 import org.example.agregador.models.entities.Hecho;
-import org.example.agregador.models.entities.Personas.Contribuyente;
+import org.example.agregador.models.entities.Personas.Persona;
 import org.example.agregador.models.entities.Solicitud;
 import org.example.agregador.models.entities.spam.DetectorSpam;
 import org.example.agregador.models.repositories.IContribuyenteRepository;
@@ -81,10 +81,10 @@ class SolicitudServiceTest {
         solicitudDTO.setDescripcion("El agua del arroyo huele mal");
 
         Hecho hecho = new Hecho();
-        Contribuyente contribuyente = new Contribuyente();
+        Persona persona = new Persona();
 
         when(hechoRepository.findById(idHechoUUID)).thenReturn(Optional.of(hecho));
-        when(contribuyenteRepository.findById(idContribuyente)).thenReturn(Optional.of(contribuyente));
+        when(contribuyenteRepository.findById(idContribuyente)).thenReturn(Optional.of(persona));
 
         try {
             solicitudService.cargarDenuncia(solicitudDTO);
