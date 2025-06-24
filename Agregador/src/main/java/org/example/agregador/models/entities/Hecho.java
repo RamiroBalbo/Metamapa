@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.example.agregador.models.consenso.EstadoConsenso;
 import org.example.agregador.models.entities.Personas.Contribuyente;
 
 import java.time.LocalDate;
@@ -48,6 +49,9 @@ public class Hecho {
     private LocalDate fechaDeCarga;
 
     private Boolean hechoDenunciado;
+
+    @Embedded
+    private EstadoConsenso estadosDeConsenso;
 
     public Boolean esValidoModificarlo() {
         long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, LocalDate.now());
