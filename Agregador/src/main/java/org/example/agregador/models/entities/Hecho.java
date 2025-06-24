@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.example.agregador.models.consenso.EstadoConsenso;
 import org.example.agregador.models.entities.Personas.Contribuyente;
+import org.example.agregador.models.entities.Personas.Persona;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -24,7 +26,7 @@ public class Hecho {
 
     @ManyToOne
     @JoinColumn(name = "contribuyente_id")
-    private Contribuyente contribuyente;
+    private Persona contribuyente;
 
     @Enumerated(EnumType.STRING)
     private Origen origen;
@@ -49,12 +51,15 @@ public class Hecho {
 
     private Boolean hechoDenunciado;
 
+    @Embedded
+    private EstadoConsenso estadoConsenso;
+
     public Boolean esValidoModificarlo() {
         long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, LocalDate.now());
         return diasPasados <= DIAS_PARA_MODIFICAR;
     }
 
-    public Hecho(Contribuyente contribuyente, Origen origen, List<String> etiquetas, String titulo,
+    public Hecho(Persona contribuyente, Origen origen, List<String> etiquetas, String titulo,
                  String descripcion, String categoria, Double lat, Double lon,
                  LocalDate fechaDelAcontecimiento) {
 
