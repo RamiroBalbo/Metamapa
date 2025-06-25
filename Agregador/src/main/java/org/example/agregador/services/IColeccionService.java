@@ -23,4 +23,7 @@ public interface IColeccionService {
 
     void addFiltroAndReload(UUID coleccionId, Filtro filtro);
     void deleteFiltroAndReload(UUID coleccionId, Filtro filtro);
+
+    void patchTituloYDescripcion(UUID coleccionId, String titulo, String descripcion);
+    void deleteColeccionById(UUID id);
 }
