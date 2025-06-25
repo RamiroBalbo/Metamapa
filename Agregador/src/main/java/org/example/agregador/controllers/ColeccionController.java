@@ -27,7 +27,6 @@ public class ColeccionController {
         return coleccionService.findAll();
     }
 
-    //TODO: GET /colecciones/{coleccionesId}/hechos
     @GetMapping("/colecciones/{coleccionId}/hechos")
     public ResponseEntity<List<HechoOutputDTO>> getAllHechosFromColeccion(@PathVariable UUID coleccionId) {
        List<HechoOutputDTO> data = coleccionService.getAllHechosFromColeccion(coleccionId);

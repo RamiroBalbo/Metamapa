@@ -6,6 +6,7 @@ import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
 import org.example.agregador.services.IHechoService;
 import org.example.agregador.services.IimportadorDeFuentes;
+import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -50,6 +51,42 @@ public class HechoService implements IHechoService {
 
         coleccionService.updateAll(hechosNuevos);
     }
+
+    //Algoritmos de consenso
+
+    @Scheduled(cron = "0 1 1 * * *")
+    public void ejecutarAlgoritmoDeMultiplesMenciones() {
+        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+        if (hechos.isEmpty()) {
+            throw new NotFoundException("El repositorio de hechos no contiene ninguno");
+        }
+        //List<Hecho> ejecutarAlgoritmo(2);
+    }
+
+    @Scheduled(cron = "0 2 1 * * *")
+    public void ejecutarAlgoritmoMayoriaSimple() {
+        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+        if (hechos.isEmpty()) {
+            throw new NotFoundException("El repositorio de hechos no contiene ninguno");
+        }
+        // cantidadFuentesTotales / 2 y redondes para arriba
+        //List<Hecho> ejecutarAlgoritmo();
+    }
+
+    @Scheduled(cron = "0 3 1 * * *")
+    public void ejecutarAlgoritmoAbsoluto() {
+        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+        if (hechos.isEmpty()) {
+            throw new NotFoundException("El repositorio de hechos no contiene ninguno");
+        }
+        //List<Hecho> ejecutarAlgoritmo(TODAS);
+    }
+
+    private List<Hecho> ejecutarAlgoritmo(Integer cantidadDeFuentes) {
+        //TODO
+        return null;
+    }
+
 
     static HechoOutputDTO getHechoOutputDTO(Hecho hecho) {
         HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
