@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 @Data
 @Getter
-public class ApiDesastreDTO {
+public class HechoProxyDTO {
     String titulo;
     String descripcion;
     String categoria;

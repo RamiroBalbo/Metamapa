@@ -1,6 +1,6 @@
 package org.example.agregador.services.impl;
 
-import org.example.agregador.models.dtos.inputDTOs.ApiDesastreDTO;
+import org.example.agregador.models.dtos.inputDTOs.HechoProxyDTO;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoDinamicoInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoInputDTO;
@@ -53,7 +53,7 @@ class HechoServiceTest {
     @DisplayName("Si cada fuente da 1 hecho, la coleccion tendra hechos con distintos origenes")
     void ActualizarHechosTest() throws Exception {
 
-        ApiDesastreDTO desastreDTO = new ApiDesastreDTO();
+        HechoProxyDTO desastreDTO = new HechoProxyDTO();
         desastreDTO.setTitulo("Titulo1");
         desastreDTO.setDescripcion("Descripcion1");
         desastreDTO.setCategoria("Categoria1");
@@ -61,7 +61,7 @@ class HechoServiceTest {
         desastreDTO.setLongitud(10.0);
         desastreDTO.setFecha_hecho(LocalDate.of(2025, 5, 28));
 
-        List<ApiDesastreDTO> desastres = List.of(desastreDTO);
+        List<HechoProxyDTO> desastres = List.of(desastreDTO);
 
         HechoDinamicoInputDTO dinamicoDTO = new HechoDinamicoInputDTO();
         dinamicoDTO.setId(UUID.randomUUID());
@@ -92,7 +92,7 @@ class HechoServiceTest {
         coleccionInputDTO.setTituloColeccion("TituloColeccion");
         coleccionInputDTO.setDescripcionColeccion("DescripcionColeccion");
 
-        doReturn(desastres).when(importadorDeFuentes).traerDesastres();
+        doReturn(desastres).when(importadorDeFuentes).traerHechosProxy();
         doReturn(dinamicos).when(importadorDeFuentes).traerHechosDinamicos();
         doReturn(estaticos).when(importadorDeFuentes).traerHechosEstaticos();
 

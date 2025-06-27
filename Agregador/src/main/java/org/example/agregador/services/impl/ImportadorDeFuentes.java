@@ -1,84 +1,63 @@
 package org.example.agregador.services.impl;
 
-import org.example.agregador.models.dtos.inputDTOs.ApiDesastreDTO;
+import org.example.agregador.models.dtos.inputDTOs.HechoProxyDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoDinamicoInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoInputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
 import org.example.agregador.services.IimportadorDeFuentes;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
+import java.util.function.Function;
 
 @Service
 public class ImportadorDeFuentes implements IimportadorDeFuentes {
 
-    private final WebClient webClient;
+    public List<Hecho> traerHechosDeFuentes() {
+        List<Hecho> hechosProxy = templateTraerHechosFuente(
+                "http://localhost:8082",
+                HechoProxyDTO.class,
+                this::ProxyAHecho
+        );
 
-    @Autowired
-    public ImportadorDeFuentes(WebClient.Builder webClientBuilder) {
-        this.webClient = webClientBuilder.baseUrl("http://localhost:8081").build();
-    }
+        List<Hecho> hechosDinamicos = templateTraerHechosFuente(
+                "http://localhost:8083",
+                HechoDinamicoInputDTO.class,
+                this::DinamicoAHecho
+        );
 
-    public List<Hecho> traerHechosDeFuentes () {
-        List<Hecho> desastres = traerDesastres();
-        List<Hecho> dinamicos = traerHechosDinamicos();
-        List<Hecho> estaticos = traerHechosEstaticos();
-
+        List<Hecho> hechosEstaticos = templateTraerHechosFuente(
+                "http://localhost:8081",
+                HechoEstaticoInputDTO.class,
+                this::EstaticoAHecho
+        );
 
         List<Hecho> hechos = new ArrayList<>();
-        assert desastres != null;
-        hechos.addAll(desastres);
-        assert dinamicos != null;
-        hechos.addAll(dinamicos);
-        assert estaticos != null;
-        hechos.addAll(estaticos);
+        if (hechosProxy != null) hechos.addAll(hechosProxy);
+        if (hechosDinamicos != null) hechos.addAll(hechosDinamicos);
+        if (hechosEstaticos != null) hechos.addAll(hechosEstaticos);
 
         return hechos;
     }
 
-    List<Hecho> traerDesastres() {
+    private <T> List<Hecho> templateTraerHechosFuente(String baseUrl, Class<T> dtoClass, Function<T, Hecho> mapper) {
+        List<T> dtos = WebClient.create(baseUrl)
+                .get()
+                .uri("/hechos")
+                .retrieve()
+                .bodyToFlux(dtoClass)
+                .collectList()
+                .block();
 
-        List<ApiDesastreDTO> desastresDTOs = webClient.get().uri("/api/fuenteProxy/hechos").retrieve().bodyToFlux(ApiDesastreDTO.class).collectList().block();
-
-        List<Hecho> hechosDesastres = new ArrayList<>();
-
-        if (desastresDTOs != null) {
-            hechosDesastres = desastresDTOs.stream().map(this::DesastreAHecho).toList();
+        if (dtos != null) {
+            return dtos.stream().map(mapper).toList();
         }
 
-        return hechosDesastres;
-    }
-
-    List<Hecho> traerHechosDinamicos() {
-
-        List<HechoDinamicoInputDTO> dinamicosDTOs = webClient.get().uri("/api/fuenteDinamica/hechos").retrieve().bodyToFlux(HechoDinamicoInputDTO.class).collectList().block();
-
-        List<Hecho> hechosDinamicos = new ArrayList<>();
-
-        if (dinamicosDTOs != null) {
-            hechosDinamicos = dinamicosDTOs.stream().map(this::DinamicoAHecho).toList();
-        }
-
-        return hechosDinamicos;
-    }
-
-    List<Hecho> traerHechosEstaticos() {
-
-        List<HechoEstaticoInputDTO> estaticosDTOs = webClient.get().uri("/api/fuenteEstatica/hechos").retrieve().bodyToFlux(HechoEstaticoInputDTO.class).collectList().block();
-
-        List<Hecho> hechosEstaticos = new ArrayList<>();
-
-        if (estaticosDTOs != null) {
-            hechosEstaticos = estaticosDTOs.stream().map(this::EstaticoAHecho).toList();
-        }
-
-        return hechosEstaticos;
+        return new ArrayList<>();
     }
 
     Hecho EstaticoAHecho(HechoEstaticoInputDTO hechoEstaticoInputDTO) {
@@ -89,7 +68,6 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setLat(hechoEstaticoInputDTO.getLat());
         hecho.setLon(hechoEstaticoInputDTO.getLon());
         hecho.setFechaDelAcontecimiento(hechoEstaticoInputDTO.getFecha());
-        hecho.setId(UUID.randomUUID());
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setHechoDenunciado(false);
         hecho.setOrigen(Origen.dataSet);
@@ -97,7 +75,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         return hecho;
     }
 
-    Hecho DesastreAHecho(ApiDesastreDTO desastre) {
+    Hecho ProxyAHecho(HechoProxyDTO desastre) {
         Hecho hecho = new Hecho();
         hecho.setTitulo(desastre.getTitulo());
         hecho.setDescripcion(desastre.getDescripcion());
@@ -105,7 +83,6 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setLat(desastre.getLatitud());
         hecho.setLon(desastre.getLongitud());
         hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
-        hecho.setId(UUID.randomUUID());
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setHechoDenunciado(false);
         hecho.setOrigen(Origen.proxy);
