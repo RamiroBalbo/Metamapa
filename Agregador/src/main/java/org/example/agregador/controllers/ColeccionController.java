@@ -16,7 +16,6 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/colecciones")
-@CrossOrigin(origins = "http://localhost:3000")
 public class ColeccionController {
 
 

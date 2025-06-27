@@ -10,8 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/fuenteDinamica/hechos")
-@CrossOrigin(origins = "http://localhost:4000")
+@RequestMapping("/hechos")
 public class HechoController {
     @Autowired
     private IHechoService hechoService;

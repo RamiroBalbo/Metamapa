@@ -2,6 +2,8 @@ package org.example.agregador.models.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.example.agregador.models.entities.Personas.Persona;
+
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -13,12 +15,14 @@ import java.util.UUID;
 public class CambioDeEstadoDeSolicitud {
 
     @Id
-    private UUID cambioId;
+    private UUID id;
 
     @Enumerated(EnumType.STRING)
     private Estado estadoActual;
 
-    private UUID administradorId;
+    @ManyToOne
+    @JoinColumn(name = "administrador_id")
+    private Persona administrador;
 
     private LocalDate fechaResolucion;
 
@@ -26,11 +30,10 @@ public class CambioDeEstadoDeSolicitud {
     @JoinColumn(name = "solicitud_id")
     private Solicitud solicitud;
 
-    public CambioDeEstadoDeSolicitud(Estado estadoActual, UUID administradorId, Solicitud solicitud) {
-        this.cambioId = UUID.randomUUID();
+    public CambioDeEstadoDeSolicitud(Estado estadoActual, Persona administrador, Solicitud solicitud) {
         this.estadoActual = estadoActual;
         this.fechaResolucion = LocalDate.now();
-        this.administradorId = administradorId;
+        this.administrador = administrador;
         this.solicitud = solicitud;
     }
 }

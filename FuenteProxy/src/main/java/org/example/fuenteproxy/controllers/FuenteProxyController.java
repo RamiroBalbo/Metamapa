@@ -5,15 +5,14 @@ import org.example.fuenteproxy.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.annotation.AccessType;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
 
 // Esta es mi api rest, consume a los services de las apis
 @RestController
+@RequestMapping("/hechos")
 public class FuenteProxyController {
 
     @Autowired
@@ -32,7 +31,6 @@ public class FuenteProxyController {
         return hechoService.getHechosWithFilters(categoria,fecha_reporte_desde,fecha_reporte_hasta,fecha_acontecimiento_desde,fecha_acontecimiento_hasta);
     } //SACAR HECHO
 
-    @GetMapping("/fuenteProxy/hechos")
     public List<HechoOutputDTO> obtenerTodosLosHechos(){
         return hechoService.obtenerHechosPersistidos();
     }

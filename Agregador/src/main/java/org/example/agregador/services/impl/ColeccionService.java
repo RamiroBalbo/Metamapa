@@ -21,8 +21,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
-import static org.example.agregador.services.impl.HechoService.getHechoOutputDTO;
-import org.example.utils.*;
 
 @Import(ModelMapperConfig.class)
 
@@ -38,7 +36,10 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO) {
-        Coleccion coleccion = new Coleccion(coleccionInputDTO.getTituloColeccion(),coleccionInputDTO.getDescripcionColeccion());
+        Coleccion coleccion = new Coleccion(
+                coleccionInputDTO.getTituloColeccion(),
+                coleccionInputDTO.getDescripcionColeccion()
+        );
 
         List<Hecho> hechos = StreamSupport.stream(hechoRepository.findAll().spliterator(),false)
                 .toList();

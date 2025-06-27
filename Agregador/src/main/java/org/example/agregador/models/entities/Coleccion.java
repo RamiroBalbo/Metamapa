@@ -19,7 +19,7 @@ import java.util.UUID;
 public class Coleccion {
 
     @Id
-    private UUID idColeccion;
+    private UUID id;
 
     private String titulo;
 
@@ -40,7 +40,6 @@ public class Coleccion {
     private List<Filtro> criteriosDePertenencia = new ArrayList<>();
 
     public Coleccion(String titulo, String descripcion) {
-        this.idColeccion = UUID.randomUUID();
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.criteriosDePertenencia.add(new Filtro());

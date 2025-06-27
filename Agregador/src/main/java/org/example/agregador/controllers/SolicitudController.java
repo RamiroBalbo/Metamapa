@@ -10,7 +10,6 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/solicitudes")
-@CrossOrigin(origins = "http://localhost:3000")
 public class SolicitudController {
 
     @Autowired

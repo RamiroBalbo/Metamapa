@@ -18,7 +18,7 @@ package org.example.agregador.models.entities;
         private static final int MAX_CARACTERES_DESCRIPCION = 500;
 
         @Id
-        private UUID solicitudId;
+        private UUID id;
 
         @ManyToOne
         @JoinColumn(name = "hecho_id")
@@ -45,6 +45,5 @@ package org.example.agregador.models.entities;
             this.descripcion = descripcion;
             this.persona = persona;
             this.estado = Estado.Pendiente;
-            this.solicitudId = UUID.randomUUID();
         }
     }

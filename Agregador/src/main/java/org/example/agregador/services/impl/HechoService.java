@@ -9,13 +9,17 @@ import org.example.agregador.services.IColeccionService;
 import org.example.agregador.services.IHechoService;
 import org.example.agregador.services.IimportadorDeFuentes;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
+import org.example.utils.MapperDTO.ModelMapperConfig;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
+@Import(ModelMapperConfig.class)
 
 @Service
 public class HechoService implements IHechoService {
@@ -26,32 +30,39 @@ public class HechoService implements IHechoService {
     private IColeccionService coleccionService;
     @Autowired
     private IimportadorDeFuentes importadorDeFuentes;
+    @Autowired
+    private ModelMapper modelMapper;
 
     @Override
     public HechoOutputDTO findById(UUID id) {
         Hecho hecho = hechoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Hecho de id: " + id + " no encontrado"));
-        return hechoOutputDTO(hecho);
+                .orElseThrow(() -> new NotFoundException("Hecho de id: " + id + " no encontrado"));
+        return modelMapper.map(hecho, HechoOutputDTO.class);
     }
 
     @Override
     public List<HechoOutputDTO> findAll() {
-        Iterable<Hecho> iterable = hechoRepository.findAll();
-        return StreamSupport.stream(iterable.spliterator(), false)
-                .map(this::hechoOutputDTO)
-                .collect(Collectors.toList());
-    }
-
-    private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
-        return getHechoOutputDTO(hecho);
+        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+        return hechos.stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
     }
 
     @Scheduled(cron = "0 0 * * * *")
     public void actualizarHechos () {
-        List<Hecho> hechosNuevos = importadorDeFuentes.traerHechosDeFuentes();      //TODO: verificar que los hechos de proxy, estatica y dinamica son nuevos
+        List<Hecho> hechosNuevos = importadorDeFuentes.traerHechosDeFuentes();
         hechoRepository.saveAll(hechosNuevos);
 
         coleccionService.updateAll(hechosNuevos);
+    }
+
+    @Scheduled(cron="0 0 1 * * *")
+    public void ejecutarAlgoritmo() {
+        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+        if (hechos.isEmpty()) {
+            throw new NotFoundException("El repositorio de hechos no contiene ninguno");
+        }
+        ejecutarAlgoritmoDeMultiplesMenciones(hechos);
+        ejecutarAlgoritmoMayoriaSimple(hechos);
+        ejecutarAlgoritmoAbsoluto(hechos);
     }
 
     //Algoritmos de consenso
@@ -115,34 +126,6 @@ public class HechoService implements IHechoService {
                 }
             }
         }
-    }
-
-    @Scheduled(cron="0 0 1 * * *")
-    public List<Hecho> ejecutarAlgoritmo() {
-        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
-        if (hechos.isEmpty()) {
-            throw new NotFoundException("El repositorio de hechos no contiene ninguno");
-        }
-        ejecutarAlgoritmoDeMultiplesMenciones(hechos);
-        ejecutarAlgoritmoMayoriaSimple(hechos);
-        ejecutarAlgoritmoAbsoluto(hechos);
-        return null;
-    }
-
-
-    static HechoOutputDTO getHechoOutputDTO(Hecho hecho) {
-        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getId());
-        hechoOutputDTO.setTitulo(hecho.getTitulo());
-        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setCategoria(hecho.getCategoria());
-        hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
-        hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
-        hechoOutputDTO.setLat(hecho.getLat());
-        hechoOutputDTO.setLon(hecho.getLon());
-        hechoOutputDTO.setOrigen(hecho.getOrigen());
-
-        return hechoOutputDTO;
     }
 
 }

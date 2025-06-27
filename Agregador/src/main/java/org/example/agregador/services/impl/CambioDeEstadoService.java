@@ -63,23 +63,11 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
     }
 
     @Override
-    public CambioDeEstadoOutputDTO revisarCambio(UUID solicitudId) {
+    public CambioDeEstadoOutputDTO revisarCambio(UUID cambioDeEstadoId) {
 
-        CambioDeEstadoDeSolicitud cambio = cambioDeEstadoRepository.findById(solicitudId)
+        CambioDeEstadoDeSolicitud cambio = cambioDeEstadoRepository.findById(cambioDeEstadoId)
                 .orElseThrow(() -> new RuntimeException("Cambio de estado no encontrado"));
 
-        return CambioDeEstadoOutputDTO(cambio);
-    }
-
-
-    private CambioDeEstadoOutputDTO CambioDeEstadoOutputDTO(CambioDeEstadoDeSolicitud cambio){
-        CambioDeEstadoOutputDTO cambioDTO = new CambioDeEstadoOutputDTO();
-
-        cambioDTO.setEstadoActual(cambio.getEstadoActual());
-        cambioDTO.setFechaResolucion(cambio.getFechaResolucion());
-        cambioDTO.setAdministradorId(cambio.getAdministradorId());
-        cambioDTO.setSolicitudId(cambio.getSolicitud().getSolicitudId());
-
-        return cambioDTO;
+        return modelMapper.map(cambio, CambioDeEstadoOutputDTO.class);
     }
 }

@@ -10,8 +10,7 @@ import java.io.IOException;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/cambiodeestado")
-@CrossOrigin(origins = "http://localhost:3000")
+@RequestMapping("/cambioDeEstado")
 public class CambioDeEstadoController {
 
     @Autowired
@@ -22,8 +21,8 @@ public class CambioDeEstadoController {
         cambiosDeEstadoService.realizarCambio(cambioDTO);
     }
 
-    @GetMapping("/{solicitudId}")
-    public CambioDeEstadoOutputDTO revisarCambio(@PathVariable UUID solicitudId) {
-        return cambiosDeEstadoService.revisarCambio(solicitudId);
+    @GetMapping("/{cambioDeEstadoId}")
+    public CambioDeEstadoOutputDTO revisarCambio(@PathVariable UUID cambioDeEstadoId) {
+        return cambiosDeEstadoService.revisarCambio(cambioDeEstadoId);
     }
 }

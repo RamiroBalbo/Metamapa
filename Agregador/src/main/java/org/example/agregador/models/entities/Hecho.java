@@ -69,7 +69,6 @@ public class Hecho {
                  String descripcion, String categoria, Double lat, Double lon,
                  LocalDate fechaDelAcontecimiento) {
 
-        this.id = UUID.randomUUID();
         this.contribuyente = contribuyente;
         this.origen = origen;
         this.etiquetas = etiquetas;

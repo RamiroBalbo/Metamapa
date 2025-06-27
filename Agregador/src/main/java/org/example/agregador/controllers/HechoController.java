@@ -12,7 +12,6 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/hechos")
-@CrossOrigin(origins = "http://localhost:3000")
 public class HechoController {
     @Autowired
     private IHechoService hechoService;
