@@ -18,7 +18,7 @@ package org.example.agregador.models.entities;
         private static final int MAX_CARACTERES_DESCRIPCION = 500;
 
         @Id
-        private UUID id;
+        private UUID solicitudId;
 
         @ManyToOne
         @JoinColumn(name = "hecho_id")

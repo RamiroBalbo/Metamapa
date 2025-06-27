@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication(scanBasePackages = {
-    "org.example.agregador", "org.example.fuenteproxy"
+    "org.example.agregador"
 })
 @EnableScheduling
 public class AgregadorApplication {
