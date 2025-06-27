@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.entities.filtro.Filtro;
 
 import java.util.ArrayList;
@@ -23,6 +24,8 @@ public class Coleccion {
     private String titulo;
 
     private String descripcion;
+
+    private AlgoritmoDeConsenso algoritmoAsociado;
 
     @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(

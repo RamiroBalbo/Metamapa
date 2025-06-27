@@ -1,13 +1,12 @@
 package org.example.agregador.services.impl;
 
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
-import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.entities.filtro.Filtro;
-import org.example.agregador.models.entities.filtro.FiltroPorOrigen;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
@@ -153,5 +152,25 @@ public class ColeccionService implements IColeccionService {
 
     public void deleteColeccionById(UUID coleccionId) {
         coleccionRepository.deleteById(coleccionId);
+    }
+
+    @Override
+    public List<HechoOutputDTO> obtenerHechosConsensuados(UUID coleccionId){
+        Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
+                orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
+        if(unaColeccion.getAlgoritmoAsociado() == null){
+            return unaColeccion.getHechos().stream().map(this::hechoOutputDTO).toList(); //Si no tiene un algoritmo asociado, todos los hechos estan consensuados
+        }
+
+        return unaColeccion.getHechos().stream().
+                filter(h -> h.getAlgoritmosDeConsenso().contains(unaColeccion.getAlgoritmoAsociado())).map(this::hechoOutputDTO).
+                toList();
+    }
+
+    @Override
+    public void modificarAlgoritmoDeConsenso(UUID coleccionId, AlgoritmoDeConsenso unAlgoritmo){
+        Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
+                orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
+        unaColeccion.setAlgoritmoAsociado(unAlgoritmo);
     }
 }

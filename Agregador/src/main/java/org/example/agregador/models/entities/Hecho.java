@@ -4,12 +4,14 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.example.agregador.models.consenso.EstadoConsenso;
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.entities.Personas.Persona;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -50,12 +52,17 @@ public class Hecho {
 
     private Boolean hechoDenunciado;
 
-    @Embedded
-    private EstadoConsenso estadoConsenso;
+    @ElementCollection
+    @Enumerated(EnumType.STRING) //Si no se guarda como numeros
+    private Set<AlgoritmoDeConsenso> algoritmosDeConsenso = new HashSet<>();
 
     public Boolean esValidoModificarlo() {
         long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, LocalDate.now());
         return diasPasados <= DIAS_PARA_MODIFICAR;
+    }
+
+    public void marcarConsenso(AlgoritmoDeConsenso unConsenso){
+        algoritmosDeConsenso.add(unConsenso);
     }
 
     public Hecho(Persona contribuyente, Origen origen, List<String> etiquetas, String titulo,

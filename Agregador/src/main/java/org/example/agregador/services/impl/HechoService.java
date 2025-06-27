@@ -1,7 +1,9 @@
 package org.example.agregador.services.impl;
 
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
 import org.example.agregador.services.IHechoService;
@@ -10,8 +12,8 @@ import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import java.util.List;
-import java.util.UUID;
+
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -54,36 +56,76 @@ public class HechoService implements IHechoService {
 
     //Algoritmos de consenso
 
-    @Scheduled(cron = "0 1 1 * * *")
-    public void ejecutarAlgoritmoDeMultiplesMenciones() {
+    private void ejecutarAlgoritmoDeMultiplesMenciones(List<Hecho> hechos) {
+        Map<String,List<Hecho>> agruparPorTitulo= hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo)); //listas agrupadas de hechos ordenado por mismo titulo
+
+        for(List<Hecho> grupo:agruparPorTitulo.values()){
+            Map<String, Set<Origen>> descripcionYorigen = new HashMap<>();
+
+            for(Hecho hecho:grupo){
+                descripcionYorigen.computeIfAbsent(hecho.getDescripcion(), desc->new HashSet<>()).add(hecho.getOrigen());
+            } //    Busca la descripcion del grupo para saber si hay 1 o hay mas en hechos con mismo titulo
+
+            if(descripcionYorigen.size()==1){ //hay una sola descripcion
+                String descripcion = descripcionYorigen.keySet().iterator().next();
+                Set<Origen> origenes = descripcionYorigen.get(descripcion); //Segun la descripcion, obtener las fuentes en donde tambien se repite/ creo que se puede hacer con titulo y origen tambien
+                if(origenes.size()>=2){
+                    grupo.stream().filter(h -> h.getDescripcion().equals(descripcion)).forEach(h->h.marcarConsenso(AlgoritmoDeConsenso.multiplesMenciones));
+                } // a los hechos del grupo que cumplen con estas condiciones, les agrega el consenso
+            }
+        }
+    }
+
+    private void ejecutarAlgoritmoMayoriaSimple(List<Hecho> hechos) {
+        Set<Origen> origenesTotales = new HashSet<>(Arrays.asList(Origen.values())); // da la cantidad de fuentes que tiene origen
+        int total = origenesTotales.size();
+
+        Map<String,List<Hecho>> agruparPorTitulo = hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo));
+
+        for(List<Hecho> grupo:agruparPorTitulo.values()){
+            Map<String, Set<Origen>> descripcionYorigen = new HashMap<>();
+
+            for(Hecho hecho:grupo){
+                descripcionYorigen.computeIfAbsent(hecho.getDescripcion(), desc->new HashSet<>()).add(hecho.getOrigen());
+            }
+
+            if(descripcionYorigen.size()==1){
+                String descripcion = descripcionYorigen.keySet().iterator().next();
+                Set<Origen> origenes = descripcionYorigen.get(descripcion);
+                if(origenes.size() >= (total / 2)){
+                    grupo.stream().filter(h -> h.getDescripcion().equals(descripcion)).forEach(h->h.marcarConsenso(AlgoritmoDeConsenso.mayoriaSimple));
+                }
+            }
+        }
+    }
+
+    private void ejecutarAlgoritmoAbsoluto(List<Hecho> hechos) {
+        Set<Origen> origenesTotales = new HashSet<>(Arrays.asList(Origen.values()));
+        Map<String,List<Hecho>> agrupadosPoTitulo = hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo));
+        for(List<Hecho> grupo:agrupadosPoTitulo.values()){
+            Map<String, Set<Origen>> descripcionYorigen = new HashMap<>();
+            for(Hecho hecho:grupo){
+                descripcionYorigen.computeIfAbsent(hecho.getDescripcion(),d->new HashSet<>()).add(hecho.getOrigen());
+            }
+            if(descripcionYorigen.size()==1){
+                String descripcion = descripcionYorigen.keySet().iterator().next();
+                Set<Origen> origenes = descripcionYorigen.get(descripcion);
+                if(origenes.containsAll(origenesTotales)){
+                    grupo.stream().filter(h -> h.getDescripcion().equals(descripcion)).forEach(h->h.marcarConsenso(AlgoritmoDeConsenso.absoluta));
+                }
+            }
+        }
+    }
+
+    @Scheduled(cron="0 0 1 * * *")
+    public List<Hecho> ejecutarAlgoritmo() {
         List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
         if (hechos.isEmpty()) {
             throw new NotFoundException("El repositorio de hechos no contiene ninguno");
         }
-        //List<Hecho> ejecutarAlgoritmo(2);
-    }
-
-    @Scheduled(cron = "0 2 1 * * *")
-    public void ejecutarAlgoritmoMayoriaSimple() {
-        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
-        if (hechos.isEmpty()) {
-            throw new NotFoundException("El repositorio de hechos no contiene ninguno");
-        }
-        // cantidadFuentesTotales / 2 y redondes para arriba
-        //List<Hecho> ejecutarAlgoritmo();
-    }
-
-    @Scheduled(cron = "0 3 1 * * *")
-    public void ejecutarAlgoritmoAbsoluto() {
-        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
-        if (hechos.isEmpty()) {
-            throw new NotFoundException("El repositorio de hechos no contiene ninguno");
-        }
-        //List<Hecho> ejecutarAlgoritmo(TODAS);
-    }
-
-    private List<Hecho> ejecutarAlgoritmo(Integer cantidadDeFuentes) {
-        //TODO
+        ejecutarAlgoritmoDeMultiplesMenciones(hechos);
+        ejecutarAlgoritmoMayoriaSimple(hechos);
+        ejecutarAlgoritmoAbsoluto(hechos);
         return null;
     }
 

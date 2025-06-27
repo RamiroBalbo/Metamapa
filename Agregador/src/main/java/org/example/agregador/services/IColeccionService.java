@@ -1,11 +1,10 @@
 package org.example.agregador.services;
 
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
-import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
-import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.entities.filtro.Filtro;
 
 import java.util.List;
@@ -26,4 +25,7 @@ public interface IColeccionService {
 
     void patchTituloYDescripcion(UUID coleccionId, String titulo, String descripcion);
     void deleteColeccionById(UUID id);
+
+    List<HechoOutputDTO> obtenerHechosConsensuados(UUID coleccionId);
+    void modificarAlgoritmoDeConsenso(UUID coleccionId, AlgoritmoDeConsenso unAlgoritmo);
 }

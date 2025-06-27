@@ -1,5 +1,6 @@
 package org.example.agregador.controllers;
 
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
@@ -59,4 +60,16 @@ public class ColeccionController {
         coleccionService.deleteFiltroAndReload(coleccionId, new FiltroPorOrigen(origen));
         return ResponseEntity.status(204).build();
     }
+
+    @GetMapping("/{coleccionId}/hechosConsenso")
+    public List<HechoOutputDTO> obtenerHechosConsensuados(@PathVariable UUID coleccionId){
+        return coleccionService.obtenerHechosConsensuados(coleccionId);
+    }
+
+    @PutMapping("/{coleccionId}/algoritmo") //TODO: implementar que pasen null quizas
+    public ResponseEntity<Void> modificarAlgoritmoDeConsenso(@PathVariable UUID coleccionId,
+                                                             @RequestParam(value = "algoritmo") AlgoritmoDeConsenso algoritmo){ //Se le puede pasar nulo
+            coleccionService.modificarAlgoritmoDeConsenso(coleccionId,algoritmo);
+            return ResponseEntity.ok().build();
+    }//response entity para una respuesta http, se puede sacar si no es necesario
 }
