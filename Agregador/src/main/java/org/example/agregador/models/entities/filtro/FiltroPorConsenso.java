@@ -9,9 +9,9 @@ public class FiltroPorConsenso extends Filtro{
     @Override
     protected Boolean condicion(Hecho hecho) {
         return switch (this.algoritmoDeConsenso) {
-            case multiplesMenciones -> hecho.getEstadoConsenso().getMultiplesMenciones();
-            case mayoriaSimple -> hecho.getEstadoConsenso().getMayoriaSimple();
-            case absoluta -> hecho.getEstadoConsenso().getAbsoluta();
+            case multiplesMenciones -> hecho.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.multiplesMenciones);
+            case mayoriaSimple -> hecho.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.mayoriaSimple);
+            case absoluta -> hecho.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.absoluta);
         };
     }
 }
