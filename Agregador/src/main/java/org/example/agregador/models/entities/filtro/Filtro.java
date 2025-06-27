@@ -8,6 +8,10 @@ import org.example.agregador.models.entities.Hecho;
 
 import java.util.List;
 
+//TODO: Hay q cambiar el diseño de los filtros,
+// no se pueden persistir si no tienen ningun atributo
+// el id es para que se levante el backend sino rompe.
+
 @Embeddable
 @NoArgsConstructor
 public class Filtro {
