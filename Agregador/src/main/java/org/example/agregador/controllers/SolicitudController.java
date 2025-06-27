@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/solicitudes")
+@RequestMapping("/solicitudes")
 public class SolicitudController {
 
     @Autowired
@@ -20,9 +20,9 @@ public class SolicitudController {
         solicitudService.cargarDenuncia(solicitud);
     }
 
-    @GetMapping("/denuncia/{denunciaId}")
-    public SolicitudOutputDTO getSolicitud(@PathVariable UUID denunciaID){
-        return solicitudService.getSolicitud(denunciaID);
+    @GetMapping("/{solicitudId}")
+    public SolicitudOutputDTO getSolicitud(@PathVariable UUID solicitudId){
+        return solicitudService.getSolicitud(solicitudId);
     }
     //TODO: findAll
 }

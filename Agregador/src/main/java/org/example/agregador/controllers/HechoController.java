@@ -11,17 +11,17 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/hechos")
+@RequestMapping("/hechos")
 public class HechoController {
     @Autowired
     private IHechoService hechoService;
 
-    @GetMapping("/hechos")
+    @GetMapping()
     public List<HechoOutputDTO> getAllHechos() {
         return hechoService.findAll();
     }
 
-    @GetMapping("/hechos/{id}")
+    @GetMapping("/{id}")
     public HechoOutputDTO getHechosById(@PathVariable UUID id) {
         return hechoService.findById(id);
     }

@@ -15,37 +15,37 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/colecciones")
+@RequestMapping("/colecciones")
 public class ColeccionController {
 
 
     @Autowired
     private IColeccionService coleccionService;
 
-    @GetMapping("/colecciones")
+    @PostMapping
+    public ColeccionOutputDTO create(@RequestBody ColeccionInputDTO coleccionInputDTO) {
+        return coleccionService.create(coleccionInputDTO);
+    }
+
+    @GetMapping()
     public List<ColeccionOutputDTO> getAllColecciones() {
         return coleccionService.findAll();
     }
 
-    @GetMapping("/colecciones/{coleccionId}/hechos")
+    @GetMapping("/{coleccionId}/hechos")
     public ResponseEntity<List<HechoOutputDTO>> getAllHechosFromColeccion(@PathVariable UUID coleccionId) {
        List<HechoOutputDTO> data = coleccionService.getAllHechosFromColeccion(coleccionId);
        return ResponseEntity.status(200).body(data);
     }
 
-    @GetMapping("/colecciones/{id}")
-    public ColeccionOutputDTO getColeccionById(@PathVariable UUID id) {
-        return coleccionService.findById(id);
+    @GetMapping("/{coleccionId}")
+    public ColeccionOutputDTO getColeccionById(@PathVariable UUID coleccionId) {
+        return coleccionService.findById(coleccionId);
     }
 
-    @PostMapping("/{coleccionId}/hechos/{hechoId}")
+    @PostMapping("/{coleccionId}/{hechoId}")
     public void addHechoToColeccion(@PathVariable UUID hechoId, @PathVariable UUID coleccionId) {
         coleccionService.addHechoToColeccionById(hechoId, coleccionId);
-    }
-
-    @PostMapping
-    public ColeccionOutputDTO create(@RequestBody ColeccionInputDTO coleccionInputDTO) {
-        return coleccionService.create(coleccionInputDTO);
     }
 
     @PostMapping("/{coleccionId}/Fuente")
