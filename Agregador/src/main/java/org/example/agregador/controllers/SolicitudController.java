@@ -1,5 +1,6 @@
 package org.example.agregador.controllers;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
 import org.example.agregador.services.ISolicitudService;
@@ -16,11 +17,13 @@ public class SolicitudController {
     private ISolicitudService solicitudService;
 
     @PostMapping
+    @Tag(name = "public")
     public void cargarDenuncia(@RequestBody SolicitudInputDTO solicitud) throws Exception {
         solicitudService.cargarDenuncia(solicitud);
     }
 
     @GetMapping("/{solicitudId}")
+    @Tag(name = "public")
     public SolicitudOutputDTO getSolicitud(@PathVariable UUID solicitudId){
         return solicitudService.getSolicitud(solicitudId);
     }

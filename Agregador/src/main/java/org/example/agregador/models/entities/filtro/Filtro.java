@@ -14,8 +14,12 @@ import java.util.List;
 
 @Embeddable
 @NoArgsConstructor
-public class Filtro {
-    private String id;
+public class Filtro<T> {
+    private T genericValue;
+
+    public Filtro(T genericValue) {
+        this.genericValue = genericValue;
+    }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos){
         return hechos.stream().filter(this::condicion).toList();

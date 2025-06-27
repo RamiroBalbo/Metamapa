@@ -1,5 +1,7 @@
 package org.example.agregador.controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
@@ -18,57 +20,73 @@ import java.util.UUID;
 @RequestMapping("/colecciones")
 public class ColeccionController {
 
-
     @Autowired
     private IColeccionService coleccionService;
 
     @PostMapping
+    @Tag(name = "private")
+    @Operation(summary = "Crear una nueva colección")
     public ColeccionOutputDTO create(@RequestBody ColeccionInputDTO coleccionInputDTO) {
         return coleccionService.create(coleccionInputDTO);
     }
 
     @GetMapping()
+    @Tag(name = "public")
+    @Operation(summary = "Obtener todas las colecciones disponibles")
     public List<ColeccionOutputDTO> getAllColecciones() {
         return coleccionService.findAll();
     }
 
     @GetMapping("/{coleccionId}/hechos")
+    @Tag(name = "public")
+    @Operation(summary = "Listar todos los hechos de una colección específica")
     public ResponseEntity<List<HechoOutputDTO>> getAllHechosFromColeccion(@PathVariable UUID coleccionId) {
-       List<HechoOutputDTO> data = coleccionService.getAllHechosFromColeccion(coleccionId);
-       return ResponseEntity.status(200).body(data);
+        List<HechoOutputDTO> data = coleccionService.getAllHechosFromColeccion(coleccionId);
+        return ResponseEntity.status(200).body(data);
     }
 
     @GetMapping("/{coleccionId}")
+    @Tag(name = "public")
+    @Operation(summary = "Obtener detalles de una colección por su ID")
     public ColeccionOutputDTO getColeccionById(@PathVariable UUID coleccionId) {
         return coleccionService.findById(coleccionId);
     }
 
     @PostMapping("/{coleccionId}/{hechoId}")
+    @Tag(name = "public")
+    @Operation(summary = "Agregar un hecho a una colección por IDs")
     public void addHechoToColeccion(@PathVariable UUID hechoId, @PathVariable UUID coleccionId) {
         coleccionService.addHechoToColeccionById(hechoId, coleccionId);
     }
 
     @PostMapping("/{coleccionId}/Fuente")
+    @Tag(name = "private")
+    @Operation(summary = "Agregar criterio fuente a una colección y recargarla")
     public void addCriterioFuente(@PathVariable UUID coleccionId,@RequestParam Origen origen) {
         coleccionService.addFiltroAndReload(coleccionId, new FiltroPorOrigen(origen));
     }
 
-    //TODO: Agregar a todos los controllers el responseEntity
     @DeleteMapping("/{coleccionId}/Fuente")
+    @Tag(name = "private")
+    @Operation(summary = "Eliminar fuente de una colección y recargarla")
     public ResponseEntity<Void> deleteCriterioFuente(@PathVariable UUID coleccionId, @RequestParam Origen origen) {
         coleccionService.deleteFiltroAndReload(coleccionId, new FiltroPorOrigen(origen));
         return ResponseEntity.status(204).build();
     }
 
-    @GetMapping("/{coleccionId}/hechosConsenso")
+    @GetMapping("/{coleccionId}/navegacionCurada")
+    @Tag(name = "public")
+    @Operation(summary = "Obtener hechos consensuados de una colección")
     public List<HechoOutputDTO> obtenerHechosConsensuados(@PathVariable UUID coleccionId){
         return coleccionService.obtenerHechosConsensuados(coleccionId);
     }
 
-    @PutMapping("/{coleccionId}/algoritmo") //TODO: implementar que pasen null quizas
+    @PutMapping("/{coleccionId}/algoritmo")
+    @Tag(name = "private")
+    @Operation(summary = "Modificar el algoritmo de consenso de una colección")
     public ResponseEntity<Void> modificarAlgoritmoDeConsenso(@PathVariable UUID coleccionId,
-                                                             @RequestParam(value = "algoritmo") AlgoritmoDeConsenso algoritmo){ //Se le puede pasar nulo
-            coleccionService.modificarAlgoritmoDeConsenso(coleccionId,algoritmo);
-            return ResponseEntity.ok().build();
-    }//response entity para una respuesta http, se puede sacar si no es necesario
+                                                             @RequestParam(value = "algoritmo") AlgoritmoDeConsenso algoritmo){
+        coleccionService.modificarAlgoritmoDeConsenso(coleccionId,algoritmo);
+        return ResponseEntity.ok().build();
+    }
 }

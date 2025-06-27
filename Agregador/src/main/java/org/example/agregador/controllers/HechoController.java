@@ -1,6 +1,7 @@
 package org.example.agregador.controllers;
 
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 
 import org.example.agregador.services.IHechoService;
@@ -17,11 +18,13 @@ public class HechoController {
     private IHechoService hechoService;
 
     @GetMapping()
+    @Tag(name = "public")
     public List<HechoOutputDTO> getAllHechos() {
         return hechoService.findAll();
     }
 
     @GetMapping("/{id}")
+    @Tag(name = "public")
     public HechoOutputDTO getHechosById(@PathVariable UUID id) {
         return hechoService.findById(id);
     }
