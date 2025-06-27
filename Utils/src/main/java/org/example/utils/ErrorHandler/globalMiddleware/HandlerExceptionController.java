@@ -16,10 +16,4 @@ public class HandlerExceptionController {
         ErrorResponse error = new ErrorResponse(ex.getMessage(), ex.getStatusCode(), LocalDate.now());
         return ResponseEntity.status(ex.getStatusCode()).body(error);
     }
-
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGenericException(Exception ex) {
-        ErrorResponse error = new ErrorResponse("Algo salió mal", 500, LocalDate.now());
-        return ResponseEntity.status(500).body(error);
-    }
 }

@@ -16,8 +16,8 @@ public class HechoController {
     private IHechoService hechoService;
 
     @PostMapping
-    public HechoOutputDTO createHecho(@RequestBody HechoInputDTO dto) throws Exception {
-        return this.hechoService.create(dto);
+    public HechoOutputDTO createHecho(@RequestParam UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
+        return this.hechoService.create(contribuyenteId, dto);
     }
 
     @GetMapping
@@ -26,7 +26,7 @@ public class HechoController {
     }
 
     @PatchMapping("/{id}")
-    public HechoOutputDTO updateHecho(@PathVariable UUID id, @RequestBody HechoInputDTO dto) throws Exception {
-        return this.hechoService.update(id, dto);
+    public HechoOutputDTO updateHecho(@PathVariable UUID hechoId, @RequestParam UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
+        return this.hechoService.update(hechoId, contribuyenteId, dto);
     }
 }

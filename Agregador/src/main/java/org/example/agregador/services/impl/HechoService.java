@@ -1,5 +1,6 @@
 package org.example.agregador.services.impl;
 
+import lombok.extern.log4j.Log4j;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Hecho;
@@ -36,7 +37,7 @@ public class HechoService implements IHechoService {
     @Override
     public HechoOutputDTO findById(UUID id) {
         Hecho hecho = hechoRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Hecho de id: " + id + " no encontrado"));
+                .orElseThrow(() -> new NotFoundException("No se encontró el hecho con ID: " + id));
         return modelMapper.map(hecho, HechoOutputDTO.class);
     }
 
@@ -57,9 +58,7 @@ public class HechoService implements IHechoService {
     @Scheduled(cron="0 0 1 * * *")
     public void ejecutarAlgoritmo() {
         List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
-        if (hechos.isEmpty()) {
-            throw new NotFoundException("El repositorio de hechos no contiene ninguno");
-        }
+
         ejecutarAlgoritmoDeMultiplesMenciones(hechos);
         ejecutarAlgoritmoMayoriaSimple(hechos);
         ejecutarAlgoritmoAbsoluto(hechos);

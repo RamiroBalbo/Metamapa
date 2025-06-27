@@ -74,7 +74,7 @@ public class HechoServiceTest {
 
         HechoOutputDTO output = null;
         try {
-             output = hechoService.create(inputDTO);
+             output = hechoService.create(contribuyenteId, inputDTO);
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }

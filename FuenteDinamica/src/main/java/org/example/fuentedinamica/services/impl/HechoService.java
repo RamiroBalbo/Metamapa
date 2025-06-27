@@ -11,6 +11,9 @@ import org.example.fuentedinamica.models.repositories.IPersonaRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.example.fuentedinamica.services.IHechoService;
+import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
+import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
+import org.example.utils.ErrorHandler.gloabalExceptions.UnauthorizedException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,10 +46,9 @@ public class HechoService implements IHechoService {
     private MultimediaService multimediaService;
 
     @Override
-    public HechoOutputDTO create(HechoInputDTO dto) throws Exception {
-        //TODO: El problema es que solo compara con fuenteDinamica, quizas esto tambien se deberia hacer cuando agregador guarda los hechos en su base de datos
+    public HechoOutputDTO create(UUID contribuyenteId, HechoInputDTO dto) throws Exception {
         if (hechoRepository.existsByTitulo(dto.getTitulo())) {
-            throw new Exception("Ya existe un hecho creado con el mismo titulo");
+            throw new ConflictException("Ya existe un hecho creado con el mismo titulo");
         }
 
         Hecho hecho = new Hecho();
@@ -60,10 +62,10 @@ public class HechoService implements IHechoService {
 
         hecho.setFechaDeCarga(LocalDate.now());
 
-        if (dto.getIdContribuyente() != null) {
-            Optional<Persona> contribuyenteOpt = contribuyenteRepository.findById(dto.getIdContribuyente());
+        if (contribuyenteId != null) {
+            Optional<Persona> contribuyenteOpt = contribuyenteRepository.findById(contribuyenteId);
             Persona contribuyente = contribuyenteOpt.orElseThrow(() ->
-                    new EntityNotFoundException("No se encontro el contribuyente con id " + dto.getIdContribuyente()));
+                    new NotFoundException("No se encontró al contribuyente con id " + contribuyenteId));
 
             hecho.setContribuyente(contribuyente);
         }
@@ -73,14 +75,13 @@ public class HechoService implements IHechoService {
 
             Optional<Multimedia> multimediaOpt = multimediaRepository.findById(multimediaOutputDTO.getId());
             Multimedia multimedia = multimediaOpt.orElseThrow(() ->
-                    new EntityNotFoundException("No se encontro el contenido multimedia con id " + multimediaOutputDTO.getId()));
+                    new NotFoundException("No se encontró el contenido multimedia con id " + multimediaOutputDTO.getId()));
 
             hecho.setMultimedia(multimedia);
         }
 
         this.hechoRepository.save(hecho);
 
-        // Se supone q luego de hacer el save stea el id en el objeto, aparte de setarlo guardalo en la BD
         return modelDTO.map(hecho, HechoOutputDTO.class);
     }
 
@@ -93,18 +94,24 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public HechoOutputDTO update(UUID id, HechoInputDTO dto) throws Exception {
+    public HechoOutputDTO update(UUID id, UUID contribuyenteId, HechoInputDTO dto) throws Exception {
         //TODO: Quizas esta validacion en un futuro no sea necesaria
-        if (dto.getIdContribuyente() == null) {
-            throw new Exception("El contribuyente no está registrado");
+        if (contribuyenteId == null) {
+            throw new UnauthorizedException("No podés realizar esta operación como visualizador");
         }
+
+        Optional<Persona> contribuyenteOpt = contribuyenteRepository.findById(contribuyenteId);
+        contribuyenteOpt.orElseThrow(() ->
+                new NotFoundException("No se encontró al contribuyente con ID: " + contribuyenteId +
+                        ". Debe registrarse"));
+
 
         Optional<Hecho> hechoOpt = this.hechoRepository.findById(id);
         Hecho hecho = hechoOpt.orElseThrow(() ->
-                new EntityNotFoundException("No existe el hecho con el id " + id));
+                new EntityNotFoundException("No se encontró el hecho con ID " + id));
 
         if (!hecho.modificacionPermitida()) {
-            throw new Exception("Ya se paso el tiempo de validez para modificar");
+            throw new ConflictException("Ya se paso el tiempo de validez para modificar");
         }
 
         if (dto.getTitulo() != null) hecho.setTitulo(dto.getTitulo());

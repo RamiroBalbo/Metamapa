@@ -11,6 +11,7 @@ import org.example.agregador.models.repositories.ICambioDeEstadoRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
 import org.example.agregador.services.ICambiosDeEstadoService;
+import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +41,7 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
 
 
         Solicitud solicitud = solicitudRepository.findById(cambioDTO.getSolicitudId())
-                .orElseThrow(() -> new RuntimeException("Solicitud no encontrada"));
+                .orElseThrow(() -> new NotFoundException("No se encontró la solicitud con ID: " + cambioDTO.getSolicitudId()));
 
 
         solicitud.setEstado(cambioDTO.getEstado());
@@ -66,7 +67,7 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
     public CambioDeEstadoOutputDTO revisarCambio(UUID cambioDeEstadoId) {
 
         CambioDeEstadoDeSolicitud cambio = cambioDeEstadoRepository.findById(cambioDeEstadoId)
-                .orElseThrow(() -> new RuntimeException("Cambio de estado no encontrado"));
+                .orElseThrow(() -> new NotFoundException("No se encontró el cambio de estado con ID: " + cambioDeEstadoId));
 
         return modelMapper.map(cambio, CambioDeEstadoOutputDTO.class);
     }

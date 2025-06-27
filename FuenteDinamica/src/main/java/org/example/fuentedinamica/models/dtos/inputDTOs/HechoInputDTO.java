@@ -32,7 +32,5 @@ public class HechoInputDTO {
     @NotBlank
     private Double lon;
 
-    private UUID idContribuyente;
-
     private MultimediaInputDTO inputMultimedia;
 }

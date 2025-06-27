@@ -29,12 +29,12 @@ public class FuenteEstatica {
     }
 
 
-    private Boolean formatoDisponible(String formato) {
+    public Boolean formatoDisponible(String formato) {
         Map<String, FormatoArchivo> formatosDisponibles = valuesAsMap();
         return formatosDisponibles.containsKey(formato);
     }
 
-    private String obtenerExtension() {
+    public String obtenerExtension() {
         Pattern pattern = Pattern.compile("\\.([^.]+)$");
         Matcher matcher = pattern.matcher(this.path);
         if (matcher.find()) {
@@ -43,19 +43,10 @@ public class FuenteEstatica {
         return null;
     }
 
-    private void validarFormato(String path){
-        String extension = obtenerExtension();
-        if (extension == null || !formatoDisponible(extension)){
-            throw new IllegalArgumentException("Formato no soportado: " + extension);
-        }
-    }
-
     public FuenteEstatica(String path, Persona administrador, FormatoArchivo formato) {
         this.path = path;
         this.administrador = administrador;
         this.formato = formato;
-
-        validarFormato(path);
     }
 
     //TODO: Quizas implementar un metodo el cual valide el tamanio de la imagen, fijarse tambien en FuenteDinamica -> Multimedia

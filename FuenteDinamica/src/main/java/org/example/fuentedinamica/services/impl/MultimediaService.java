@@ -1,11 +1,15 @@
 package org.example.fuentedinamica.services.impl;
 
+import lombok.extern.slf4j.Slf4j;
+import org.apache.coyote.BadRequestException;
 import org.example.fuentedinamica.models.dtos.inputDTOs.MultimediaInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
 import org.example.fuentedinamica.models.entities.enums.FormatosMultimedia;
 import org.example.fuentedinamica.models.entities.Multimedia;
 import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.example.fuentedinamica.services.IMultimediaService;
+import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
+import org.example.utils.ErrorHandler.gloabalExceptions.InternalServerException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +23,7 @@ import java.nio.file.Path;
 
 @Import(ModelMapperConfig.class)
 
+@Slf4j
 //TODO: Guardar unicamente lso path en la base de datos y escribir el contenido Multimedia en un directorio
 @Service
 public class MultimediaService implements IMultimediaService {
@@ -33,13 +38,13 @@ public class MultimediaService implements IMultimediaService {
         Multimedia multimedia = new Multimedia();
 
         if (!multimedia.tamanioMaxEnKB()) {
-            throw new Exception("No se puede cargar el archivo, el tamaño maximo es de 5MB");
+            throw new BadRequestException("No se puede cargar el archivo, el tamaño maximo es de 5MB");
         }
 
         multimedia.setNombreArchivo(dto.getNombreArchivo());
         String formato = multimedia.obtenerFormato();
         if (formato == null || !multimedia.formatoDisponible(formato)) {
-            throw new Exception("El formato del archivo no es valido");
+            throw new BadRequestException("El formato del archivo no es válido. Formato: " + formato);
         }
         FormatosMultimedia formatoMultimedia = FormatosMultimedia.valueOf(formato);
         multimedia.setFormato(formatoMultimedia);
@@ -54,12 +59,12 @@ public class MultimediaService implements IMultimediaService {
         return modelMapper.map(multimedia, MultimediaOutputDTO.class);
     }
 
-    // Cargar todos los hilos geenrados por este emtodo a las 4 am.
+    // Cargar todos los hilos genrados por este metodo a las 4 am.
     // @Scheduled(cron = "0 0 4 * * *")
     @Async
-    public void guardarEnDisco(Multimedia multimedia) {
+    protected void guardarEnDisco(Multimedia multimedia) {
         if (multimedia.getContenido() == null) {
-            System.err.println("No se puede guardar el archivo multimedia, el contenido es nulo");
+            log.error("No se puede guardar el archivo multimedia, el contenido es nulo");
             return;
         }
 
@@ -67,10 +72,11 @@ public class MultimediaService implements IMultimediaService {
         try {
             Files.createDirectories(path.getParent());
             Files.write(path, multimedia.getContenido());
-            System.out.println("Archivo guardado en: " + path);
+            log.info("Archivo guardado en: {}", path);
         } catch (IOException e) {
-            //TODO: Implementar un Logger
-            System.err.println("Error al guardar archivo multimedia: " + e.getMessage());
+            log.error("Error al guardar archivo multimedia: {}", e.getMessage());
+            throw new InternalServerException("No se pudo guardar el archivo multimedia");
+            // es un error 500
         }
     }
 }

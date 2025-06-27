@@ -80,9 +80,9 @@ public class ColeccionService implements IColeccionService {
 
     public void addHechoToColeccionById(UUID hechoId, UUID coleccionId) {
         Hecho hecho = hechoRepository.findById(hechoId)
-                .orElseThrow(() -> new RuntimeException("Hecho no encontrado al intentar aniadir hecho a coleccion"));
+                .orElseThrow(() -> new NotFoundException("No se encontró el hecho con ID: " + hechoId));
         Coleccion coleccion = coleccionRepository.findById(coleccionId)
-                .orElseThrow(() -> new RuntimeException("Coleccion no encontrada al intentar aniadir hecho a coleccion"));
+                .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
 
         coleccion.getHechos().add(hecho);
 
@@ -92,7 +92,7 @@ public class ColeccionService implements IColeccionService {
     public void reload(UUID coleccionId){
 
         Coleccion coleccion = coleccionRepository.findById(coleccionId)
-                .orElseThrow(() -> new RuntimeException("Coleccion no encontrada en reload"));
+                .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
         coleccion.getHechos().clear();
 
         List<Hecho> hechos = StreamSupport.stream(hechoRepository.findAll().spliterator(),false)
@@ -104,7 +104,7 @@ public class ColeccionService implements IColeccionService {
 
     public void addFiltroAndReload(UUID coleccionID, Filtro filtro){
         Coleccion coleccion = coleccionRepository.findById(coleccionID)
-                .orElseThrow(() -> new NotFoundException("No se encontro la coleccion en el repositorio"));
+                .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionID));
 
         coleccion.getCriteriosDePertenencia().add(filtro);
 
@@ -133,13 +133,6 @@ public class ColeccionService implements IColeccionService {
         coleccionRepository.save(coleccion);
     }
 
-    private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
-        return getHechoOutputDTO(hecho);
-    }
-
-    private List<HechoOutputDTO> listHechoOutputDTO(List<Hecho> hechos){
-        return hechos.stream().map(this::hechoOutputDTO).toList();
-    }
 
     public void patchTituloYDescripcion(UUID coleccionId, String titulo, String descripcion){
         Coleccion coleccion = coleccionRepository.findById(coleccionId)
@@ -160,12 +153,15 @@ public class ColeccionService implements IColeccionService {
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
                 orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
         if(unaColeccion.getAlgoritmoAsociado() == null){
-            return unaColeccion.getHechos().stream().map(this::hechoOutputDTO).toList(); //Si no tiene un algoritmo asociado, todos los hechos estan consensuados
+            List<Hecho> hechos = unaColeccion.getHechos();
+            return hechos.stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
+            //Si no tiene un algoritmo asociado, todos los hechos estan consensuados
         }
 
         return unaColeccion.getHechos().stream().
-                filter(h -> h.getAlgoritmosDeConsenso().contains(unaColeccion.getAlgoritmoAsociado())).map(this::hechoOutputDTO).
-                toList();
+                filter(h -> h.getAlgoritmosDeConsenso().contains(unaColeccion.getAlgoritmoAsociado()))
+                .map(h -> modelMapper.map(h, HechoOutputDTO.class))
+                .toList();
     }
 
     @Override

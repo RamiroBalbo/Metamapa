@@ -10,6 +10,7 @@ import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
 import org.example.agregador.services.ISolicitudService;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
+import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,16 +37,14 @@ public class SolicitudService implements ISolicitudService {
     public void cargarDenuncia(SolicitudInputDTO solicitudDTO) throws Exception {
 
         Hecho hecho = hechoRepository.findById(solicitudDTO.getHechoId())
-                .orElseThrow(() -> new Exception("Hecho no encontrado con id: " + solicitudDTO.getHechoId() +
-                        "mientras se creaba una solicitud"));
+                .orElseThrow(() -> new NotFoundException("No se encontró la solicitud con ID: " + solicitudDTO.getHechoId()));
         Persona persona = contribuyenteRepository.findById(solicitudDTO.getContribuyenteId())
-                .orElseThrow(() -> new Exception("Contribuyente no encontrado con id: " + solicitudDTO.getContribuyenteId() +
-                         "mientras se creaba una solicitud"));
+                .orElseThrow(() -> new NotFoundException("No se encontró al contribuyente con ID: " + solicitudDTO.getContribuyenteId()));
 
         Solicitud solicitud = new Solicitud(hecho, solicitudDTO.getDescripcion(), persona);
 
         if (!solicitud.descripcionValida()) {       //TODO: Hacer esto en el front
-            throw new Exception("La descripción de la solicitud no es válida");
+            throw new ValidationException("La descripción de la solicitud no es válida");
         }
 
         solicitudRepository.save(solicitud);
@@ -54,8 +53,7 @@ public class SolicitudService implements ISolicitudService {
     public SolicitudOutputDTO getSolicitud(UUID denunciaID){
 
         Solicitud solicitud = solicitudRepository.findById(denunciaID)
-                .orElseThrow(() -> new NotFoundException("Solitud de id: " + denunciaID +
-                        "no encontrada"));
+                .orElseThrow(() -> new NotFoundException("No se encontró la solicitud con ID: " + denunciaID));
 
         return modelMapper.map(solicitud, SolicitudOutputDTO.class);
     }

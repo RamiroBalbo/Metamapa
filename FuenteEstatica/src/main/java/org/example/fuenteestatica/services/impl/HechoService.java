@@ -60,11 +60,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> findAll() {
-        try {
-            List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
-            return hechos.stream().map(hecho -> mapperDTO.map(hecho, HechoOutputDTO.class)).toList();
-            } catch (Exception e) {
-            throw new RuntimeException("Error al encontrar los hechos",e);
-        }
+        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+        return hechos.stream().map(hecho -> mapperDTO.map(hecho, HechoOutputDTO.class)).toList();
     }
 }
