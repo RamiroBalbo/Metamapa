@@ -1,13 +1,19 @@
 package org.example.agregador.models.entities.filtro.filtroParaFechas;
 
+import lombok.Getter;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.filtro.Filtro;
+import org.example.agregador.models.entities.filtro.TipoFiltro;
 
 import java.time.LocalDate;
 
-public class FiltroEntreFechas extends FiltroPorFecha {
+@Getter
+public class FiltroEntreFechas extends Filtro {
+    private LocalDate fecha;
     private LocalDate fechaFin;
 
     public FiltroEntreFechas(LocalDate fechaInicio, LocalDate fechaFin) {
+        super(TipoFiltro.FILTRO_ENTRE_FECHAS);
         this.fecha = fechaInicio;
         this.fechaFin = fechaFin;
     }

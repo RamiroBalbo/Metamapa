@@ -74,7 +74,7 @@ public class ColeccionService implements IColeccionService {
                 .collect(Collectors.toList());
     }
 
-    public void updateAll(List<Hecho> hechos){
+    public void actualizarHechosDeColecciones(List<Hecho> hechos){
         coleccionRepository.findAll().forEach(coleccion -> addHechosToColeccion(coleccion, hechos) );
     }
 
@@ -134,7 +134,9 @@ public class ColeccionService implements IColeccionService {
     }
 
 
-    public void patchTituloYDescripcion(UUID coleccionId, String titulo, String descripcion){
+    // TODO: Usar un inputDTO para todos los parametros que se consideren necesarios
+    // hay q evaluar por cada parametro que pasen si es null
+    public void update(UUID coleccionId, String titulo, String descripcion){
         Coleccion coleccion = coleccionRepository.findById(coleccionId)
                 .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
 
@@ -148,6 +150,11 @@ public class ColeccionService implements IColeccionService {
         coleccionRepository.deleteById(coleccionId);
     }
 
+    //TODO: navegacionFiltrada
+
+    //TODO: navegacionIrrestricta
+
+    //TODO: Cambiar nombre a navegacionCurada
     @Override
     public List<HechoOutputDTO> obtenerHechosConsensuados(UUID coleccionId){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
@@ -164,6 +171,7 @@ public class ColeccionService implements IColeccionService {
                 .toList();
     }
 
+    //TODO: Unificar con Update
     @Override
     public void modificarAlgoritmoDeConsenso(UUID coleccionId, AlgoritmoDeConsenso unAlgoritmo){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).

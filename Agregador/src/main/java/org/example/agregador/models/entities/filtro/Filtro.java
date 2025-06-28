@@ -3,6 +3,7 @@ package org.example.agregador.models.entities.filtro;
 
 
 import jakarta.persistence.Embeddable;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.example.agregador.models.entities.Hecho;
 
@@ -14,11 +15,12 @@ import java.util.List;
 
 @Embeddable
 @NoArgsConstructor
-public class Filtro<T> {
-    private T genericValue;
+@Getter
+public class Filtro {
+    protected TipoFiltro tipoDeFiltro;
 
-    public Filtro(T genericValue) {
-        this.genericValue = genericValue;
+    public Filtro(TipoFiltro tipoDeFiltro) {
+        this.tipoDeFiltro = tipoDeFiltro;
     }
 
     public List<Hecho> aplicarFiltro(List<Hecho> hechos){

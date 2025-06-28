@@ -14,7 +14,7 @@ public interface IColeccionService {
     ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO);
     ColeccionOutputDTO findById(UUID id);
     List<ColeccionOutputDTO> findAll();
-    void updateAll(List<Hecho> hechos);
+    void actualizarHechosDeColecciones(List<Hecho> hechos);
     void addHechoToColeccionById(UUID hechoId, UUID coleccionId);
     void reload(UUID coleccionId);
 

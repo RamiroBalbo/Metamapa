@@ -1,12 +1,15 @@
 package org.example.agregador.models.entities.filtro;
 
+import lombok.Getter;
 import org.example.agregador.models.entities.Hecho;
 
+@Getter
 public class FiltroPorUbicacion extends Filtro {
-    private Double latitud;
-    private Double longitud;
+    private double latitud;
+    private double longitud;
 
-    public FiltroPorUbicacion(Double latitud, Double longitud) {
+    public FiltroPorUbicacion(double latitud, double longitud) {
+        super(TipoFiltro.FILTRO_POR_UBICACION);
         this.latitud = latitud;
         this.longitud = longitud;
     }

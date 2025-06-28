@@ -7,7 +7,10 @@ import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Origen;
+import org.example.agregador.models.entities.filtro.FactoryFiltro;
+import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.entities.filtro.FiltroPorOrigen;
+import org.example.agregador.models.entities.filtro.TipoFiltro;
 import org.example.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -62,15 +65,21 @@ public class ColeccionController {
     @PostMapping("/{coleccionId}/Fuente")
     @Tag(name = "private")
     @Operation(summary = "Agregar criterio fuente a una colección y recargarla")
-    public void addCriterioFuente(@PathVariable UUID coleccionId,@RequestParam Origen origen) {
-        coleccionService.addFiltroAndReload(coleccionId, new FiltroPorOrigen(origen));
+    public void addCriterioCriterioDePertenencia(@PathVariable UUID coleccionId,
+                                                 @RequestParam TipoFiltro filtro,
+                                                 @RequestBody Object dto) throws Exception{
+        coleccionService.addFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtro, dto) );
     }
+
+    //TODO: Endpoint que devuelve Filtros disponibles
 
     @DeleteMapping("/{coleccionId}/Fuente")
     @Tag(name = "private")
     @Operation(summary = "Eliminar fuente de una colección y recargarla")
-    public ResponseEntity<Void> deleteCriterioFuente(@PathVariable UUID coleccionId, @RequestParam Origen origen) {
-        coleccionService.deleteFiltroAndReload(coleccionId, new FiltroPorOrigen(origen));
+    public ResponseEntity<Void> deleteCriterioDePertenencia(@PathVariable UUID coleccionId,
+                                                            @RequestParam TipoFiltro filtro,
+                                                            @RequestBody Object dto) throws Exception {
+        coleccionService.deleteFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtro, dto));
         return ResponseEntity.status(204).build();
     }
 

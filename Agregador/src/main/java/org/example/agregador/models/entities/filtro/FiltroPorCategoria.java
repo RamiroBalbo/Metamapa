@@ -1,17 +1,21 @@
 package org.example.agregador.models.entities.filtro;
 
+import lombok.Getter;
 import org.example.agregador.models.entities.Hecho;
 
+@Getter
 public class FiltroPorCategoria extends Filtro {
+
     private String categoria;
 
     public FiltroPorCategoria(String categoria) {
+        super(TipoFiltro.FILTRO_POR_CATEGORIA);
         this.categoria = categoria;
     }
 
     @Override
     protected Boolean condicion(Hecho hecho) {
         String hechoCategoria = hecho.getCategoria();
-        return hechoCategoria != null && hechoCategoria.equalsIgnoreCase(categoria);
+        return hechoCategoria != null && hechoCategoria.equalsIgnoreCase(this.categoria);
     }
 }

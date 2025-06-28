@@ -47,12 +47,13 @@ public class HechoService implements IHechoService {
         return hechos.stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
     }
 
+    // Actualiza HechoRepository
     @Scheduled(cron = "0 0 * * * *")
     public void actualizarHechos () {
         List<Hecho> hechosNuevos = importadorDeFuentes.traerHechosDeFuentes();
         hechoRepository.saveAll(hechosNuevos);
 
-        coleccionService.updateAll(hechosNuevos);
+        coleccionService.actualizarHechosDeColecciones(hechosNuevos);
     }
 
     @Scheduled(cron="0 0 1 * * *")
@@ -64,7 +65,7 @@ public class HechoService implements IHechoService {
         ejecutarAlgoritmoAbsoluto(hechos);
     }
 
-    //Algoritmos de consenso
+    // Algoritmos de consenso
 
     private void ejecutarAlgoritmoDeMultiplesMenciones(List<Hecho> hechos) {
         Map<String,List<Hecho>> agruparPorTitulo= hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo)); //listas agrupadas de hechos ordenado por mismo titulo
