@@ -26,6 +26,8 @@ public interface IColeccionService {
     void update(UUID coleccionId, String titulo, String descripcion);
     void deleteColeccionById(UUID id);
 
-    List<HechoOutputDTO> obtenerHechosConsensuados(UUID coleccionId);
     void modificarAlgoritmoDeConsenso(UUID coleccionId, AlgoritmoDeConsenso unAlgoritmo);
+
+    List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId);
+    List<HechoOutputDTO> navegacionCurada(UUID coleccionId);
 }

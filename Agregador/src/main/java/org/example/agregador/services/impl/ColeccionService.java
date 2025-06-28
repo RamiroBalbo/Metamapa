@@ -152,11 +152,16 @@ public class ColeccionService implements IColeccionService {
 
     //TODO: navegacionFiltrada
 
-    //TODO: navegacionIrrestricta
-
-    //TODO: Cambiar nombre a navegacionCurada
     @Override
-    public List<HechoOutputDTO> obtenerHechosConsensuados(UUID coleccionId){
+    public List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId){
+        Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
+                orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
+        List<Hecho> hechos = unaColeccion.getHechos();
+        return hechos.stream().map(h->modelMapper.map(h,HechoOutputDTO.class)).toList();
+    }
+
+    @Override
+    public List<HechoOutputDTO> navegacionCurada(UUID coleccionId){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
                 orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
         if(unaColeccion.getAlgoritmoAsociado() == null){

@@ -6,10 +6,7 @@ import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
-import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.entities.filtro.FactoryFiltro;
-import org.example.agregador.models.entities.filtro.Filtro;
-import org.example.agregador.models.entities.filtro.FiltroPorOrigen;
 import org.example.agregador.models.entities.filtro.TipoFiltro;
 import org.example.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -86,8 +83,15 @@ public class ColeccionController {
     @GetMapping("/{coleccionId}/navegacionCurada")
     @Tag(name = "public")
     @Operation(summary = "Obtener hechos consensuados de una colección")
-    public List<HechoOutputDTO> obtenerHechosConsensuados(@PathVariable UUID coleccionId){
-        return coleccionService.obtenerHechosConsensuados(coleccionId);
+    public List<HechoOutputDTO> navegacionCurada(@PathVariable UUID coleccionId){
+        return coleccionService.navegacionCurada(coleccionId);
+    }
+
+    @GetMapping("/{coleccionId}/navegacionIrrestricta")
+    @Tag(name = "public")
+    @Operation(summary = "Obtener todos los hechos de una colección")
+    public List<HechoOutputDTO> navegacionIrrestricta(@PathVariable UUID coleccionId){
+        return coleccionService.navegacionIrrestricta(coleccionId);
     }
 
     @PutMapping("/{coleccionId}/algoritmo")
