@@ -2,6 +2,7 @@ package org.example.agregador.models.entities.filtro;
 
 
 import org.apache.coyote.BadRequestException;
+import org.example.agregador.models.dtos.inputDTOs.FiltroRequest;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroEntreFechas;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFechaDeAcontecimiento;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFechaDeCarga;
@@ -10,8 +11,10 @@ import org.modelmapper.ModelMapper;
 public class FactoryFiltro {
 
     //TODO: Actualizar diagrama de clases
-    public static Filtro crearFiltro(TipoFiltro tipoFiltro, Object dto) throws Exception {
+    public static Filtro crearFiltro(FiltroRequest filtroRequest) throws Exception {
         ModelMapper modelMapper = new ModelMapper();
+        TipoFiltro tipoFiltro = filtroRequest.getTipoFiltro();
+        Object dto = filtroRequest.getDto();
 
         switch (tipoFiltro){
             case FILTRO_POR_ETIQUETA:

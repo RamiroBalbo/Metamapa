@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
+import org.example.agregador.models.dtos.inputDTOs.FiltroRequest;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.filtro.FactoryFiltro;
@@ -63,9 +64,8 @@ public class ColeccionController {
     @Tag(name = "private")
     @Operation(summary = "Agregar criterio fuente a una colección y recargarla")
     public void addCriterioCriterioDePertenencia(@PathVariable UUID coleccionId,
-                                                 @RequestParam TipoFiltro filtro,
-                                                 @RequestBody Object dto) throws Exception{
-        coleccionService.addFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtro, dto) );
+                                                 @RequestBody FiltroRequest filtroRequest) throws Exception{
+        coleccionService.addFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtroRequest) );
     }
 
     //TODO: Endpoint que devuelve Filtros disponibles
@@ -74,9 +74,8 @@ public class ColeccionController {
     @Tag(name = "private")
     @Operation(summary = "Eliminar fuente de una colección y recargarla")
     public ResponseEntity<Void> deleteCriterioDePertenencia(@PathVariable UUID coleccionId,
-                                                            @RequestParam TipoFiltro filtro,
-                                                            @RequestBody Object dto) throws Exception {
-        coleccionService.deleteFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtro, dto));
+                                                            @RequestBody FiltroRequest filtroRequest) throws Exception {
+        coleccionService.deleteFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtroRequest));
         return ResponseEntity.status(204).build();
     }
 
@@ -97,8 +96,9 @@ public class ColeccionController {
     @GetMapping("/{coleccionId}/navegacionFiltrada")
     @Tag(name = "public")
     @Operation(summary = "Obtener hechos filtrados de una colección")
-    public List<HechoOutputDTO> navegacionFiltrada(@PathVariable UUID coleccionId){
-        return coleccionService.navegacionFiltrada(coleccionId);
+    public List<HechoOutputDTO> navegacionFiltrada(@PathVariable UUID coleccionId,
+                                                   @RequestBody FiltroRequest filtroRequest) throws Exception {
+        return coleccionService.navegacionFiltrada(coleccionId, FactoryFiltro.crearFiltro(filtroRequest));
     }
 
     @PutMapping("/{coleccionId}/algoritmo")
