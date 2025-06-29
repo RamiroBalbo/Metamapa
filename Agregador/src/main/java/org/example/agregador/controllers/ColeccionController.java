@@ -97,8 +97,8 @@ public class ColeccionController {
     @Tag(name = "public")
     @Operation(summary = "Obtener hechos filtrados de una colección")
     public List<HechoOutputDTO> navegacionFiltrada(@PathVariable UUID coleccionId,
-                                                   @RequestBody FiltroRequest filtroRequest) throws Exception {
-        return coleccionService.navegacionFiltrada(coleccionId, FactoryFiltro.crearFiltro(filtroRequest));
+                                                   @RequestBody List<FiltroRequest> filtroRequests) throws Exception {
+        return coleccionService.navegacionFiltrada(coleccionId, FactoryFiltro.crearListaFiltros(filtroRequests));
     }
 
     @PutMapping("/{coleccionId}/algoritmo")

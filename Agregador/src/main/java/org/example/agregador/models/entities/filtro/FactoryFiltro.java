@@ -8,7 +8,35 @@ import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFe
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFechaDeCarga;
 import org.modelmapper.ModelMapper;
 
+import java.util.List;
+
 public class FactoryFiltro {
+
+    public static List<Filtro> crearListaFiltros(List<FiltroRequest> filtrosRequest) throws FiltroCreationException {
+        try {
+            return filtrosRequest.stream()
+                    .map(FactoryFiltro::crearFiltroSeguro)
+                    .toList();
+        } catch (Exception e) {
+            throw new FiltroCreationException("Error al crear lista de filtros", e);
+        }
+    }
+
+    private static Filtro crearFiltroSeguro(FiltroRequest request) {
+        try {
+            return crearFiltro(request);
+        } catch (Exception e) {
+            throw new FiltroCreationException("Error al crear filtro para tipo: " + request.getTipoFiltro(), e);
+        }
+    }
+
+    public static class FiltroCreationException extends RuntimeException {
+        public FiltroCreationException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+
+
 
     //TODO: Actualizar diagrama de clases
     public static Filtro crearFiltro(FiltroRequest filtroRequest) throws Exception {
