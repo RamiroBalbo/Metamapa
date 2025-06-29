@@ -183,4 +183,20 @@ public class ColeccionService implements IColeccionService {
                 orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
         unaColeccion.setAlgoritmoAsociado(unAlgoritmo);
     }
+
+    public List<HechoOutputDTO> navegacionFiltrada(UUID coleccionId, List<Filtro> filtros){
+        Coleccion coleccion = coleccionRepository.findById(coleccionId)
+                .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
+
+        List<Hecho> hechosFiltrados = new ArrayList<>(coleccion.getHechos());
+
+        if (filtros != null) {
+            filtros.forEach(filtro -> filtro.aplicarFiltro(hechosFiltrados));
+        }
+
+        return hechosFiltrados.stream()
+                .map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
+                .collect(Collectors.toList());
+
+    }
 }
