@@ -94,6 +94,13 @@ public class ColeccionController {
         return coleccionService.navegacionIrrestricta(coleccionId);
     }
 
+    @GetMapping("/{coleccionId}/navegacionFiltrada")
+    @Tag(name = "public")
+    @Operation(summary = "Obtener hechos filtrados de una colección")
+    public List<HechoOutputDTO> navegacionFiltrada(@PathVariable UUID coleccionId){
+        return coleccionService.navegacionFiltrada(coleccionId);
+    }
+
     @PutMapping("/{coleccionId}/algoritmo")
     @Tag(name = "private")
     @Operation(summary = "Modificar el algoritmo de consenso de una colección")
