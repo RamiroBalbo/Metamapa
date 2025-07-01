@@ -9,10 +9,7 @@ import org.example.agregador.models.entities.Personas.Persona;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Entity
 @Getter
@@ -63,6 +60,18 @@ public class Hecho {
 
     public void marcarConsenso(AlgoritmoDeConsenso unConsenso){
         algoritmosDeConsenso.add(unConsenso);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Hecho hecho = (Hecho) o;
+        return Objects.equals(titulo, hecho.titulo) && Objects.equals(descripcion, hecho.descripcion) && Objects.equals(lat, hecho.lat) && Objects.equals(lon, hecho.lon) && Objects.equals(fechaDelAcontecimiento, hecho.fechaDelAcontecimiento);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(titulo, descripcion, lat, lon, fechaDelAcontecimiento);
     }
 
     public Hecho(Persona contribuyente, Origen origen, List<String> etiquetas, String titulo,

@@ -71,17 +71,12 @@ public class HechoService implements IHechoService {
         Map<String,List<Hecho>> agruparPorTitulo= hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo)); //listas agrupadas de hechos ordenado por mismo titulo
 
         for(List<Hecho> grupo:agruparPorTitulo.values()){
-            Map<String, Set<Origen>> descripcionYorigen = new HashMap<>();
+            Set<Hecho> setHechos = new HashSet<>(grupo);
 
-            for(Hecho hecho:grupo){
-                descripcionYorigen.computeIfAbsent(hecho.getDescripcion(), desc->new HashSet<>()).add(hecho.getOrigen());
-            } //    Busca la descripcion del grupo para saber si hay 1 o hay mas en hechos con mismo titulo
-
-            if(descripcionYorigen.size()==1){ //hay una sola descripcion
-                String descripcion = descripcionYorigen.keySet().iterator().next();
-                Set<Origen> origenes = descripcionYorigen.get(descripcion); //Segun la descripcion, obtener las fuentes en donde tambien se repite/ creo que se puede hacer con titulo y origen tambien
+            if(setHechos.size()==1){
+                Set<Origen> origenes = grupo.stream().map(Hecho::getOrigen).collect(Collectors.toSet());
                 if(origenes.size()>=2){
-                    grupo.stream().filter(h -> h.getDescripcion().equals(descripcion)).forEach(h->h.marcarConsenso(AlgoritmoDeConsenso.multiplesMenciones));
+                    grupo.forEach(hecho-> hecho.marcarConsenso(AlgoritmoDeConsenso.multiplesMenciones));
                 } // a los hechos del grupo que cumplen con estas condiciones, les agrega el consenso
             }
         }
@@ -94,38 +89,22 @@ public class HechoService implements IHechoService {
         Map<String,List<Hecho>> agruparPorTitulo = hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo));
 
         for(List<Hecho> grupo:agruparPorTitulo.values()){
-            Map<String, Set<Origen>> descripcionYorigen = new HashMap<>();
-
-            for(Hecho hecho:grupo){
-                descripcionYorigen.computeIfAbsent(hecho.getDescripcion(), desc->new HashSet<>()).add(hecho.getOrigen());
-            }
-
-            if(descripcionYorigen.size()==1){
-                String descripcion = descripcionYorigen.keySet().iterator().next();
-                Set<Origen> origenes = descripcionYorigen.get(descripcion);
-                if(origenes.size() >= (total / 2)){
-                    grupo.stream().filter(h -> h.getDescripcion().equals(descripcion)).forEach(h->h.marcarConsenso(AlgoritmoDeConsenso.mayoriaSimple));
-                }
+            Set<Origen> origenes = grupo.stream().map(Hecho::getOrigen).collect(Collectors.toSet());
+            if(origenes.size() >= (total / 2)){
+                grupo.forEach(hecho-> hecho.marcarConsenso(AlgoritmoDeConsenso.mayoriaSimple));
             }
         }
     }
 
     private void ejecutarAlgoritmoAbsoluto(List<Hecho> hechos) {
         Set<Origen> origenesTotales = new HashSet<>(Arrays.asList(Origen.values()));
+
         Map<String,List<Hecho>> agrupadosPoTitulo = hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo));
         for(List<Hecho> grupo:agrupadosPoTitulo.values()){
-            Map<String, Set<Origen>> descripcionYorigen = new HashMap<>();
-            for(Hecho hecho:grupo){
-                descripcionYorigen.computeIfAbsent(hecho.getDescripcion(),d->new HashSet<>()).add(hecho.getOrigen());
-            }
-            if(descripcionYorigen.size()==1){
-                String descripcion = descripcionYorigen.keySet().iterator().next();
-                Set<Origen> origenes = descripcionYorigen.get(descripcion);
-                if(origenes.containsAll(origenesTotales)){
-                    grupo.stream().filter(h -> h.getDescripcion().equals(descripcion)).forEach(h->h.marcarConsenso(AlgoritmoDeConsenso.absoluta));
-                }
+            Set<Origen> origenes = grupo.stream().map(Hecho::getOrigen).collect(Collectors.toSet());
+            if(origenes.containsAll(origenesTotales)){
+                grupo.forEach(hecho-> hecho.marcarConsenso(AlgoritmoDeConsenso.absoluta));
             }
         }
     }
-
 }
