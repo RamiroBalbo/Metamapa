@@ -53,14 +53,19 @@ class SolicitudServiceTest {
     void testCargarDenunciaSpam() {
         SolicitudInputDTO solicitudDTO = new SolicitudInputDTO();
         UUID idHechoUUID = UUID.randomUUID();
+        UUID idContribuyente = UUID.randomUUID();
 
         solicitudDTO.setHechoId(idHechoUUID);
-
+        solicitudDTO.setContribuyenteId(idContribuyente);
         solicitudDTO.setDescripcion("No se");
 
         Hecho hecho = new Hecho();
+        Persona persona = new Persona();
+
 
         when(hechoRepository.findById(idHechoUUID)).thenReturn(Optional.of(hecho));
+        when(contribuyenteRepository.findById(idContribuyente)).thenReturn(Optional.of(persona));
+
 
         Exception exception = assertThrows(Exception.class, () -> {
             solicitudService.cargarDenuncia(solicitudDTO);
