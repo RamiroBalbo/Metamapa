@@ -2,9 +2,12 @@ package org.example.agregador.services.impl;
 
 import org.example.agregador.controllers.ColeccionController;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
+import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.filtro.FiltroPorCategoria;
+import org.example.agregador.models.entities.filtro.TipoFiltro;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -26,43 +29,79 @@ import static org.junit.jupiter.api.Assertions.*;
 public class NavegacionTest {
     @MockBean
     private IColeccionesRepository coleccionRepository;
-    
+
     @Autowired
     private ColeccionController coleccionController;
     
-    private Coleccion coleccion;
-    
+    Coleccion coleccion;
+    Hecho hecho1;
+    Hecho hecho2;
+
     @BeforeEach
     public void setUp() {
         coleccion = new Coleccion("TituloColeccion", "DescripcionColeccion");
-        
-        Hecho hecho1 = new Hecho();
+
+        hecho1 = new Hecho();
         hecho1.setDescripcion("Hecho consensuado");
         hecho1.marcarConsenso(AlgoritmoDeConsenso.absoluta);
         hecho1.marcarConsenso(AlgoritmoDeConsenso.mayoriaSimple);
         hecho1.marcarConsenso(AlgoritmoDeConsenso.multiplesMenciones);
-        
-        Hecho hecho2 = new Hecho();
+
+        hecho2 = new Hecho();
         hecho2.setDescripcion("Hecho no consensuado");
-        
+
         coleccion.getHechos().add(hecho1);
         coleccion.getHechos().add(hecho2);
-        
+
         when(coleccionRepository.findById(any(UUID.class))).thenReturn(Optional.of(coleccion));
     }
-    
+
     @Test
     @DisplayName("La navegacion irrestricta trae todos los hechos de una coleccion")
     void testNavegacionIrrestricta() {
         UUID coleccionId = UUID.randomUUID();
         List<HechoOutputDTO> outputs = coleccionController.navegacionIrrestricta(coleccionId);
-        
+
         assertAll(
-            () -> assertEquals(2, outputs.size(), "El output contiene todos los hechos de la coleccion"),
-            () -> assertTrue(outputs.stream().anyMatch(h -> h.getDescripcion().equals("Hecho consensuado")),
-                    "Contiene el hecho consensuado"),
-            () -> assertTrue(outputs.stream().anyMatch(h -> h.getDescripcion().equals("Hecho no consensuado")),
-                    "Contiene el hecho no consensuado")
+                () -> assertEquals(2, outputs.size(), "El output contiene todos los hechos de la coleccion"),
+                () -> assertTrue(outputs.stream().anyMatch(h -> h.getDescripcion().equals("Hecho consensuado")),
+                        "Contiene el hecho consensuado"),
+                () -> assertTrue(outputs.stream().anyMatch(h -> h.getDescripcion().equals("Hecho no consensuado")),
+                        "Contiene el hecho no consensuado")
         );
     }
+
+    @Test
+    @DisplayName("La navegacion filtrada con categoria ") 
+    void testNavegacionFiltradaConCategoria() throws Exception {
+
+        UUID coleccionId = UUID.randomUUID();
+        hecho1.setCategoria("agua");
+
+        FiltroPorCategoria filtroCategoria = new FiltroPorCategoria("agua");
+        FiltroRequestDTO filtroRequestDTO = new FiltroRequestDTO();
+        filtroRequestDTO.setTipoFiltro(TipoFiltro.FILTRO_POR_CATEGORIA);
+        filtroRequestDTO.setDto(filtroCategoria);
+
+        List<FiltroRequestDTO> filtros = List.of(filtroRequestDTO);
+
+        List<HechoOutputDTO> outputs = coleccionController.navegacionFiltrada(coleccionId, filtros);
+
+        assertEquals("agua", outputs.get(0).getCategoria(), "El output contiene solo el hecho con categoria agua");
+    }
+
+    @Test
+    @DisplayName("La navegacion consensuada solo trae los hechos consensuados de una coleccion")
+    void testNavegacionConsensuada() {
+        UUID coleccionId = UUID.randomUUID();
+        List<HechoOutputDTO> outputs = coleccionController.navegacionCurada(coleccionId);
+
+        assertAll(
+                () -> assertEquals(1, outputs.size(), "El output solo contiene los hechos consensuados"),
+                () -> assertEquals("Hecho consensuado", outputs.get(0).getDescripcion(), "El hecho retornado es el consensuado"),
+                () -> assertTrue(outputs.stream().noneMatch(h -> h.getDescripcion().equals("Hecho no consensuado")),
+                        "No contiene el hecho no consensuado")
+        );
+    }
+
 }
