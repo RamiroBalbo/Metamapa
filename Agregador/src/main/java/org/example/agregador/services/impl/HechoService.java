@@ -18,6 +18,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 @Import(ModelMapperConfig.class)
@@ -67,44 +68,52 @@ public class HechoService implements IHechoService {
 
     // Algoritmos de consenso
 
-    private void ejecutarAlgoritmoDeMultiplesMenciones(List<Hecho> hechos) {
-        Map<String,List<Hecho>> agruparPorTitulo= hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo)); //listas agrupadas de hechos ordenado por mismo titulo
+    private void aplicarAlgoritmoDeConsenso(List<Hecho> hechos, Predicate<List<Hecho>> condicion, AlgoritmoDeConsenso algoritmo) {
+        Map<String, List<Hecho>> agrupadosPorTitulo = hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo));
 
-        for(List<Hecho> grupo:agruparPorTitulo.values()){
-            Set<Hecho> setHechos = new HashSet<>(grupo);
-
-            if(setHechos.size()==1){
-                Set<Origen> origenes = grupo.stream().map(Hecho::getOrigen).collect(Collectors.toSet());
-                if(origenes.size()>=2){
-                    grupo.forEach(hecho-> hecho.marcarConsenso(AlgoritmoDeConsenso.multiplesMenciones));
-                } // a los hechos del grupo que cumplen con estas condiciones, les agrega el consenso
+        for (List<Hecho> grupo : agrupadosPorTitulo.values()) {
+            if (condicion.test(grupo)) {
+                grupo.forEach(hecho -> hecho.marcarConsenso(algoritmo));
             }
         }
     }
 
-    private void ejecutarAlgoritmoMayoriaSimple(List<Hecho> hechos) {
-        Set<Origen> origenesTotales = new HashSet<>(Arrays.asList(Origen.values())); // da la cantidad de fuentes que tiene origen
+    public void ejecutarAlgoritmoDeMultiplesMenciones(List<Hecho> hechos) {
+        aplicarAlgoritmoDeConsenso(
+                hechos,
+                grupo -> {
+                    Set<Hecho> setHechos = new HashSet<>(grupo);
+                    Set<Origen> origenes = grupo.stream().map(Hecho::getOrigen).collect(Collectors.toSet());
+                    return setHechos.size() == 1 && origenes.size() >= 2;
+                },
+                AlgoritmoDeConsenso.multiplesMenciones
+        );
+    }
+
+    public void ejecutarAlgoritmoMayoriaSimple(List<Hecho> hechos) {
+        Set<Origen> origenesTotales = EnumSet.allOf(Origen.class);
         int total = origenesTotales.size();
+        int minimo = (int) Math.ceil(total / 2.0);
 
-        Map<String,List<Hecho>> agruparPorTitulo = hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo));
-
-        for(List<Hecho> grupo:agruparPorTitulo.values()){
-            Set<Origen> origenes = grupo.stream().map(Hecho::getOrigen).collect(Collectors.toSet());
-            if(origenes.size() >= (total / 2)){
-                grupo.forEach(hecho-> hecho.marcarConsenso(AlgoritmoDeConsenso.mayoriaSimple));
-            }
-        }
+        aplicarAlgoritmoDeConsenso(hechos,grupo ->
+                {
+                    Set<Origen> origenes = grupo.stream().map(Hecho::getOrigen).collect(Collectors.toSet());
+                    return origenes.size() >= minimo;
+                },
+                AlgoritmoDeConsenso.mayoriaSimple
+        );
     }
 
-    private void ejecutarAlgoritmoAbsoluto(List<Hecho> hechos) {
-        Set<Origen> origenesTotales = new HashSet<>(Arrays.asList(Origen.values()));
+    public void ejecutarAlgoritmoAbsoluto(List<Hecho> hechos) {
+        Set<Origen> origenesTotales = EnumSet.allOf(Origen.class);
 
-        Map<String,List<Hecho>> agrupadosPoTitulo = hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo));
-        for(List<Hecho> grupo:agrupadosPoTitulo.values()){
-            Set<Origen> origenes = grupo.stream().map(Hecho::getOrigen).collect(Collectors.toSet());
-            if(origenes.containsAll(origenesTotales)){
-                grupo.forEach(hecho-> hecho.marcarConsenso(AlgoritmoDeConsenso.absoluta));
-            }
-        }
+        aplicarAlgoritmoDeConsenso(
+                hechos,grupo ->
+                {
+                    Set<Origen> origenes = grupo.stream().map(Hecho::getOrigen).collect(Collectors.toSet());
+                    return origenes.containsAll(origenesTotales);
+                },
+                AlgoritmoDeConsenso.absoluta
+        );
     }
 }

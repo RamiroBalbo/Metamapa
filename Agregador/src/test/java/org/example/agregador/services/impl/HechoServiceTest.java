@@ -1,5 +1,6 @@
 package org.example.agregador.services.impl;
 
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.HechoProxyDTO;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoDinamicoInputDTO;
@@ -11,6 +12,7 @@ import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
 import org.example.utils.MapperDTO.ModelMapperConfig;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.modelmapper.ModelMapper;
@@ -30,6 +32,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 @Import(ModelMapperConfig.class)
 
@@ -65,6 +68,23 @@ class HechoServiceTest {
 
     @SpyBean
     private ImportadorDeFuentes importadorDeFuentesSpy;
+
+    private Hecho h1;
+    private Hecho h2;
+    private Hecho h3;
+    private Hecho h4;
+
+    @BeforeEach
+    void setUp() {
+        h1 = new Hecho(null, Origen.proxy, List.of("tag1"), "titulo", "desc", "categoria",
+                10.0, 10.0, LocalDate.of(2025, 5, 28));
+        h2 = new Hecho(null, Origen.dataSet, List.of("tag1"), "titulo", "desc", "categoria",
+                10.0, 10.0, LocalDate.of(2025, 5, 28));
+        h3 = new Hecho(null, Origen.contribuyente, List.of("tag1"), "titulo", "desc", "categoria",
+                10.0, 10.0, LocalDate.of(2025, 5, 28));
+        h4 = new Hecho(null, Origen.proxy, List.of("tag1"), "titulo", "otra desc", "categoria",
+                10.0, 10.0, LocalDate.of(2025, 5, 28));
+    }
 
     @Test
     @DisplayName("Si cada fuente da 1 hecho, la coleccion tendra hechos con distintos origenes")
@@ -140,5 +160,54 @@ class HechoServiceTest {
         Set<Origen> origenes = coleccionRepository.findAll().get(0).getHechos().stream().map(Hecho::getOrigen).collect(Collectors.toSet());
 
         assertEquals(3, origenes.size(), "Hay 3 origenes diferentes");
+    }
+
+    @Test
+    @DisplayName("Multiples menciones: hechos iguales en campos clave con orígenes distintos marcan consenso")
+    void testMultiplesMenciones() {
+
+        hechoService.ejecutarAlgoritmoDeMultiplesMenciones(List.of(h1, h2));
+
+        assertTrue(h1.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.multiplesMenciones));
+        assertTrue(h2.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.multiplesMenciones));
+    }
+
+
+    @Test
+    @DisplayName("Mayoría simple: hechos con >= mitad de orígenes distintos marcan consenso")
+    void testMayoriaSimple() {
+
+        hechoService.ejecutarAlgoritmoMayoriaSimple(List.of(h1, h3));
+
+        assertTrue(h1.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.mayoriaSimple));
+        assertTrue(h3.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.mayoriaSimple));
+    }
+
+
+    @Test
+    @DisplayName("Consenso absoluto: hechos con todos los orígenes presentes marcan consenso")
+    void testConsensoAbsoluto() {
+
+        hechoService.ejecutarAlgoritmoAbsoluto(List.of(h1, h3, h2));
+
+        assertTrue(h1.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.absoluta));
+        assertTrue(h3.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.absoluta));
+        assertTrue(h2.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.absoluta));
+    }
+
+
+    @Test
+    @DisplayName("Ningún consenso se marca si no se cumplen condiciones")
+    void testSinConsenso() {
+
+        hechoService.ejecutarAlgoritmoDeMultiplesMenciones(List.of(h1, h4));
+        hechoService.ejecutarAlgoritmoMayoriaSimple(List.of(h1, h4));
+        hechoService.ejecutarAlgoritmoAbsoluto(List.of(h1, h4));
+
+        System.out.println("h1 algoritmosDeConsenso = " + h1.getAlgoritmosDeConsenso());
+        System.out.println("h4 algoritmosDeConsenso = " + h4.getAlgoritmosDeConsenso());
+
+        assertTrue(h1.getAlgoritmosDeConsenso().isEmpty());
+        assertTrue(h4.getAlgoritmosDeConsenso().isEmpty());
     }
 }
