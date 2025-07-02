@@ -27,5 +27,5 @@ public class SolicitudController {
     public SolicitudOutputDTO getSolicitud(@PathVariable UUID solicitudId){
         return solicitudService.getSolicitud(solicitudId);
     }
-    //TODO: findAll
+
 }

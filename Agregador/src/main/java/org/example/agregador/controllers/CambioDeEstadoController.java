@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/EstadoSolicitud")
+@RequestMapping("/estadosolicitud")
 public class CambioDeEstadoController {
 
     @Autowired
