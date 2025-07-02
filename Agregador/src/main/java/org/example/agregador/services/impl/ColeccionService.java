@@ -153,8 +153,6 @@ public class ColeccionService implements IColeccionService {
         coleccionRepository.deleteById(coleccionId);
     }
 
-    //TODO: navegacionFiltrada
-
     @Override
     public List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
