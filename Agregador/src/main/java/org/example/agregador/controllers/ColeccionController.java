@@ -30,6 +30,13 @@ public class ColeccionController {
         return coleccionService.create(coleccionInputDTO);
     }
 
+    @DeleteMapping("/{coleccionId}")
+    @Tag(name = "private")
+    @Operation(summary = "Borrar una coleccion")
+    public void deleteColeccionById(@PathVariable UUID coleccionId) {
+        coleccionService.deleteColeccionById(coleccionId);
+    }
+
     @GetMapping()
     @Tag(name = "public")
     @Operation(summary = "Obtener todas las colecciones disponibles")
@@ -59,9 +66,9 @@ public class ColeccionController {
         coleccionService.addHechoToColeccionById(hechoId, coleccionId);
     }
 
-    @PostMapping("/{coleccionId}/Fuente")
+    @PostMapping("/{coleccionId}/Criterio")
     @Tag(name = "private")
-    @Operation(summary = "Agregar criterio fuente a una colección y recargarla")
+    @Operation(summary = "Agregar criterio a una colección y recargarla")
     public void addCriterioCriterioDePertenencia(@PathVariable UUID coleccionId,
                                                  @RequestBody FiltroRequestDTO filtroRequestDTO) throws Exception{
         coleccionService.addFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtroRequestDTO) );
@@ -69,9 +76,9 @@ public class ColeccionController {
 
     //TODO: Endpoint que devuelve Filtros disponibles
 
-    @DeleteMapping("/{coleccionId}/Fuente")
+    @DeleteMapping("/{coleccionId}/Criterio")
     @Tag(name = "private")
-    @Operation(summary = "Eliminar fuente de una colección y recargarla")
+    @Operation(summary = "Eliminar critero a una colección y recargarla")
     public ResponseEntity<Void> deleteCriterioDePertenencia(@PathVariable UUID coleccionId,
                                                             @RequestBody FiltroRequestDTO filtroRequestDTO) throws Exception {
         coleccionService.deleteFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtroRequestDTO));
