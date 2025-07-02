@@ -124,11 +124,14 @@ public class ColeccionService implements IColeccionService {
     }
 
     private void addHechosToColeccion(Coleccion coleccion, List<Hecho> hechos) {
-        List <Hecho> hechosNuevos = new ArrayList<>(hechos);
+        List<Hecho> hechosNuevos = new ArrayList<>(hechos);
 
         coleccion.getCriteriosDePertenencia().forEach(filtro -> filtro.aplicarFiltro(hechosNuevos));
 
-        hechosNuevos.forEach(hecho -> coleccion.getHechos().add(hecho));
+        for (Hecho hecho : hechosNuevos) {
+            Hecho managedHecho = hechoRepository.findById(hecho.getId()).orElse(hecho);
+            coleccion.getHechos().add(managedHecho);
+        }
 
         coleccionRepository.save(coleccion);
     }

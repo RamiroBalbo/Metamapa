@@ -70,11 +70,10 @@ public class HechoServiceTest {
         inputDTO.setFechaDelAcontecimiento(fechaAcontecimiento);
         inputDTO.setLat(5.0);
         inputDTO.setLon(5.0);
-        inputDTO.setIdContribuyente(id);
 
         HechoOutputDTO output = null;
         try {
-             output = hechoService.create(contribuyenteId, inputDTO);
+             output = hechoService.create(id, inputDTO);
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }

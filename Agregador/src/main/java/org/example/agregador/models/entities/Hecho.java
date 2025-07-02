@@ -20,6 +20,7 @@ public class Hecho {
     private static final long DIAS_PARA_MODIFICAR = 7;
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @ManyToOne
