@@ -1,7 +1,7 @@
 package org.example.utils.ErrorHandler.gloabalExceptions;
 
-public class CreationException extends AppException {
-    public CreationException(String message) {
+public class CreateException extends AppException {
+    public CreateException(String message) {
         super("El recurso no se ha podido crear", "Info: ", 400);
     }
 }
