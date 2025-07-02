@@ -2,7 +2,7 @@ package org.example.agregador.models.entities.filtro;
 
 
 import org.apache.coyote.BadRequestException;
-import org.example.agregador.models.dtos.inputDTOs.FiltroRequest;
+import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroEntreFechas;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFechaDeAcontecimiento;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFechaDeCarga;
@@ -12,7 +12,7 @@ import java.util.List;
 
 public class FactoryFiltro {
 
-    public static List<Filtro> crearListaFiltros(List<FiltroRequest> filtrosRequest) throws FiltroCreationException {
+    public static List<Filtro> crearListaFiltros(List<FiltroRequestDTO> filtrosRequest) throws FiltroCreationException {
         try {
             return filtrosRequest.stream()
                     .map(FactoryFiltro::crearFiltroSeguro)
@@ -22,7 +22,7 @@ public class FactoryFiltro {
         }
     }
 
-    private static Filtro crearFiltroSeguro(FiltroRequest request) {
+    private static Filtro crearFiltroSeguro(FiltroRequestDTO request) {
         try {
             return crearFiltro(request);
         } catch (Exception e) {
@@ -39,10 +39,10 @@ public class FactoryFiltro {
 
 
     //TODO: Actualizar diagrama de clases
-    public static Filtro crearFiltro(FiltroRequest filtroRequest) throws Exception {
+    public static Filtro crearFiltro(FiltroRequestDTO filtroRequestDTO) throws Exception {
         ModelMapper modelMapper = new ModelMapper();
-        TipoFiltro tipoFiltro = filtroRequest.getTipoFiltro();
-        Object dto = filtroRequest.getDto();
+        TipoFiltro tipoFiltro = filtroRequestDTO.getTipoFiltro();
+        Object dto = filtroRequestDTO.getDto();
 
         switch (tipoFiltro){
             case FILTRO_POR_ETIQUETA:

@@ -6,7 +6,7 @@ import org.example.agregador.models.entities.filtro.TipoFiltro;
 
 @Getter
 @Data
-public class FiltroRequest {
+public class FiltroRequestDTO {
     private TipoFiltro tipoFiltro;
     private Object dto;
 }
