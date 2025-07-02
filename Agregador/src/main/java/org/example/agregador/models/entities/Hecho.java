@@ -75,6 +75,10 @@ public class Hecho {
         return Objects.hash(titulo, descripcion, lat, lon, fechaDelAcontecimiento);
     }
 
+    public void limpiarConsenso(){
+        this.algoritmosDeConsenso.clear();
+    }
+
     public Hecho(Persona contribuyente, Origen origen, List<String> etiquetas, String titulo,
                  String descripcion, String categoria, Double lat, Double lon,
                  LocalDate fechaDelAcontecimiento) {
@@ -91,4 +95,5 @@ public class Hecho {
         this.fechaDeCarga = LocalDate.now();
         this.hechoDenunciado = false;
     }
+
 }

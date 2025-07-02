@@ -60,10 +60,14 @@ public class HechoService implements IHechoService {
     @Scheduled(cron="0 0 1 * * *")
     public void ejecutarAlgoritmo() {
         List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+        hechos.forEach(hecho -> hecho.limpiarConsenso());
+        hechoRepository.saveAll(hechos);
 
         ejecutarAlgoritmoDeMultiplesMenciones(hechos);
         ejecutarAlgoritmoMayoriaSimple(hechos);
         ejecutarAlgoritmoAbsoluto(hechos);
+
+        hechoRepository.saveAll(hechos);
     }
 
     // Algoritmos de consenso
