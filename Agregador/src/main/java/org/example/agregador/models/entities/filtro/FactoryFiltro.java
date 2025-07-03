@@ -2,22 +2,17 @@ package org.example.agregador.models.entities.filtro;
 
 import org.apache.coyote.BadRequestException;
 import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
+import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroEntreFechas;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFechaDeAcontecimiento;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFechaDeCarga;
 import org.modelmapper.ModelMapper;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class FactoryFiltro {
-    public static List<Filtro> crearListaFiltros(List<FiltroRequestDTO> filtrosRequest) throws FiltroCreationException {
-        try {
-            return filtrosRequest.stream()
-                    .map(FactoryFiltro::crearFiltro)
-                    .toList();
-        } catch (Exception e) {
-            throw new FiltroCreationException("Error al crear lista de filtros", e);
-        }
-    }
 
     public static class FiltroCreationException extends RuntimeException {
         private FiltroCreationException(String message, Throwable cause) {
@@ -31,48 +26,49 @@ public class FactoryFiltro {
     }
 
     //TODO: Actualizar diagrama de clases
-    public static Filtro crearFiltro(FiltroRequestDTO filtroRequestDTO) throws FiltroCreationException {
+    public static Filtro crearFiltro(TipoFiltro tipoFiltro, Object object) throws FiltroCreationException {
         try {
             ModelMapper modelMapper = new ModelMapper();
-            TipoFiltro tipoFiltro = filtroRequestDTO.getTipoFiltro();
-            Object dto = filtroRequestDTO.getDto();
+            if (object == null) {
+                return null;
+            }
 
             switch (tipoFiltro) {
                 case FILTRO_POR_ETIQUETA:
-                    FiltroPorEtiqueta filtroDto = modelMapper.map(dto, FiltroPorEtiqueta.class);
+                    FiltroPorEtiqueta filtroDto = modelMapper.map(object, FiltroPorEtiqueta.class);
                     return new FiltroPorEtiqueta(filtroDto.getEtiqueta());
                 case FILTRO_POR_TITULO:
-                    FiltroPorTitulo filtroDto2 = modelMapper.map(dto, FiltroPorTitulo.class);
+                    FiltroPorTitulo filtroDto2 = modelMapper.map(object, FiltroPorTitulo.class);
                     return new FiltroPorTitulo(filtroDto2.getTitulo());
                 case FILTRO_POR_ORIGEN:
-                    FiltroPorOrigen filtroDto3 = modelMapper.map(dto, FiltroPorOrigen.class);
+                    FiltroPorOrigen filtroDto3 = modelMapper.map(object, FiltroPorOrigen.class);
                     return new FiltroPorOrigen(filtroDto3.getOrigen());
                 case FILTRO_POR_CONSENSO:
-                    FiltroPorConsenso filtroDto4 = modelMapper.map(dto, FiltroPorConsenso.class);
+                    FiltroPorConsenso filtroDto4 = modelMapper.map(object, FiltroPorConsenso.class);
                     return new FiltroPorConsenso(filtroDto4.getAlgoritmoDeConsenso());
                 case FILTRO_POR_UBICACION:
-                    FiltroPorUbicacion filtroDto5 = modelMapper.map(dto, FiltroPorUbicacion.class);
+                    FiltroPorUbicacion filtroDto5 = modelMapper.map(object, FiltroPorUbicacion.class);
                     return new FiltroPorUbicacion(filtroDto5.getLatitud(), filtroDto5.getLongitud());
                 case FILTRO_POR_CATEGORIA:
-                    FiltroPorCategoria filtroDto6 = modelMapper.map(dto, FiltroPorCategoria.class);
+                    FiltroPorCategoria filtroDto6 = modelMapper.map(object, FiltroPorCategoria.class);
                     return new FiltroPorCategoria(filtroDto6.getCategoria());
                 case FILTRO_POR_CONTRIBUYENTE:
-                    FiltroPorContribuyente filtroDto7 = modelMapper.map(dto, FiltroPorContribuyente.class);
+                    FiltroPorContribuyente filtroDto7 = modelMapper.map(object, FiltroPorContribuyente.class);
                     return new FiltroPorContribuyente(filtroDto7.getNombre(), filtroDto7.getApellido());
                 case FILTRO_ENTRE_FECHAS:
-                    FiltroEntreFechas filtroDto8 = modelMapper.map(dto, FiltroEntreFechas.class);
+                    FiltroEntreFechas filtroDto8 = modelMapper.map(object, FiltroEntreFechas.class);
                     return new FiltroEntreFechas(filtroDto8.getFecha(), filtroDto8.getFechaFin());
                 case FILTRO_POR_FECHA_DE_CARGA:
-                    FiltroPorFechaDeCarga filtroDto9 = modelMapper.map(dto, FiltroPorFechaDeCarga.class);
+                    FiltroPorFechaDeCarga filtroDto9 = modelMapper.map(object, FiltroPorFechaDeCarga.class);
                     return new FiltroPorFechaDeCarga(filtroDto9.getFecha());
                 case FILTRO_POR_FECHA:
-                    FiltroPorFechaDeAcontecimiento filtroDto10 = modelMapper.map(dto, FiltroPorFechaDeAcontecimiento.class);
+                    FiltroPorFechaDeAcontecimiento filtroDto10 = modelMapper.map(object, FiltroPorFechaDeAcontecimiento.class);
                     return new FiltroPorFechaDeAcontecimiento(filtroDto10.getFecha());
                 default:
                     throw new FiltroInvalidoException("Tipo de filtro desconocido: " + tipoFiltro);
             }
         } catch (Exception e) {
-            throw new FiltroCreationException("Error al crear filtro para tipo: " + filtroRequestDTO.getTipoFiltro(), e);
+            throw new FiltroCreationException("Error al crear filtro para tipo: " + tipoFiltro, e);
         }
     }
 }

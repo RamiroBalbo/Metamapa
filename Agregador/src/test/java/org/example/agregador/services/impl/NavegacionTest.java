@@ -2,10 +2,11 @@ package org.example.agregador.services.impl;
 
 import org.example.agregador.controllers.ColeccionController;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
-import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.filtro.FactoryFiltro;
+import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.entities.filtro.FiltroPorCategoria;
 import org.example.agregador.models.entities.filtro.TipoFiltro;
 import org.example.agregador.models.repositories.IColeccionesRepository;
@@ -31,7 +32,7 @@ public class NavegacionTest {
     private IColeccionesRepository coleccionRepository;
 
     @Autowired
-    private ColeccionController coleccionController;
+    private ColeccionService coleccionService;
     
     Coleccion coleccion;
     Hecho hecho1;
@@ -60,7 +61,7 @@ public class NavegacionTest {
     @DisplayName("La navegacion irrestricta trae todos los hechos de una coleccion")
     void testNavegacionIrrestricta() {
         UUID coleccionId = UUID.randomUUID();
-        List<HechoOutputDTO> outputs = coleccionController.navegacionIrrestricta(coleccionId);
+        List<HechoOutputDTO> outputs = coleccionService.navegacionIrrestricta(coleccionId);
 
         assertAll(
                 () -> assertEquals(2, outputs.size(), "El output contiene todos los hechos de la coleccion"),
@@ -79,13 +80,12 @@ public class NavegacionTest {
         hecho1.setCategoria("agua");
 
         FiltroPorCategoria filtroCategoria = new FiltroPorCategoria("agua");
-        FiltroRequestDTO filtroRequestDTO = new FiltroRequestDTO();
-        filtroRequestDTO.setTipoFiltro(TipoFiltro.FILTRO_POR_CATEGORIA);
-        filtroRequestDTO.setDto(filtroCategoria);
+        Filtro filtro = FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, filtroCategoria);
 
-        List<FiltroRequestDTO> filtros = List.of(filtroRequestDTO);
+        assertNotNull(filtro);
+        List<Filtro> filtros = List.of(filtro);
 
-        List<HechoOutputDTO> outputs = coleccionController.navegacionFiltrada(coleccionId, filtros);
+        List<HechoOutputDTO> outputs = coleccionService.navegacionFiltrada(coleccionId, filtros);
 
         assertEquals("agua", outputs.get(0).getCategoria(), "El output contiene solo el hecho con categoria agua");
     }
@@ -94,7 +94,7 @@ public class NavegacionTest {
     @DisplayName("La navegacion consensuada solo trae los hechos consensuados de una coleccion")
     void testNavegacionConsensuada() {
         UUID coleccionId = UUID.randomUUID();
-        List<HechoOutputDTO> outputs = coleccionController.navegacionCurada(coleccionId);
+        List<HechoOutputDTO> outputs = coleccionService.navegacionCurada(coleccionId);
 
         assertAll(
                 () -> assertEquals(1, outputs.size(), "El output solo contiene los hechos consensuados"),

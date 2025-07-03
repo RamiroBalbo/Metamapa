@@ -7,14 +7,18 @@ import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
-import org.example.agregador.models.entities.filtro.FactoryFiltro;
+import org.example.agregador.models.entities.Origen;
+import org.example.agregador.models.entities.filtro.*;
 import org.example.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.UUID;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/colecciones")
@@ -70,8 +74,10 @@ public class ColeccionController {
     @Tag(name = "private")
     @Operation(summary = "Agregar criterio a una colección y recargarla")
     public void addCriterioCriterioDePertenencia(@PathVariable UUID coleccionId,
-                                                 @RequestBody FiltroRequestDTO filtroRequestDTO) throws Exception{
-        coleccionService.addFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtroRequestDTO) );
+                                                 @RequestBody FiltroRequestDTO filtroRequestDTO)
+    {
+        coleccionService.addFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtroRequestDTO.getTipoFiltro(),
+                filtroRequestDTO.getDto()));
     }
 
     //TODO: Endpoint que devuelve Filtros disponibles
@@ -80,8 +86,10 @@ public class ColeccionController {
     @Tag(name = "private")
     @Operation(summary = "Eliminar critero a una colección y recargarla")
     public ResponseEntity<Void> deleteCriterioDePertenencia(@PathVariable UUID coleccionId,
-                                                            @RequestBody FiltroRequestDTO filtroRequestDTO) throws Exception {
-        coleccionService.deleteFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtroRequestDTO));
+                                                            @RequestBody FiltroRequestDTO filtroRequestDTO)
+    {
+        coleccionService.deleteFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(filtroRequestDTO.getTipoFiltro(),
+                                                                                      filtroRequestDTO.getDto()));
         return ResponseEntity.status(204).build();
     }
 
@@ -103,8 +111,21 @@ public class ColeccionController {
     @Tag(name = "public")
     @Operation(summary = "Obtener hechos filtrados de una colección")
     public List<HechoOutputDTO> navegacionFiltrada(@PathVariable UUID coleccionId,
-                                                   @RequestBody List<FiltroRequestDTO> filtroRequestDTOS) throws Exception {
-        return coleccionService.navegacionFiltrada(coleccionId, FactoryFiltro.crearListaFiltros(filtroRequestDTOS));
+                                                   @RequestParam(required = false) String titulo,
+                                                   @RequestParam(required = false) Origen origen,
+                                                   @RequestParam(required = false) String categoria,
+                                                   @RequestParam(required = false) String etiqueta,
+                                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaDeAcontecimiento
+    ) {
+        List<Filtro> filtros = Stream.of(
+                FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_TITULO, titulo),
+                FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ORIGEN, origen),
+                FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, categoria),
+                FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ETIQUETA, etiqueta),
+                FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHA, fechaDeAcontecimiento)
+        ).filter(Objects::nonNull) // filtra los null
+                .collect(Collectors.toList());;
+        return coleccionService.navegacionFiltrada(coleccionId, filtros);
     }
 
     @PutMapping("/{coleccionId}/algoritmo")
