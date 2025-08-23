@@ -8,8 +8,7 @@ import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoInputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
-import org.example.agregador.models.repositories.IColeccionesRepository;
-import org.example.agregador.models.repositories.IHechoRepository;
+import org.example.agregador.models.repositories.*;
 import org.example.agregador.services.IColeccionService;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,7 +50,16 @@ class HechoServiceTest {
     private IColeccionService coleccionService;
 
     @MockBean
+    private ICambioDeEstadoRepository cambioDeEstadoRepository;
+
+    @MockBean
+    private ISolicitudRepository solicitudRepository;
+
+    @MockBean
     private IColeccionesRepository coleccionRepository;
+
+    @MockBean
+    IContribuyenteRepository contribuyenteRepository;
 
     @Autowired
     private ImportadorDeFuentes importadorDeFuentes;
