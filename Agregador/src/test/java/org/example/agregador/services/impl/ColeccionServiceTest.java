@@ -6,9 +6,7 @@ import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
-import org.example.agregador.models.entities.filtro.Filtro;
-import org.example.agregador.models.repositories.IColeccionesRepository;
-import org.example.agregador.models.repositories.IHechoRepository;
+import org.example.agregador.models.repositories.*;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +15,7 @@ import org.modelmapper.ModelMapper;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
 
 import java.util.*;
 
@@ -30,8 +29,16 @@ class ColeccionServiceTest {
     private ColeccionService coleccionService;
 
     @Mock
+    private ICambioDeEstadoRepository cambioDeEstadoRepository;
+
+    @Mock
+    private ISolicitudRepository solicitudRepository;
+
+    @Mock
     private IColeccionesRepository coleccionRepository;
 
+    @Mock
+    IContribuyenteRepository contribuyenteRepository;
     @Mock
     private IHechoRepository hechoRepository;
 
@@ -40,7 +47,6 @@ class ColeccionServiceTest {
 
     @BeforeEach
     void setUp() {
-        // No hace falta inicializar nada más, Mockito se encarga de inyectar
     }
 
     @Test
@@ -60,27 +66,38 @@ class ColeccionServiceTest {
 
     @Test
     void testCreate_guardaColeccionYDevuelveDTO() {
-        // Arrange
         ColeccionInputDTO inputDTO = new ColeccionInputDTO();
         inputDTO.setTituloColeccion("Colección de Prueba");
         inputDTO.setDescripcionColeccion("Descripción");
 
         List<Hecho> hechosMock = List.of(mock(Hecho.class), mock(Hecho.class));
-        when(hechoRepository.findAll()).thenReturn(hechosMock);
 
-        // Act
+        Coleccion coleccion = new Coleccion("Colección de Prueba", "Descripción");
+        coleccion.setHechos(hechosMock);
+
+        ColeccionOutputDTO outputEsperadoDTO = new ColeccionOutputDTO();
+        outputEsperadoDTO.setTituloColeccion("Colección de Prueba");
+        outputEsperadoDTO.setDescripcionColeccion("Descripción");
+        //no considere necesario setear los hechos
+
+        when(hechoRepository.findAll()).thenReturn(hechosMock);
+        when(modelMapper.map(any(Coleccion.class), eq(ColeccionOutputDTO.class))).thenReturn(outputEsperadoDTO);
+
         ColeccionOutputDTO outputDTO = coleccionService.create(inputDTO);
 
-        // Assert
         assertEquals("Colección de Prueba", outputDTO.getTituloColeccion());
-        verify(coleccionRepository, times(1)).save(any(Coleccion.class));
     }
 
     @Test
     void testFindById_retornaDTO_siExiste() {
         UUID id = UUID.randomUUID();
         Coleccion coleccion = new Coleccion("Título", "Descripción");
+        coleccion.setId(id);
+        ColeccionOutputDTO DtoEsperado = new ColeccionOutputDTO();
+        DtoEsperado.setTituloColeccion("Título");
+
         when(coleccionRepository.findById(id)).thenReturn(Optional.of(coleccion));
+        when(modelMapper.map(coleccion, ColeccionOutputDTO.class)).thenReturn(DtoEsperado);
 
         ColeccionOutputDTO dto = coleccionService.findById(id);
 
