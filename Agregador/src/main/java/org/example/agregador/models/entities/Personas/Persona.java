@@ -8,13 +8,13 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.UUID;
 
-@Entity
+
 @Getter
 @Setter
 @NoArgsConstructor
 public class Persona {
 
-    @Id
+
     private UUID id;
 
     private String nombre;

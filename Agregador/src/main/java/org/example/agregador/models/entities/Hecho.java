@@ -1,6 +1,5 @@
 package org.example.agregador.models.entities;
 
-import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -11,7 +10,6 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
-@Entity
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,23 +17,16 @@ public class Hecho {
 
     private static final long DIAS_PARA_MODIFICAR = 7;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne
-    @JoinColumn(name = "contribuyente_id")
     private Persona contribuyente;
 
-    @Enumerated(EnumType.STRING)
     private Origen origen;
 
-    @ElementCollection
     private List<String> etiquetas;
 
     private String titulo;
 
-    @Column(length = 1000)
     private String descripcion;
 
     private String categoria;
@@ -50,8 +41,6 @@ public class Hecho {
 
     private Boolean hechoDenunciado;
 
-    @ElementCollection
-    @Enumerated(EnumType.STRING) //Si no se guarda como numeros
     private Set<AlgoritmoDeConsenso> algoritmosDeConsenso = new HashSet<>();
 
     public Boolean esValidoModificarlo() {

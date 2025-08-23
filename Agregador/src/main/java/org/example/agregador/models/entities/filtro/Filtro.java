@@ -2,7 +2,7 @@ package org.example.agregador.models.entities.filtro;
 
 
 
-import jakarta.persistence.Embeddable;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.example.agregador.models.entities.Hecho;
@@ -13,7 +13,7 @@ import java.util.List;
 // no se pueden persistir si no tienen ningun atributo
 // el id es para que se levante el backend sino rompe.
 
-@Embeddable
+
 @NoArgsConstructor
 @Getter
 public class Filtro {

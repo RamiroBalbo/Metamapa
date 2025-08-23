@@ -9,7 +9,6 @@ package org.example.agregador.models.entities;
     import java.time.LocalDate;
     import java.util.UUID;
 
-    @Entity
     @Getter
     @Setter
     @NoArgsConstructor
@@ -17,21 +16,14 @@ package org.example.agregador.models.entities;
 
         private static final int MAX_CARACTERES_DESCRIPCION = 500;
 
-        @Id
         private UUID solicitudId;
 
-        @ManyToOne
-        @JoinColumn(name = "hecho_id")
         private Hecho hecho;
 
-        @Column(length = MAX_CARACTERES_DESCRIPCION)
         private String descripcion;
 
-        @Enumerated(EnumType.STRING)
         private Estado estado;
 
-        @ManyToOne
-        @JoinColumn(name = "contribuyente_id")
         private Persona persona;
 
         private LocalDate fechaResolucion;
