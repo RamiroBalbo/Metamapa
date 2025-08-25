@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.example.agregador.schedulers.HechoScheduler;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -48,6 +49,9 @@ class HechoServiceTest {
 
     @Autowired
     private IColeccionService coleccionService;
+
+    @Autowired
+    private HechoScheduler hechoScheduler;
 
     @MockBean
     private ICambioDeEstadoRepository cambioDeEstadoRepository;
@@ -163,7 +167,7 @@ class HechoServiceTest {
 
         coleccionService.create(coleccionInputDTO);
 
-        hechoService.actualizarHechos();
+        hechoScheduler.actualizarHechos(); //TODO: Revisar
 
         Set<Origen> origenes = coleccionRepository.findAll().get(0).getHechos().stream().map(Hecho::getOrigen).collect(Collectors.toSet());
 
