@@ -3,6 +3,7 @@ package org.example.agregador.controllers;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
+import org.example.agregador.models.consenso.TipoConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
@@ -93,18 +94,15 @@ public class ColeccionController {
         return ResponseEntity.status(204).build();
     }
 
-    @GetMapping("/{coleccionId}/navegacionCurada")
-    @Tag(name = "public")
-    @Operation(summary = "Obtener hechos consensuados de una colección")
-    public List<HechoOutputDTO> navegacionCurada(@PathVariable UUID coleccionId){
-        return coleccionService.navegacionCurada(coleccionId);
-    }
-
-    @GetMapping("/{coleccionId}/navegacionIrrestricta")
-    @Tag(name = "public")
-    @Operation(summary = "Obtener todos los hechos de una colección")
-    public List<HechoOutputDTO> navegacionIrrestricta(@PathVariable UUID coleccionId){
-        return coleccionService.navegacionIrrestricta(coleccionId);
+    @GetMapping("/{coleccionId}/navegacion")
+    @Tag (name="public")
+    @Operation(summary="Obtener los hechos ,consensuados o no, segun lo que se elija")
+    public List<HechoOutputDTO> navegacion(@PathVariable UUID coleccionId,@RequestParam TipoConsenso tipoConsenso){
+        return switch (tipoConsenso) {
+            case Curada -> coleccionService.navegacionCurada(coleccionId);
+            case Irrestricta -> coleccionService.navegacionIrrestricta(coleccionId);
+            default -> throw new RuntimeException("Argumento invalido");
+        };
     }
 
     @GetMapping("/{coleccionId}/navegacionFiltrada")
@@ -124,7 +122,7 @@ public class ColeccionController {
                 FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ETIQUETA, etiqueta),
                 FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHA, fechaDeAcontecimiento)
         ).filter(Objects::nonNull) // filtra los null
-                .collect(Collectors.toList());;
+                .collect(Collectors.toList());
         return coleccionService.navegacionFiltrada(coleccionId, filtros);
     }
 
