@@ -2,7 +2,6 @@ package org.example.agregador.controllers;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.consenso.TipoConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
@@ -11,6 +10,7 @@ import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.entities.filtro.*;
 import org.example.agregador.services.IColeccionService;
+import org.example.agregador.strategies.IAlgoritmoConsenso;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -130,7 +130,7 @@ public class ColeccionController {
     @Tag(name = "private")
     @Operation(summary = "Modificar el algoritmo de consenso de una colección")
     public ResponseEntity<Void> modificarAlgoritmoDeConsenso(@PathVariable UUID coleccionId,
-                                                             @RequestParam(value = "algoritmo") AlgoritmoDeConsenso algoritmo){
+                                                             @RequestParam(value = "algoritmo") IAlgoritmoConsenso algoritmo){
         coleccionService.modificarAlgoritmoDeConsenso(coleccionId,algoritmo);
         return ResponseEntity.ok().build();
     }

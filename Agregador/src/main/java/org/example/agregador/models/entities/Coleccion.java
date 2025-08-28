@@ -58,6 +58,5 @@ public class Coleccion {
         } else {
             this.unAlgoritmo.aplicarAlgoritmo(hechos);
         }
-
     }
 }

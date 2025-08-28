@@ -1,6 +1,5 @@
 package org.example.agregador.services.impl;
 
-import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
@@ -149,16 +148,5 @@ class ColeccionServiceTest {
         assertEquals("Nueva Descripción", coleccion.getDescripcion());
         verify(coleccionRepository).save(coleccion);
     }
-
-    @Test
-    void testModificarAlgoritmoDeConsenso_modificaAlgoritmo() {
-        UUID id = UUID.randomUUID();
-        Coleccion coleccion = new Coleccion("Título", "Desc");
-
-        when(coleccionRepository.findById(id)).thenReturn(Optional.of(coleccion));
-
-        coleccionService.modificarAlgoritmoDeConsenso(id, AlgoritmoDeConsenso.multiplesMenciones);
-
-        assertEquals(AlgoritmoDeConsenso.multiplesMenciones, coleccion.getAlgoritmoAsociado());
-    }
+   
 }

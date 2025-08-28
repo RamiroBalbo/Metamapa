@@ -10,6 +10,9 @@ import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.repositories.*;
 import org.example.agregador.services.IColeccionService;
+import org.example.agregador.strategies.AlgoritmoAbsoluto;
+import org.example.agregador.strategies.AlgoritmoMayoriaSimple;
+import org.example.agregador.strategies.AlgoritmoMultiplesMenciones;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,10 +27,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.web.reactive.function.client.WebClient;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 import org.example.agregador.schedulers.HechoScheduler;
 
@@ -177,22 +177,34 @@ class HechoServiceTest {
     @Test
     @DisplayName("Multiples menciones: hechos iguales en campos clave con orígenes distintos marcan consenso")
     void testMultiplesMenciones() {
+        Coleccion unaColeccion=new Coleccion("ok","Para test");
+        unaColeccion.setUnAlgoritmo(new AlgoritmoMultiplesMenciones());
+        List<Hecho> listaHechos = new ArrayList<>();
+        listaHechos.add(h1);
+        listaHechos.add(h2);
+        unaColeccion.setHechos(listaHechos);
 
-        hechoService.ejecutarAlgoritmoDeMultiplesMenciones(List.of(h1, h2));
+        unaColeccion.actuarSegunAlgoritmo();
 
-        assertTrue(h1.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.multiplesMenciones));
-        assertTrue(h2.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.multiplesMenciones));
+        assertTrue(unaColeccion.getHechos().get(0).getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.multiplesMenciones));
+        assertTrue(unaColeccion.getHechos().get(1).getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.multiplesMenciones));
     }
 
 
     @Test
     @DisplayName("Mayoría simple: hechos con >= mitad de orígenes distintos marcan consenso")
     void testMayoriaSimple() {
+        Coleccion unaColeccion=new Coleccion("ok","Para test");
+        unaColeccion.setUnAlgoritmo(new AlgoritmoMayoriaSimple());
+        List<Hecho> listaHechos = new ArrayList<>();
+        listaHechos.add(h1);
+        listaHechos.add(h3);
+        unaColeccion.setHechos(listaHechos);
 
-        hechoService.ejecutarAlgoritmoMayoriaSimple(List.of(h1, h3));
+        unaColeccion.actuarSegunAlgoritmo();
 
-        assertTrue(h1.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.mayoriaSimple));
-        assertTrue(h3.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.mayoriaSimple));
+        assertTrue(unaColeccion.getHechos().get(0).getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.mayoriaSimple));
+        assertTrue(unaColeccion.getHechos().get(1).getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.mayoriaSimple));
     }
 
 
@@ -200,24 +212,36 @@ class HechoServiceTest {
     @DisplayName("Consenso absoluto: hechos con todos los orígenes presentes marcan consenso")
     void testConsensoAbsoluto() {
 
-        hechoService.ejecutarAlgoritmoAbsoluto(List.of(h1, h3, h2));
 
-        assertTrue(h1.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.absoluta));
-        assertTrue(h3.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.absoluta));
-        assertTrue(h2.getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.absoluta));
+        Coleccion unaColeccion=new Coleccion("ok","Para test");
+        unaColeccion.setUnAlgoritmo(new AlgoritmoAbsoluto());
+        List<Hecho> listaHechos = new ArrayList<>();
+        listaHechos.add(h1);
+        listaHechos.add(h2);
+        listaHechos.add(h3);
+        unaColeccion.setHechos(listaHechos);
+
+        unaColeccion.actuarSegunAlgoritmo();
+
+        assertTrue(unaColeccion.getHechos().get(0).getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.absoluta)); //TODO: se puede ver el hecho en particular tambien, cambiarlo a eso
+        assertTrue(unaColeccion.getHechos().get(1).getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.absoluta));
+        assertTrue(unaColeccion.getHechos().get(2).getAlgoritmosDeConsenso().contains(AlgoritmoDeConsenso.absoluta));
     }
-
 
     @Test
     @DisplayName("Ningún consenso se marca si no se cumplen condiciones")
     void testSinConsenso() {
+        Coleccion unaColeccion = new Coleccion("ok", "Para test");
 
-        hechoService.ejecutarAlgoritmoDeMultiplesMenciones(List.of(h1, h4));
-        hechoService.ejecutarAlgoritmoMayoriaSimple(List.of(h1, h4));
-        hechoService.ejecutarAlgoritmoAbsoluto(List.of(h1, h4));
+        unaColeccion.setUnAlgoritmo(new AlgoritmoMultiplesMenciones());
+        unaColeccion.setHechos(List.of(h1,h4));
+        unaColeccion.actuarSegunAlgoritmo();
 
-        System.out.println("h1 algoritmosDeConsenso = " + h1.getAlgoritmosDeConsenso());
-        System.out.println("h4 algoritmosDeConsenso = " + h4.getAlgoritmosDeConsenso());
+        unaColeccion.setUnAlgoritmo(new AlgoritmoMayoriaSimple());
+        unaColeccion.actuarSegunAlgoritmo();
+
+        unaColeccion.setUnAlgoritmo(new AlgoritmoAbsoluto());
+        unaColeccion.actuarSegunAlgoritmo();
 
         assertTrue(h1.getAlgoritmosDeConsenso().isEmpty());
         assertTrue(h4.getAlgoritmosDeConsenso().isEmpty());
