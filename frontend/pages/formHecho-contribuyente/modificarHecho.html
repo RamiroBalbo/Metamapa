@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modificar un Hecho</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<!-- Header -->
+<header class="bg-white shadow-sm sticky top-0 z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <div class="flex items-center space-x-4">
+                <div class="font-bold text-xl text-gray-800">Logo</div>
+                <div class="text-sm text-gray-400 bg-gray-200 px-3 py-1 rounded-md">Section 1</div>
+            </div>
+            <div class="flex items-center space-x-6">
+                <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-gray-600">
+                    <a href="#" class="hover:text-orange-500 transition-colors">Home</a>
+                    <a href="#" class="hover:text-orange-500 transition-colors">About</a>
+                    <a href="#" class="hover:text-orange-500 transition-colors">Destacados</a>
+                    <a href="#" class="hover:text-orange-500 transition-colors">Contacto</a>
+                </nav>
+                <div class="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center font-bold text-white">
+                    R
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+
+    <div class="bg-white rounded-xl shadow-md">
+        <!-- Tabs Navigation -->
+        <div class="border-b border-gray-200">
+            <div class="px-8 flex space-x-8">
+                <!-- Link to Other Page -->
+                <a href="aportarHecho.html" class="text-gray-500 hover:text-orange-500 py-4 px-1 font-semibold text-lg transition-colors">
+                    Aportar un Hecho
+                </a>
+                <!-- Active Page -->
+                <span class="text-orange-500 border-b-2 border-orange-500 py-4 px-1 font-semibold text-lg">
+                        Modificar un Hecho
+                    </span>
+            </div>
+        </div>
+
+        <form class="p-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+
+                <!-- Left Column -->
+                <div class="space-y-6">
+                    <div>
+                        <label for="select-fact" class="block text-lg font-semibold text-gray-700 mb-2">Seleccionar hecho</label>
+                        <select id="select-fact" class="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                            <option disabled selected>Seleccione un hecho para modificar</option>
+                            <option value="hecho1">Aumento en la temperatura global en 2023</option>
+                            <option value="hecho2">Descubrimiento de nueva especie en el Amazonas</option>
+                            <option value="hecho3">Lanzamiento del Telescopio Espacial James Webb</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="category" class="block text-lg font-semibold text-gray-700 mb-2">Categoria</label>
+                        <input type="text" id="category" class="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                    </div>
+                    <div>
+                        <label for="location" class="block text-lg font-semibold text-gray-700 mb-2">Ubicacion</label>
+                        <input type="text" id="location" class="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-lg font-semibold text-gray-700 mb-2">Contenido multimedia</label>
+                        <div class="space-y-3">
+                            <!-- List of uploaded files -->
+                            <div class="flex items-center justify-between p-3 bg-gray-50 border rounded-lg">
+                                <span class="text-sm text-gray-700 truncate">informe_climatico_anual.pdf</span>
+                                <button type="button" class="text-red-500 hover:text-red-700 transition-colors ml-4 flex-shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 border rounded-lg">
+                                <span class="text-sm text-gray-700 truncate">grafico_temperaturas.png</span>
+                                <button type="button" class="text-red-500 hover:text-red-700 transition-colors ml-4 flex-shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- Button to add new files -->
+                            <label for="multimedia-upload" class="cursor-pointer w-full flex justify-center px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors">
+                                <span class="text-sm font-medium text-orange-600">Agregar archivo</span>
+                                <input id="multimedia-upload" name="multimedia-upload" type="file" class="sr-only">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="flex flex-col">
+                    <label for="description" class="block text-lg font-semibold text-gray-700 mb-2">Descripcion</label>
+                    <textarea id="description" rows="10" class="flex-grow w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition resize-none"></textarea>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-8 pt-6 border-t border-gray-200 flex justify-end items-center space-x-4">
+                <button type="button" class="text-gray-600 font-bold py-3 px-6 rounded-lg hover:bg-gray-200 transition-colors">
+                    Cancelar
+                </button>
+                <button type="submit" class="bg-orange-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-orange-600 transition-colors">
+                    Guardar Cambios
+                </button>
+            </div>
+        </form>
+    </div>
+
+</main>
+</body>
+</html>
