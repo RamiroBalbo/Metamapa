@@ -63,7 +63,7 @@ class HechoServiceTest {
     private IColeccionesRepository coleccionRepository;
 
     @MockBean
-    IContribuyenteRepository contribuyenteRepository;
+    private IContribuyenteRepository contribuyenteRepository;
 
     @Autowired
     private ImportadorDeFuentes importadorDeFuentes;

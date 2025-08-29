@@ -9,7 +9,7 @@ import org.example.agregador.models.entities.filtro.FactoryFiltro;
 import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.entities.filtro.FiltroPorCategoria;
 import org.example.agregador.models.entities.filtro.TipoFiltro;
-import org.example.agregador.models.repositories.IColeccionesRepository;
+import org.example.agregador.models.repositories.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,6 +30,18 @@ import static org.junit.jupiter.api.Assertions.*;
 public class NavegacionTest {
     @MockBean
     private IColeccionesRepository coleccionRepository;
+
+    @MockBean
+    private ICambioDeEstadoRepository cambioDeEstadoRepository;
+
+    @MockBean
+    private ISolicitudRepository solicitudRepository;
+
+    @MockBean
+    private IContribuyenteRepository contribuyenteRepository;
+
+    @MockBean
+    private IHechoRepository hechoRepository;
 
     @Autowired
     private ColeccionService coleccionService;
