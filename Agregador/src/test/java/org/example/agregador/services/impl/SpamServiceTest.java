@@ -5,9 +5,7 @@ import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Personas.Persona;
 import org.example.agregador.models.entities.Solicitud;
 import org.example.agregador.models.entities.spam.DetectorSpam;
-import org.example.agregador.models.repositories.IContribuyenteRepository;
-import org.example.agregador.models.repositories.IHechoRepository;
-import org.example.agregador.models.repositories.ISolicitudRepository;
+import org.example.agregador.models.repositories.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,6 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -27,14 +26,20 @@ import static org.junit.jupiter.api.Assertions.fail;
 @SpringBootTest
 class SolicitudServiceTest {
 
-    @Mock
+    @MockBean
     private ISolicitudRepository solicitudRepository;
 
-    @Mock
+    @MockBean
     private IContribuyenteRepository contribuyenteRepository;
 
-    @Mock
+    @MockBean
     private IHechoRepository hechoRepository;
+
+    @MockBean
+    private ICambioDeEstadoRepository cambioDeEstadoRepository;
+
+    @MockBean
+    private IColeccionesRepository coleccionRepository;
 
     @InjectMocks
     private SolicitudService solicitudService;

@@ -10,6 +10,7 @@ import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.entities.filtro.FiltroPorCategoria;
 import org.example.agregador.models.entities.filtro.TipoFiltro;
 import org.example.agregador.models.repositories.*;
+import org.example.agregador.strategies.AlgoritmoAbsoluto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -106,6 +107,7 @@ public class NavegacionTest {
     @DisplayName("La navegacion consensuada solo trae los hechos consensuados de una coleccion")
     void testNavegacionConsensuada() {
         UUID coleccionId = UUID.randomUUID();
+        //TODO:FELI NOSE COMO SE SETEA UN ALGORITMO DE CONSENSO, TAMPOCO ENTIENDO COMO FUNCIONAN
         List<HechoOutputDTO> outputs = coleccionService.navegacionCurada(coleccionId);
 
         assertAll(
