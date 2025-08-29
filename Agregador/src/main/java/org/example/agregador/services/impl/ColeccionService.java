@@ -1,5 +1,6 @@
 package org.example.agregador.services.impl;
 
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
@@ -9,7 +10,7 @@ import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
-import org.example.agregador.strategies.IAlgoritmoConsenso;
+import org.example.agregador.strategies.AlgoritmoConsenso;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
@@ -167,19 +168,20 @@ public class ColeccionService implements IColeccionService {
                 orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
         if(unaColeccion.getUnAlgoritmo() == null){
             List<Hecho> hechos = unaColeccion.getHechos();
-            return hechos.stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
+            return hechos.stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList(); //TODO: ver de delegarlo
             //Si no tiene un algoritmo asociado, todos los hechos estan consensuados
         }
 
-        return unaColeccion.getHechos().stream().
-                filter(h -> h.getAlgoritmosDeConsenso().contains(unaColeccion.getUnAlgoritmo()))
-                .map(h -> modelMapper.map(h, HechoOutputDTO.class))
-                .toList();
+        unaColeccion.actuarSegunAlgoritmo();
+        AlgoritmoDeConsenso algoritmoAusar = unaColeccion.getUnAlgoritmo().getTipoAlgoritmo();
+
+        return unaColeccion.getHechos().stream().filter(hecho -> hecho.getAlgoritmosDeConsenso().contains(algoritmoAusar))
+                .map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
     }
 
     //TODO: Unificar con Update
     @Override
-    public void modificarAlgoritmoDeConsenso(UUID coleccionId, IAlgoritmoConsenso unAlgoritmo){
+    public void modificarAlgoritmoDeConsenso(UUID coleccionId, AlgoritmoConsenso unAlgoritmo){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
                 orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
         unaColeccion.setUnAlgoritmo(unAlgoritmo);

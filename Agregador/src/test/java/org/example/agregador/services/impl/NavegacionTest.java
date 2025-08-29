@@ -2,9 +2,11 @@ package org.example.agregador.services.impl;
 
 import org.example.agregador.controllers.ColeccionController;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
+import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.entities.filtro.FactoryFiltro;
 import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.entities.filtro.FiltroPorCategoria;
@@ -56,13 +58,17 @@ public class NavegacionTest {
         coleccion = new Coleccion("TituloColeccion", "DescripcionColeccion");
 
         hecho1 = new Hecho();
+        hecho1.setTitulo("Hecho 1");
         hecho1.setDescripcion("Hecho consensuado");
+        hecho1.setOrigen(Origen.contribuyente);
         hecho1.marcarConsenso(AlgoritmoDeConsenso.absoluta);
         hecho1.marcarConsenso(AlgoritmoDeConsenso.mayoriaSimple);
         hecho1.marcarConsenso(AlgoritmoDeConsenso.multiplesMenciones);
 
         hecho2 = new Hecho();
+        hecho2.setTitulo("Hecho 2");
         hecho2.setDescripcion("Hecho no consensuado");
+        hecho2.setOrigen(Origen.proxy);
 
         coleccion.getHechos().add(hecho1);
         coleccion.getHechos().add(hecho2);
@@ -106,8 +112,10 @@ public class NavegacionTest {
     @Test
     @DisplayName("La navegacion consensuada solo trae los hechos consensuados de una coleccion")
     void testNavegacionConsensuada() {
+        coleccion.setUnAlgoritmo(new AlgoritmoAbsoluto());
         UUID coleccionId = UUID.randomUUID();
-        //TODO:FELI NOSE COMO SE SETEA UN ALGORITMO DE CONSENSO, TAMPOCO ENTIENDO COMO FUNCIONAN
+        ColeccionOutputDTO coleccion = coleccionService.findById(coleccionId);
+
         List<HechoOutputDTO> outputs = coleccionService.navegacionCurada(coleccionId);
 
         assertAll(

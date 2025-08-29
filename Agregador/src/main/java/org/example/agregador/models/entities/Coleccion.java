@@ -1,13 +1,12 @@
 // Coleccion.java
 package org.example.agregador.models.entities;
 
-import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.entities.filtro.Filtro;
-import org.example.agregador.strategies.IAlgoritmoConsenso;
+import org.example.agregador.strategies.AlgoritmoConsenso;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +23,7 @@ public class Coleccion {
 
     private String descripcion;
 
-    private IAlgoritmoConsenso unAlgoritmo;
+    private AlgoritmoConsenso unAlgoritmo;
 
     private List<Hecho> hechos = new ArrayList<>();
 
@@ -36,7 +35,7 @@ public class Coleccion {
         this.criteriosDePertenencia.add(new Filtro());
     }
 
-    public void cambiarAlgoritmo(IAlgoritmoConsenso algoritmo) {
+    public void cambiarAlgoritmo(AlgoritmoConsenso algoritmo) {
         this.setUnAlgoritmo(algoritmo);
     }
 
