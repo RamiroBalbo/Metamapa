@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.entities.Personas.Persona;
+import org.example.agregador.models.entities.ubicacion.Ubicacion;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -43,6 +44,9 @@ public class Hecho {
 
     @Column(name = "Categoria", nullable = false)
     private String categoria;
+    
+    //TODO
+    private Ubicacion ubicacion;
 
     @Column(name = "Fecha Acontecimiento", nullable = true)
     private LocalDate fechaDelAcontecimiento;
