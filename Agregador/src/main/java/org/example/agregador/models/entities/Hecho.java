@@ -1,5 +1,9 @@
 package org.example.agregador.models.entities;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,10 +17,13 @@ import java.util.*;
 @Getter
 @Setter
 @NoArgsConstructor
+@Entity
+@Table(name = "Hechos")
 public class Hecho {
 
     private static final long DIAS_PARA_MODIFICAR = 7;
 
+    @Id
     private UUID id;
 
     private Persona contribuyente;
@@ -25,20 +32,26 @@ public class Hecho {
 
     private List<String> etiquetas;
 
+    @Column(name = "Titulo", nullable = false)
     private String titulo;
 
+    @Column(name = "Descripccion", nullable = false)
     private String descripcion;
 
+    @Column(name = "Categoria", nullable = false)
     private String categoria;
 
     private Double lat;
 
     private Double lon;
 
+    @Column(name = "Fecha Acontecimiento", nullable = true)
     private LocalDate fechaDelAcontecimiento;
 
+    @Column(name = "Fecha de Carga", nullable = true)
     private LocalDate fechaDeCarga;
 
+    @Column(name = "Denunciado", nullable = true)
     private Boolean hechoDenunciado;
 
     private Set<AlgoritmoDeConsenso> algoritmosDeConsenso = new HashSet<>();

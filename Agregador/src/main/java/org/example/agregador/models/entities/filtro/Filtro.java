@@ -3,6 +3,8 @@ package org.example.agregador.models.entities.filtro;
 
 
 
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Embedded;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.example.agregador.models.entities.Hecho;
@@ -16,6 +18,7 @@ import java.util.List;
 
 @NoArgsConstructor
 @Getter
+@Embeddable
 public class Filtro {
     protected TipoFiltro tipoDeFiltro;
 

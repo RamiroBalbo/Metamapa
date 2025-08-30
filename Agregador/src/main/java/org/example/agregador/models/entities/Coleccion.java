@@ -1,6 +1,7 @@
 // Coleccion.java
 package org.example.agregador.models.entities;
 
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -15,18 +16,27 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
+@Entity
+@Table(name = "Colecciones")
 public class Coleccion {
 
+    @Id
     private UUID id;
 
+    @Column(name = "Titulo", nullable = false)
     private String titulo;
 
+    @Column(name = "Descripcion", nullable = false)
     private String descripcion;
 
+    @Transient //TODO: guardar un enum o algo asi
     private AlgoritmoConsenso unAlgoritmo;
 
+    @ManyToMany(mappedBy = "colecciones")
     private List<Hecho> hechos = new ArrayList<>();
 
+    @ElementCollection
+    @CollectionTable(name = "Filtros", joinColumns = @JoinColumn(name = "coleccion_id"))
     private List<Filtro> criteriosDePertenencia = new ArrayList<>();
 
     public Coleccion(String titulo, String descripcion) {
