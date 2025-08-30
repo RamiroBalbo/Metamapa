@@ -1,9 +1,6 @@
 package org.example.agregador.models.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -26,11 +23,16 @@ public class Hecho {
     @Id
     private UUID id;
 
-
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "contribuyente_id")
     private Persona contribuyente;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "Origen", nullable = false)
     private Origen origen;
 
+    @ElementCollection
+    @CollectionTable(name = "Etiquetas", joinColumns = @JoinColumn(name = "hecho_id"))
     private List<String> etiquetas;
 
     @Column(name = "Titulo", nullable = false)
