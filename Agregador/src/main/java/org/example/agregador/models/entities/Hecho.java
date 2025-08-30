@@ -44,10 +44,6 @@ public class Hecho {
     @Column(name = "Categoria", nullable = false)
     private String categoria;
 
-    private Double lat;
-
-    private Double lon;
-
     @Column(name = "Fecha Acontecimiento", nullable = true)
     private LocalDate fechaDelAcontecimiento;
 
