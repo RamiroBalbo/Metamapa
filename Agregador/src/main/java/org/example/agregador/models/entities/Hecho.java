@@ -26,6 +26,7 @@ public class Hecho {
     @Id
     private UUID id;
 
+
     private Persona contribuyente;
 
     private Origen origen;
