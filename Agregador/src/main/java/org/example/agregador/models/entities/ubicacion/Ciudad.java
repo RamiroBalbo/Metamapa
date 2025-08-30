@@ -1,0 +1,26 @@
+package org.example.agregador.models.entities.ubicacion;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.util.UUID;
+
+@Entity
+@Table(name = "Ciudades")
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+public class Ciudad {
+
+    @Id
+    private UUID id;
+
+    @Column(name = "Nombre", nullable = false)
+    private String nombre;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "municipio_id")
+    private Municipio municipio;
+}
