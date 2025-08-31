@@ -16,7 +16,7 @@ public class FiltroPorUbicacion extends Filtro {
 
     @Override
     protected Boolean condicion(Hecho hecho) {
-        return Double.compare(hecho.getLat(), this.latitud) == 0 &&
-                Double.compare(hecho.getLon(), this.longitud) == 0;
+        return Double.compare(hecho.getUbicacion().getLatitud(), this.latitud) == 0 &&
+                Double.compare(hecho.getUbicacion().getLongitud(), this.longitud) == 0;
     }
 }

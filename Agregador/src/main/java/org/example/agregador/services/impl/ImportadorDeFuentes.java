@@ -65,8 +65,8 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setTitulo(hechoEstaticoInputDTO.getTitulo());
         hecho.setDescripcion(hechoEstaticoInputDTO.getDescripcion());
         hecho.setCategoria(hechoEstaticoInputDTO.getCategoria());
-        hecho.setLat(hechoEstaticoInputDTO.getLat());
-        hecho.setLon(hechoEstaticoInputDTO.getLon());
+        hecho.getUbicacion().setLatitud(hechoEstaticoInputDTO.getLat());
+        hecho.getUbicacion().setLongitud(hechoEstaticoInputDTO.getLon());
         hecho.setFechaDelAcontecimiento(hechoEstaticoInputDTO.getFecha());
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setHechoDenunciado(false);
@@ -80,8 +80,8 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setTitulo(desastre.getTitulo());
         hecho.setDescripcion(desastre.getDescripcion());
         hecho.setCategoria(desastre.getCategoria());
-        hecho.setLat(desastre.getLatitud());
-        hecho.setLon(desastre.getLongitud());
+        hecho.getUbicacion().setLatitud(desastre.getLatitud());
+        hecho.getUbicacion().setLongitud(desastre.getLongitud());
         hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setHechoDenunciado(false);
@@ -96,8 +96,8 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setTitulo(hechoDinamicoInputDTO.getTitulo());
         hecho.setDescripcion(hechoDinamicoInputDTO.getDescripcion());
         hecho.setCategoria(hechoDinamicoInputDTO.getCategoria());
-        hecho.setLat(hechoDinamicoInputDTO.getLat());
-        hecho.setLon(hechoDinamicoInputDTO.getLon());
+        hecho.getUbicacion().setLatitud(hechoDinamicoInputDTO.getLat());
+        hecho.getUbicacion().setLongitud(hechoDinamicoInputDTO.getLon());
         hecho.setFechaDelAcontecimiento(hechoDinamicoInputDTO.getFechaDelAcontecimiento());
         hecho.setFechaDeCarga(hechoDinamicoInputDTO.getFechaDeCarga());
         hecho.setId(hechoDinamicoInputDTO.getId());
