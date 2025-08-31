@@ -7,11 +7,13 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.entities.filtro.Filtro;
-import org.example.agregador.strategies.AlgoritmoConsenso;
+import org.example.agregador.strategies.*;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import static org.example.agregador.models.consenso.AlgoritmoDeConsenso.mayoriaSimple;
 
 @Getter
 @Setter
@@ -29,7 +31,11 @@ public class Coleccion {
     @Column(name = "Descripcion", nullable = false)
     private String descripcion;
 
-    @Transient //TODO: guardar un enum o algo asi
+    @Column(name = "Algoritmo", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private AlgoritmoNombre algoritmoNombre;
+
+    @Transient
     private AlgoritmoConsenso unAlgoritmo;
 
     @ManyToMany(mappedBy = "colecciones")
@@ -45,11 +51,45 @@ public class Coleccion {
         this.criteriosDePertenencia.add(new Filtro());
     }
 
+    private void RestaurarAlgoritmo() {
+        switch (this.algoritmoNombre) {
+            case MULTIPLES_MENTIONES:
+                 unAlgoritmo = new AlgoritmoMultiplesMenciones();
+                 break;
+
+            case MAYORIA_SIMPLE:
+                 unAlgoritmo = new AlgoritmoMayoriaSimple();
+                 break;
+
+            case ABSOLUTO:
+                 unAlgoritmo = new AlgoritmoAbsoluto();
+                 break;
+                 
+            case SIN_FILTRO:
+                unAlgoritmo = null;
+                break;
+        }
+    }
+
+
     public void cambiarAlgoritmo(AlgoritmoConsenso algoritmo) {
         this.setUnAlgoritmo(algoritmo);
+        if (algoritmo == null) {
+            this.setAlgoritmoNombre(AlgoritmoNombre.SIN_FILTRO);
+        } else if (algoritmo instanceof AlgoritmoMultiplesMenciones) {
+            this.setAlgoritmoNombre(AlgoritmoNombre.MULTIPLES_MENTIONES);
+        } else if (algoritmo instanceof AlgoritmoMayoriaSimple) {
+            this.setAlgoritmoNombre(AlgoritmoNombre.MAYORIA_SIMPLE);
+        } else if (algoritmo instanceof AlgoritmoAbsoluto) {
+            this.setAlgoritmoNombre(AlgoritmoNombre.ABSOLUTO);
+        }
     }
 
     public void actuarSegunAlgoritmo() {
+        if (this.unAlgoritmo == null) {
+            this.RestaurarAlgoritmo();
+        }
+
         List<Hecho> hechos = this.getHechos();
         if (unAlgoritmo == null) {
             hechos.forEach(hecho -> hecho.marcarConsenso(AlgoritmoDeConsenso.sinFiltro)); // ver si no se puede delegar

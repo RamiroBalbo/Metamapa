@@ -58,6 +58,7 @@ public class Hecho {
     @Column(name = "Denunciado", nullable = true)
     private Boolean hechoDenunciado;
 
+    @Transient
     private Set<AlgoritmoDeConsenso> algoritmosDeConsenso = new HashSet<>();
 
     public Boolean esValidoModificarlo() {
