@@ -1,28 +1,23 @@
 package org.example.agregador.models.entities.ubicacion;
 
-public enum Provincia {
-    BUENOS_AIRES,
-    CATAMARCA,
-    CHACO,
-    CHUBUT,
-    CABA,
-    CORDOBA,
-    CORRIENTES,
-    ENTRE_RIOS,
-    FORMOSA,
-    JUJUY,
-    LA_PAMPA,
-    LA_RIOJA,
-    MENDOZA,
-    MISIONES,
-    NEUQUEN,
-    RIO_NEGRO,
-    SALTA,
-    SAN_JUAN,
-    SAN_LUIS,
-    SANTA_CRUZ,
-    SANTA_FE,
-    SANTIAGO_DEL_ESTERO,
-    TIERRA_DEL_FUEGO,
-    TUCUMAN
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.util.UUID;
+
+@Getter
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Table
+public class Provincia {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO, generator = "UUID")
+    private UUID codprovincia;
+
+    @Column(name = "Nombre", nullable = false)
+    private String nombre;
 }

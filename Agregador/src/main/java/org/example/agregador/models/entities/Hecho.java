@@ -44,8 +44,9 @@ public class Hecho {
 
     @Column(name = "Categoria", nullable = false)
     private String categoria;
-    
-    //TODO
+
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "ubicacion_id")
     private Ubicacion ubicacion;
 
     @Column(name = "Fecha Acontecimiento", nullable = true)
@@ -72,12 +73,12 @@ public class Hecho {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Hecho hecho = (Hecho) o;
-        return Objects.equals(titulo, hecho.titulo) && Objects.equals(descripcion, hecho.descripcion) && Objects.equals(lat, hecho.lat) && Objects.equals(lon, hecho.lon) && Objects.equals(fechaDelAcontecimiento, hecho.fechaDelAcontecimiento);
+        return Objects.equals(titulo, hecho.titulo) && Objects.equals(descripcion, hecho.descripcion) && Objects.equals(ubicacion, hecho.ubicacion) && Objects.equals(fechaDelAcontecimiento, hecho.fechaDelAcontecimiento);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(titulo, descripcion, lat, lon, fechaDelAcontecimiento);
+        return Objects.hash(titulo, descripcion, ubicacion, fechaDelAcontecimiento);
     }
 
     public void limpiarConsenso(){
@@ -85,7 +86,7 @@ public class Hecho {
     }
 
     public Hecho(Persona contribuyente, Origen origen, List<String> etiquetas, String titulo,
-                 String descripcion, String categoria, Double lat, Double lon,
+                 String descripcion, String categoria, Ubicacion ubicacion,
                  LocalDate fechaDelAcontecimiento) {
 
         this.contribuyente = contribuyente;
@@ -94,8 +95,7 @@ public class Hecho {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.categoria = categoria;
-        this.lat = lat;
-        this.lon = lon;
+        this.ubicacion = ubicacion;
         this.fechaDelAcontecimiento = fechaDelAcontecimiento;
         this.fechaDeCarga = LocalDate.now();
         this.hechoDenunciado = false;

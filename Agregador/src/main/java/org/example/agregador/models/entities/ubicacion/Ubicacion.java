@@ -14,15 +14,31 @@ import java.util.UUID;
 @NoArgsConstructor
 public class Ubicacion {
     @Id
+    @GeneratedValue(strategy = GenerationType.AUTO, generator = "UUID")
     private UUID id;
 
-    @Column(name = "Nombre", nullable = true)
-    private double latitud;
+    @Column(name = "Latitud", nullable = true)
+    private Double latitud;
 
-    @Column(name = "Nombre", nullable = true)
-    private double longitud;
+    @Column(name = "Longitud", nullable = true)
+    private Double longitud;
+
+    @Column(name = "Calle", nullable = true)
+    private String calle;
+
+    @Column(name = "Altura", nullable = true)
+    private Integer altura;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "ciudad_id")
+    @JoinColumn(name = "provincia_id", nullable = false)
+    private Provincia provincia;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "municipio_id", nullable = true)
+    private Municipio municipio;
+
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "ciudad_id", nullable = true)
     private Ciudad ciudad;
 }

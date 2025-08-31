@@ -15,12 +15,13 @@ import java.util.UUID;
 public class Municipio {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.AUTO, generator = "UUID")
     private UUID id;
 
     @Column(name = "Nombre", nullable = false)
     private String nombre;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "Provincia", nullable = false)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "Provincia_id")
     private Provincia provincia;
 }

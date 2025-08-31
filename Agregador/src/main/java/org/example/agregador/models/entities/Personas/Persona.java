@@ -12,17 +12,24 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
+@Entity
+@Table(name = "Personas")
 public class Persona {
 
-
+    @Id
     private UUID id;
 
+    @Column(name = "Nombre", nullable = false)
     private String nombre;
 
+    @Column(name = "Apellido")
     private String apellido;
 
+    @Column(name = "FechaNacimiento")
     private LocalDate fechaNacimiento;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "Rol")
     private Rol rol;
 
     public Persona(String nombre, String... args) {
