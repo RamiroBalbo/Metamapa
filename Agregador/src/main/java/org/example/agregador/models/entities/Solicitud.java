@@ -12,20 +12,33 @@ package org.example.agregador.models.entities;
     @Getter
     @Setter
     @NoArgsConstructor
+    @Entity
+    @Table(name = "Solicitud")
     public class Solicitud {
 
+        @Transient
         private static final int MAX_CARACTERES_DESCRIPCION = 500;
 
+        //TODO: REVISAR CUANDO SE SETEA LA ID
+        @Id
         private UUID solicitudId;
 
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "hecho_id", nullable = false)
         private Hecho hecho;
 
+        @Column(name = "Descripcion", nullable = true)
         private String descripcion;
 
+        @Enumerated(EnumType.STRING)
+        @Column(name = "Estado", nullable = false)
         private Estado estado;
 
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "denunciante_id", nullable = false)
         private Persona persona;
 
+        @Column(name = "FechaResolucion", nullable = true)
         private LocalDate fechaResolucion;
 
         public Boolean descripcionValida() {

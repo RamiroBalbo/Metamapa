@@ -38,7 +38,9 @@ public class Coleccion {
     @Transient
     private AlgoritmoConsenso unAlgoritmo;
 
-    @ManyToMany(mappedBy = "colecciones")
+    @ManyToMany
+    @JoinTable(name = "hechos", joinColumns = @JoinColumn(name = "coleccion_id"),
+            inverseJoinColumns = @JoinColumn(name = "hecho_id"))
     private List<Hecho> hechos = new ArrayList<>();
 
     @ElementCollection
