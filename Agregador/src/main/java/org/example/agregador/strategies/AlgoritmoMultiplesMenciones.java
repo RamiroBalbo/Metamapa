@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 public class AlgoritmoMultiplesMenciones extends AlgoritmoConsenso {
 
+
     @Override
     public AlgoritmoDeConsenso getTipoAlgoritmo(){
         return AlgoritmoDeConsenso.multiplesMenciones;

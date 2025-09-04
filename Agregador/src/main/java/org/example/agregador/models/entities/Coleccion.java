@@ -33,12 +33,9 @@ public class Coleccion {
     @Column(name = "Descripcion", nullable = false)
     private String descripcion;
 
-    @Column(name = "Algoritmo", nullable = false)
-    @Enumerated(EnumType.STRING)
-    private AlgoritmoNombre algoritmoNombre;
-
-    @Transient
-    private AlgoritmoConsenso unAlgoritmo;
+    @Convert(converter = AlgoritmoConversor.class)
+    @Column(name = "Algoritmo")
+    private IAlgoritmoConsenso unAlgoritmo;
 
     @ManyToMany
     @JoinTable(name = "hechos", joinColumns = @JoinColumn(name = "coleccion_id"),
@@ -55,44 +52,8 @@ public class Coleccion {
         this.criteriosDePertenencia.add(new Filtro());
     }
 
-    private void RestaurarAlgoritmo() {
-        switch (this.algoritmoNombre) {
-            case MULTIPLES_MENTIONES:
-                 unAlgoritmo = new AlgoritmoMultiplesMenciones();
-                 break;
-
-            case MAYORIA_SIMPLE:
-                 unAlgoritmo = new AlgoritmoMayoriaSimple();
-                 break;
-
-            case ABSOLUTO:
-                 unAlgoritmo = new AlgoritmoAbsoluto();
-                 break;
-                 
-            case SIN_FILTRO:
-                unAlgoritmo = null;
-                break;
-        }
-    }
-
-
-    public void cambiarAlgoritmo(AlgoritmoConsenso algoritmo) {
-        this.setUnAlgoritmo(algoritmo);
-        if (algoritmo == null) {
-            this.setAlgoritmoNombre(AlgoritmoNombre.SIN_FILTRO);
-        } else if (algoritmo instanceof AlgoritmoMultiplesMenciones) {
-            this.setAlgoritmoNombre(AlgoritmoNombre.MULTIPLES_MENTIONES);
-        } else if (algoritmo instanceof AlgoritmoMayoriaSimple) {
-            this.setAlgoritmoNombre(AlgoritmoNombre.MAYORIA_SIMPLE);
-        } else if (algoritmo instanceof AlgoritmoAbsoluto) {
-            this.setAlgoritmoNombre(AlgoritmoNombre.ABSOLUTO);
-        }
-    }
 
     public void actuarSegunAlgoritmo() {
-        if (this.unAlgoritmo == null) {
-            this.RestaurarAlgoritmo();
-        }
 
         List<Hecho> hechos = this.getHechos();
         if (unAlgoritmo == null) {

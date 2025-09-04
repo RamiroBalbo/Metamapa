@@ -10,7 +10,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 
-public abstract class AlgoritmoConsenso {
+public abstract class AlgoritmoConsenso implements IAlgoritmoConsenso{
 
     public void aplicarAlgoritmoDeConsenso(List<Hecho> hechos, Predicate<List<Hecho>> condicion, AlgoritmoDeConsenso algoritmo) {
         Map<String, List<Hecho>> agrupadosPorTitulo = hechos.stream().collect(Collectors.groupingBy(Hecho::getTitulo));
