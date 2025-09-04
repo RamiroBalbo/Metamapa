@@ -19,8 +19,9 @@ package org.example.agregador.models.entities;
         @Transient
         private static final int MAX_CARACTERES_DESCRIPCION = 500;
 
-        //TODO: REVISAR CUANDO SE SETEA LA ID
+
         @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
         private UUID solicitudId;
 
         @ManyToOne(fetch = FetchType.LAZY)

@@ -15,7 +15,7 @@ import java.util.UUID;
 public class Ciudad {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator = "UUID")
+    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
     private UUID id;
 
     @Column(name = "Nombre", nullable = false)

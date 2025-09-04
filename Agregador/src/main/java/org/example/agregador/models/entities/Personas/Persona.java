@@ -16,7 +16,9 @@ import java.util.UUID;
 @Table(name = "Personas")
 public class Persona {
 
+    //TODO:REVISAR CUANDO SE SETEA LA ID EN SERVICE
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
     private UUID id;
 
     @Column(name = "Nombre", nullable = false)

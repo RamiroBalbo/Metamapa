@@ -15,8 +15,9 @@ import java.util.UUID;
 @Table(name = "CambioDeEstadoDeSolicitud")
 public class CambioDeEstadoDeSolicitud {
 
-    //TODO:REVISAR SI LA ID SE SETEA ACA, SI NO SE HACE HAY QUE HACERLO EN BD
+    //TODO:REVISAR SI LA ID SE SETEA EN SERVICE
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
     private UUID id;
 
     @Column(name = "EstadoActual", nullable = false)

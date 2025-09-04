@@ -22,7 +22,9 @@ import static org.example.agregador.models.consenso.AlgoritmoDeConsenso.mayoriaS
 @Table(name = "Colecciones")
 public class Coleccion {
 
+    //TODO:VER CUANDO SE SETEA LA ID EN SERVICE
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
     private UUID id;
 
     @Column(name = "Titulo", nullable = false)

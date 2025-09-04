@@ -16,7 +16,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public class Ubicacion {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator = "UUID")
+    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
     private UUID id;
 
     @Column(name = "Latitud", nullable = true)

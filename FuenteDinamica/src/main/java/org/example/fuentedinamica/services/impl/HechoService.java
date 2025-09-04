@@ -106,7 +106,7 @@ public class HechoService implements IHechoService {
                         ". Debe registrarse"));
 
 
-        Optional<Hecho> hechoOpt = this.hechoRepository.findById(id);
+        Optional<Hecho> hechoOpt = this.hechoRepository.findById(id); //TODO: ACA ESTAS SUPONIENDO QUE TIENE UNA ID, PERO NUNCA SE SETEA
         Hecho hecho = hechoOpt.orElseThrow(() ->
                 new EntityNotFoundException("No se encontró el hecho con ID " + id));
 
