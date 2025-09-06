@@ -1,10 +1,10 @@
 package org.example.fuentedinamica.models.entities;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -20,32 +20,36 @@ public class Hecho {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @NotBlank
+    @Column(name = "titulo", nullable = false)
     private String titulo;
 
-    @NotBlank
+    @Size(max = 500)
+    @Column(name = "descripcion", nullable = false)
     private String descripcion;
 
-    @NotBlank
-    private String categoria;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "categoria_id")
+    private Categoria categoria;
 
-    @NotBlank
-    private Double lat;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "ubicacion_id")
+    private Ubicacion ubicacion;
 
-    @NotBlank
-    private Double lon;
-
-    @NotBlank
+    @Column(name = "fechaDelAconetecimiento", nullable = false)
     private LocalDate fechaDelAcontecimiento;
 
+    @Column(name = "fechaDeCarga", nullable = false)
     private LocalDate fechaDeCarga;
 
+    @Column(name = "hechoConsultado", nullable = false)
     private Boolean consultado;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "contribuyente_id")
     private Persona contribuyente;
 
     @OneToOne
+    @JoinColumn(name = "multimedia_id")
     private Multimedia multimedia;
 
     public Hecho() {

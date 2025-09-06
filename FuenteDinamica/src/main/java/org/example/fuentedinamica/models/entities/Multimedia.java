@@ -29,19 +29,19 @@ public class Multimedia {
     private byte[] contenido;
 
     // aca se guarda el nombre del archivo que subio el contribuyente
-    @NotBlank
+    @Column(name = "nombre_archivo", nullable = false)
     private String nombreArchivo;
 
     // TODO: La idea es q el contenido se guarde en la nube
-    // Y despues crear un enum que mapee las distintas nubes con sus respectiva rutas (AWS, Oracle, etc.)
-    @NotBlank
+    @Column(name = "path_nube", nullable = false)
     private String multimediaPath = "../../resources/multimedia/";
 
     // aca se guarda la ruta absoluta del archivo: multimediaPath + nombreArchivo
-    @NotBlank
+    @Column(name = "path_absoluto", nullable = false)
     private String filePath;
 
-    @NotBlank
+    @Enumerated(EnumType.STRING)
+    @Column(name = "formato")
     private FormatosMultimedia formato;
 
     private Map<String, FormatosMultimedia> valuesAsMap() {
