@@ -4,6 +4,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
+import org.example.fuentedinamica.models.entities.Categoria;
 import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.models.entities.Multimedia;
 import org.example.fuentedinamica.models.entities.Persona;
@@ -55,10 +56,10 @@ public class HechoService implements IHechoService {
 
         hecho.setTitulo(dto.getTitulo());
         hecho.setDescripcion(dto.getDescripcion());
-        hecho.setCategoria(dto.getCategoria());
+        hecho.setCategoria(new Categoria(dto.getCategoria()));
         hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
-        hecho.setLon(dto.getLon());
-        hecho.setLat(dto.getLat());
+        hecho.getUbicacion().setLongitud(dto.getLon());
+        hecho.getUbicacion().setLatitud(dto.getLat());
 
         hecho.setFechaDeCarga(LocalDate.now());
 
@@ -116,10 +117,10 @@ public class HechoService implements IHechoService {
 
         if (dto.getTitulo() != null) hecho.setTitulo(dto.getTitulo());
         if (dto.getDescripcion() != null) hecho.setDescripcion(dto.getDescripcion());
-        if (dto.getCategoria() != null) hecho.setCategoria(dto.getCategoria());
+        if (dto.getCategoria() != null) hecho.setCategoria(new Categoria(dto.getCategoria()));
         if (dto.getFechaDelAcontecimiento() != null) hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
-        if (dto.getLon() != null) hecho.setLon(dto.getLon());
-        if (dto.getLat() != null) hecho.setLat(dto.getLat());
+        if (dto.getLon() != null) hecho.getUbicacion().setLongitud(dto.getLon());
+        if (dto.getLat() != null) hecho.getUbicacion().setLatitud(dto.getLat());
         //TODO: quizas hacer que se pueda actualizar contenido multimedia. Tendria que agregar un update en MultimediaService.
 
         // Entiendo q el save hace un update se detecta que ya existe un hecho con el mismo id

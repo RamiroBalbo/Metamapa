@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.example.agregador.models.entities.ubicacion.Municipio;
 
 import java.util.UUID;
 
