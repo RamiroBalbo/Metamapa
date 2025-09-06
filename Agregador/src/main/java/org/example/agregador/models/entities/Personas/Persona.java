@@ -35,7 +35,6 @@ public class Persona {
     private Rol rol;
 
     public Persona(String nombre, String... args) {
-        this.id = UUID.randomUUID();
         this.nombre = nombre;
         this.apellido = args.length > 0 ? args[0] : null;
 
