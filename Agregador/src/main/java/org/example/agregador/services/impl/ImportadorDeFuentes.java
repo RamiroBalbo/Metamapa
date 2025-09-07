@@ -3,6 +3,7 @@ package org.example.agregador.services.impl;
 import org.example.agregador.models.dtos.inputDTOs.HechoProxyDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoDinamicoInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoInputDTO;
+import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
 import org.example.agregador.services.IimportadorDeFuentes;
@@ -64,7 +65,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         Hecho hecho = new Hecho();
         hecho.setTitulo(hechoEstaticoInputDTO.getTitulo());
         hecho.setDescripcion(hechoEstaticoInputDTO.getDescripcion());
-        hecho.setCategoria(hechoEstaticoInputDTO.getCategoria());
+        hecho.setCategoria(new Categoria(hechoEstaticoInputDTO.getCategoria()));
         hecho.getUbicacion().setLatitud(hechoEstaticoInputDTO.getLat());
         hecho.getUbicacion().setLongitud(hechoEstaticoInputDTO.getLon());
         hecho.setFechaDelAcontecimiento(hechoEstaticoInputDTO.getFecha());
@@ -79,7 +80,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         Hecho hecho = new Hecho();
         hecho.setTitulo(desastre.getTitulo());
         hecho.setDescripcion(desastre.getDescripcion());
-        hecho.setCategoria(desastre.getCategoria());
+        hecho.setCategoria(new Categoria(desastre.getCategoria()));
         hecho.getUbicacion().setLatitud(desastre.getLatitud());
         hecho.getUbicacion().setLongitud(desastre.getLongitud());
         hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
@@ -95,7 +96,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         Hecho hecho = new Hecho();
         hecho.setTitulo(hechoDinamicoInputDTO.getTitulo());
         hecho.setDescripcion(hechoDinamicoInputDTO.getDescripcion());
-        hecho.setCategoria(hechoDinamicoInputDTO.getCategoria());
+        hecho.setCategoria(new Categoria(hechoDinamicoInputDTO.getCategoria()));
         hecho.getUbicacion().setLatitud(hechoDinamicoInputDTO.getLat());
         hecho.getUbicacion().setLongitud(hechoDinamicoInputDTO.getLon());
         hecho.setFechaDelAcontecimiento(hechoDinamicoInputDTO.getFechaDelAcontecimiento());

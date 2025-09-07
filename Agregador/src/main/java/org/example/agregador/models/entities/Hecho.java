@@ -21,7 +21,6 @@ public class Hecho {
 
     private static final long DIAS_PARA_MODIFICAR = 7;
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
     private UUID id;
@@ -44,8 +43,9 @@ public class Hecho {
     @Column(name = "Descripccion", nullable = false)
     private String descripcion;
 
-    @Column(name = "Categoria", nullable = false)
-    private String categoria;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "Categoria_id", nullable = false)
+    private Categoria categoria;
 
     @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "ubicacion_id")
@@ -97,7 +97,7 @@ public class Hecho {
         this.etiquetas = etiquetas;
         this.titulo = titulo;
         this.descripcion = descripcion;
-        this.categoria = categoria;
+        this.categoria = new Categoria(categoria);
         this.ubicacion = ubicacion;
         this.fechaDelAcontecimiento = fechaDelAcontecimiento;
         this.fechaDeCarga = LocalDate.now();
