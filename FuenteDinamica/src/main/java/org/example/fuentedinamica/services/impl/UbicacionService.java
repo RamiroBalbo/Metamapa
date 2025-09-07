@@ -43,10 +43,6 @@ public class UbicacionService implements IUbicacionService {
     private IMunicipioRepository municipioRepository;
 
     public void crearUbicacionFija(UbicacionInputDTO dto) {
-        if (dto == null || dto.getProvincia() == null) {
-            throw new ValidationException("La provincia es obligatoria");
-        }
-
 
         Provincia provincia;
         if (provinciaRepository.existsByNombre(dto.getProvincia())) {
