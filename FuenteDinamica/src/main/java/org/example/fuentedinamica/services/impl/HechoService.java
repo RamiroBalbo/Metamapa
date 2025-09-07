@@ -2,16 +2,21 @@ package org.example.fuentedinamica.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
+import org.example.fuentedinamica.models.dtos.inputDTOs.UbicacionInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
-import org.example.fuentedinamica.models.entities.Categoria;
+import org.example.fuentedinamica.models.dtos.outputDTOs.UbicacionOutputDTO;
 import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.models.entities.Multimedia;
 import org.example.fuentedinamica.models.entities.Persona;
+import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
 import org.example.fuentedinamica.models.repositories.IPersonaRepository;
 import org.example.fuentedinamica.models.repositories.IHechoRepository;
 import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
+import org.example.fuentedinamica.models.repositories.IUbicacionRepository;
 import org.example.fuentedinamica.services.IHechoService;
+import org.example.fuentedinamica.services.IMultimediaService;
+import org.example.fuentedinamica.services.IUbicacionService;
 import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.ErrorHandler.gloabalExceptions.UnauthorizedException;
@@ -44,7 +49,13 @@ public class HechoService implements IHechoService {
     private IMultimediaRepository multimediaRepository;
 
     @Autowired
-    private MultimediaService multimediaService;
+    private IMultimediaService multimediaService;
+
+    @Autowired
+    private IUbicacionService ubicacionService;
+
+    @Autowired
+    private IUbicacionRepository ubicacionRepository;
 
     @Override
     public HechoOutputDTO create(UUID contribuyenteId, HechoInputDTO dto) throws Exception {
@@ -56,10 +67,8 @@ public class HechoService implements IHechoService {
 
         hecho.setTitulo(dto.getTitulo());
         hecho.setDescripcion(dto.getDescripcion());
-        hecho.setCategoria(new Categoria(dto.getCategoria()));
+        hecho.setCategoria(dto.getCategoria());
         hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
-        hecho.getUbicacion().setLongitud(dto.getLon());
-        hecho.getUbicacion().setLatitud(dto.getLat());
 
         hecho.setFechaDeCarga(LocalDate.now());
 
@@ -69,6 +78,16 @@ public class HechoService implements IHechoService {
                     new NotFoundException("No se encontró al contribuyente con id " + contribuyenteId));
 
             hecho.setContribuyente(contribuyente);
+        }
+
+        if (dto.getInputUbicacion() != null) {
+            UbicacionOutputDTO ubicacionOutputDTO = this.ubicacionService.create(dto.getInputUbicacion());
+
+            Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(ubicacionOutputDTO.getId());
+            Ubicacion ubicacion = ubicacionOpt.orElseThrow(() ->
+                    new NotFoundException("No se encontró la ubicación con id " + ubicacionOutputDTO.getId()));
+
+            hecho.setUbicacion(ubicacion);
         }
 
         if (dto.getInputMultimedia() != null) {
@@ -107,20 +126,31 @@ public class HechoService implements IHechoService {
                         ". Debe registrarse"));
 
 
+
         Optional<Hecho> hechoOpt = this.hechoRepository.findById(id); //TODO: ACA ESTAS SUPONIENDO QUE TIENE UNA ID, PERO NUNCA SE SETEA
         Hecho hecho = hechoOpt.orElseThrow(() ->
                 new EntityNotFoundException("No se encontró el hecho con ID " + id));
 
         if (!hecho.modificacionPermitida()) {
-            throw new ConflictException("Ya se paso el tiempo de validez para modificar");
+            throw new ConflictException("Ya paso el tiempo límite para modificar");
+        }
+
+        // Seteo la ubicación
+        if (dto.getInputUbicacion() != null) {
+            // Unicamente validamos que la ubicacion exista
+            UbicacionOutputDTO ubicacionDTO = ubicacionService.update(hecho.getUbicacion().getId(), dto.getInputUbicacion());
+
+            Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(ubicacionDTO.getId());
+            Ubicacion ubicacion = ubicacionOpt.orElseThrow(() ->
+                    new NotFoundException("No se encontró la ubicación con id " + ubicacionDTO.getId()));
+
+            hecho.setUbicacion(ubicacion);
         }
 
         if (dto.getTitulo() != null) hecho.setTitulo(dto.getTitulo());
         if (dto.getDescripcion() != null) hecho.setDescripcion(dto.getDescripcion());
-        if (dto.getCategoria() != null) hecho.setCategoria(new Categoria(dto.getCategoria()));
+        if (dto.getCategoria() != null) hecho.setCategoria(dto.getCategoria());
         if (dto.getFechaDelAcontecimiento() != null) hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
-        if (dto.getLon() != null) hecho.getUbicacion().setLongitud(dto.getLon());
-        if (dto.getLat() != null) hecho.getUbicacion().setLatitud(dto.getLat());
         //TODO: quizas hacer que se pueda actualizar contenido multimedia. Tendria que agregar un update en MultimediaService.
 
         // Entiendo q el save hace un update se detecta que ya existe un hecho con el mismo id

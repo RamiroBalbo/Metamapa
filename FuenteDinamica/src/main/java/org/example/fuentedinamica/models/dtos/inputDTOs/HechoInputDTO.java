@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
+import org.example.fuentedinamica.models.entities.ubicacion.Municipio;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -14,23 +15,16 @@ import java.util.UUID;
 @Data
 //TODO: Esto luego se valida en la request
 public class HechoInputDTO {
-    @NotBlank
     private String titulo;
 
-    @NotBlank
     private String descripcion;
 
-    @NotBlank
     private String categoria;
 
-    @NotBlank
     private LocalDate fechaDelAcontecimiento;
 
-    @NotBlank
-    private Double lat;
-
-    @NotBlank
-    private Double lon;
-
     private MultimediaInputDTO inputMultimedia;
+
+    private UbicacionInputDTO inputUbicacion;
+
 }

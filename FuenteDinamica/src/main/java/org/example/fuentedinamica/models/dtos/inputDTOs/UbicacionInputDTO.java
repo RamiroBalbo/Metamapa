@@ -1,10 +1,13 @@
 package org.example.fuentedinamica.models.dtos.inputDTOs;
 
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
-Ge
+@Setter
+@Getter
 @Data
-public class UbicacionDTO {
+public class UbicacionInputDTO {
     private String provincia;
     private String municipio;
     private String ciudad;

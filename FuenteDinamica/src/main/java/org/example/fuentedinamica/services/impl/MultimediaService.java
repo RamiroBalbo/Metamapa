@@ -52,11 +52,11 @@ public class MultimediaService implements IMultimediaService {
         multimedia.setFormato(FormatosMultimedia.valueOf(formato));
         multimedia.setFilePath(multimedia.getMultimediaPath() + dto.getNombreArchivo());
 
-        multimediaRepository.save(multimedia);
+        Multimedia multimediasaved = multimediaRepository.save(multimedia);
 
         guardarEnDisco(multimedia);
 
-        return modelMapper.map(multimedia, MultimediaOutputDTO.class);
+        return modelMapper.map(multimediasaved, MultimediaOutputDTO.class);
     }
 
     // Cargar todos los hilos genrados por este metodo a las 4 am.

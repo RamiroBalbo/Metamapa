@@ -10,9 +10,7 @@ import lombok.Setter;
 @Getter
 public class MultimediaInputDTO {
 
-    @NotBlank
     private byte[] contenido;
 
-    @NotBlank
     private String nombreArchivo;
 }

@@ -29,7 +29,7 @@ public class Hecho {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "categoria_id")
-    private Categoria categoria;
+    private String categoria;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "ubicacion_id")

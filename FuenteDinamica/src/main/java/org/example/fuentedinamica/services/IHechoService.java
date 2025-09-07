@@ -11,5 +11,4 @@ public interface IHechoService {
     HechoOutputDTO create(UUID contribuyenteId, HechoInputDTO dto) throws Exception;
     List<HechoOutputDTO> findAll() throws Exception;
     HechoOutputDTO update(UUID id, UUID contribuyenteId, HechoInputDTO dto) throws Exception;
-
 }
