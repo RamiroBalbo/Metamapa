@@ -38,9 +38,9 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         );
 
         List<Hecho> hechos = new ArrayList<>();
-        if (hechosProxy != null) hechos.addAll(hechosProxy);
-        if (hechosDinamicos != null) hechos.addAll(hechosDinamicos);
-        if (hechosEstaticos != null) hechos.addAll(hechosEstaticos);
+        hechos.addAll(hechosProxy);
+        hechos.addAll(hechosDinamicos);
+        hechos.addAll(hechosEstaticos);
 
         return hechos;
     }

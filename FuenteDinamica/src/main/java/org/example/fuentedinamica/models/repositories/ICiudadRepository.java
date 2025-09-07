@@ -11,4 +11,6 @@ public interface ICiudadRepository extends JpaRepository <Ciudad, UUID>{
     boolean existsByNombre(String nombre);
 
     Ciudad findByNombre(String nombre);
+
+    Ciudad findByNombreAndMunicipio(String ciudad, UUID id);
 }

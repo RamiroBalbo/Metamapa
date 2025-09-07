@@ -8,6 +8,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface IUbicacionService {
+    void crearUbicacionFija(UbicacionInputDTO dto);
+
     UbicacionOutputDTO create(UbicacionInputDTO dto);
 
     UbicacionOutputDTO update(UUID id, UbicacionInputDTO dto);
