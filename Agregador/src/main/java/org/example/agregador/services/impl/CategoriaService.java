@@ -1,20 +1,27 @@
 package org.example.agregador.services.impl;
 
+import org.example.agregador.models.dtos.inputDTOs.CategoriaInputDTO;
+import org.example.agregador.models.dtos.outputDTOs.CategoriaOutputDTO;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.ICategoriaRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.ICategoriaService;
+import org.example.utils.MapperDTO.ModelMapperConfig;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
+
+@Import(ModelMapperConfig.class)
 
 @Service
 public class CategoriaService implements ICategoriaService {
+
+
 
     @Autowired
     private ICategoriaRepository categoriaRepository;
@@ -22,9 +29,22 @@ public class CategoriaService implements ICategoriaService {
     @Autowired
     private IHechoRepository hechoRepository;
 
+    @Autowired
+    private ModelMapper modelMapper;
 
-    public List<String> findAll() {
-        return categoriaRepository.findAll().stream().map(Categoria::getNombre).toList();
+
+    public List<CategoriaOutputDTO> findAll() {
+        List<Categoria> iterable = categoriaRepository.findAll();
+
+        List<CategoriaOutputDTO> aDevolver = new ArrayList<>();
+
+        iterable.forEach(cat -> aDevolver.add(modelMapper.map(cat, CategoriaOutputDTO.class)));
+
+        return aDevolver;
+    }
+
+    public void delete(UUID id) {
+        categoriaRepository.deleteById(id);
     }
 
 
@@ -44,19 +64,16 @@ public class CategoriaService implements ICategoriaService {
     }
 
     @Transactional
-    public void replaceCategoria(String nombreViejo, String nombreNuevo) {
-        if (Objects.equals(nombreViejo, nombreNuevo)) {
-            throw new IllegalArgumentException("No se puede cambiar una categoría a la misma que tiene.");
-        }
-        if (Objects.equals(nombreViejo, "") || Objects.equals(nombreNuevo, "")) {
+    public void replaceCategoria(CategoriaInputDTO vieja, CategoriaInputDTO nueva) {
+        if (Objects.equals(vieja.getNombre(), "") || Objects.equals(nueva.getNombre() , "")) {
             throw new IllegalArgumentException("Los nombres no pueden ser vacíos.");
         }
 
-        Categoria oldCategoria = categoriaRepository.findByNombre(nombreViejo);
-        Categoria newCategoria = categoriaRepository.findByNombre(nombreNuevo);
+        Optional<Categoria> oldCategoria = categoriaRepository.findById(vieja.getId());
+        Optional<Categoria> newCategoria = categoriaRepository.findById(nueva.getId());
 
         if (oldCategoria == null) {
-            throw new IllegalArgumentException("La categoría con nombre '" + nombreViejo + "' no existe.");
+            throw new IllegalArgumentException("La categoría con nombre '" + vieja + "' no existe.");
         }
         if (newCategoria == null) {
             throw new IllegalArgumentException("La categoría con nombre '" + nombreNuevo + "' no existe.");
