@@ -4,6 +4,7 @@ import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.ICategoriaRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
+import org.example.agregador.services.ICategoriaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,7 +13,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Service
-public class CategoriaService {
+public class CategoriaService implements ICategoriaService {
 
     @Autowired
     private ICategoriaRepository categoriaRepository;
