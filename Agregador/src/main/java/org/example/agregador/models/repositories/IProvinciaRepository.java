@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.UUID;
 
 @Repository
-public interface IProvinciaRepository extends JpaRepository <Provincia, UUID>{
+public interface IProvinciaRepository extends JpaRepository<Provincia, UUID> {
     Provincia findByNombre(String nombre);
 
     boolean existsByNombre(String nombre);

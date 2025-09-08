@@ -87,8 +87,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setTitulo(desastre.getTitulo());
         hecho.setDescripcion(desastre.getDescripcion());
         hecho.setCategoria(new Categoria(desastre.getCategoria()));
-        // TODO hecho.setUbicacion(ubicacionService.create(desastre));
-        //Ver que me llega desde proxy y fijarse si esta normalizado o no
+        hecho.setUbicacion(ubicacionService.create(desastre));
         hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setHechoDenunciado(false);

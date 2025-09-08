@@ -7,5 +7,5 @@ import org.springframework.stereotype.Repository;
 import java.util.UUID;
 
 @Repository
-public interface IUbicacionRepository extends JpaRepository <Ubicacion, UUID> {
+public interface IUbicacionRepository extends JpaRepository<Ubicacion, UUID> {
 }
