@@ -15,8 +15,7 @@ public class HechoOutputDTO {
     private String categoria;
     private LocalDate fechaDelAcontecimiento;
     private LocalDate fechaDeCarga;
-    private Double lat;
-    private Double lon;
+    private UbicacionOutputDTO ubicacionDTO;
     private UUID idContribuyente;
     private UUID idMultimedia;
 

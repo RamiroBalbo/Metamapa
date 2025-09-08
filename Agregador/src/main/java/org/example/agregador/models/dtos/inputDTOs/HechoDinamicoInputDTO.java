@@ -2,7 +2,6 @@ package org.example.agregador.models.dtos.inputDTOs;
 
 import lombok.Data;
 import lombok.Getter;
-import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -16,8 +15,7 @@ public class HechoDinamicoInputDTO {
     private String categoria;
     private LocalDate fechaDelAcontecimiento;
     private LocalDate fechaDeCarga;
-    private Double lat;
-    private Double lon;
+    private UbicacionInputDTO ubicacionDTO;
     private UUID idContribuyente;
     private UUID idMultimedia;
 

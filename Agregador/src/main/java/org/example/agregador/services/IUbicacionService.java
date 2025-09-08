@@ -1,0 +1,13 @@
+package org.example.agregador.services;
+
+import org.example.agregador.models.dtos.inputDTOs.UbicacionInputDTO;
+import org.example.agregador.models.entities.ubicacion.Ubicacion;
+
+import java.util.UUID;
+
+public interface IUbicacionService {
+
+    Ubicacion create(UbicacionInputDTO dto);
+
+    Ubicacion update(UUID id, UbicacionInputDTO dto);
+}

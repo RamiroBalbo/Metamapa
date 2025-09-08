@@ -2,7 +2,6 @@ package org.example.fuentedinamica.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
-import org.example.fuentedinamica.models.dtos.inputDTOs.UbicacionInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.UbicacionOutputDTO;

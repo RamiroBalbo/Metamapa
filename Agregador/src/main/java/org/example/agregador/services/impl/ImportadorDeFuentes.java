@@ -3,10 +3,13 @@ package org.example.agregador.services.impl;
 import org.example.agregador.models.dtos.inputDTOs.HechoProxyDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoDinamicoInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoInputDTO;
+import org.example.agregador.models.dtos.inputDTOs.UbicacionInputDTO;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
+import org.example.agregador.services.IUbicacionService;
 import org.example.agregador.services.IimportadorDeFuentes;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -17,6 +20,9 @@ import java.util.function.Function;
 
 @Service
 public class ImportadorDeFuentes implements IimportadorDeFuentes {
+
+    @Autowired
+    private IUbicacionService ubicacionService;
 
     public List<Hecho> traerHechosDeFuentes() {
         List<Hecho> hechosProxy = templateTraerHechosFuente(
@@ -66,8 +72,8 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setTitulo(hechoEstaticoInputDTO.getTitulo());
         hecho.setDescripcion(hechoEstaticoInputDTO.getDescripcion());
         hecho.setCategoria(new Categoria(hechoEstaticoInputDTO.getCategoria()));
-        hecho.getUbicacion().setLatitud(hechoEstaticoInputDTO.getLat());
-        hecho.getUbicacion().setLongitud(hechoEstaticoInputDTO.getLon());
+        // TODO hecho.setUbicacion(ubicacionService.create(hechoEstaticoInputDTO.getUbicacionDTO()));
+        //Ver que me llega desde estatico y fijarse si esta normalizado o no
         hecho.setFechaDelAcontecimiento(hechoEstaticoInputDTO.getFecha());
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setHechoDenunciado(false);
@@ -81,8 +87,8 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setTitulo(desastre.getTitulo());
         hecho.setDescripcion(desastre.getDescripcion());
         hecho.setCategoria(new Categoria(desastre.getCategoria()));
-        hecho.getUbicacion().setLatitud(desastre.getLatitud());
-        hecho.getUbicacion().setLongitud(desastre.getLongitud());
+        // TODO hecho.setUbicacion(ubicacionService.create(desastre));
+        //Ver que me llega desde proxy y fijarse si esta normalizado o no
         hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setHechoDenunciado(false);
@@ -97,8 +103,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setTitulo(hechoDinamicoInputDTO.getTitulo());
         hecho.setDescripcion(hechoDinamicoInputDTO.getDescripcion());
         hecho.setCategoria(new Categoria(hechoDinamicoInputDTO.getCategoria()));
-        hecho.getUbicacion().setLatitud(hechoDinamicoInputDTO.getLat());
-        hecho.getUbicacion().setLongitud(hechoDinamicoInputDTO.getLon());
+        hecho.setUbicacion(ubicacionService.create(hechoDinamicoInputDTO.getUbicacionDTO()));
         hecho.setFechaDelAcontecimiento(hechoDinamicoInputDTO.getFechaDelAcontecimiento());
         hecho.setFechaDeCarga(hechoDinamicoInputDTO.getFechaDeCarga());
         hecho.setId(hechoDinamicoInputDTO.getId());
