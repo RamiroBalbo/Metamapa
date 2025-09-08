@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 @Service
 public class CategoriaService implements ICategoriaService {
@@ -20,6 +21,17 @@ public class CategoriaService implements ICategoriaService {
 
     @Autowired
     private IHechoRepository hechoRepository;
+
+
+    public List<String> findAll() {
+        return categoriaRepository.findAll().stream().map(Categoria::getNombre).toList();
+    }
+
+
+    public String findById(UUID id) {
+        return categoriaRepository.findById(id).map(Categoria::getNombre)
+                .orElseThrow(() -> new IllegalArgumentException("No existe una categoría con id " + id));
+    }
 
 
     public Categoria create(String nombre) {
