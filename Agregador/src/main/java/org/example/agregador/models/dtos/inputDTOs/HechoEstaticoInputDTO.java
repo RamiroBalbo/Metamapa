@@ -11,8 +11,8 @@ public class HechoEstaticoInputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private Double lat;
-    private Double lon;
+    private Double latitud;
+    private Double longitud;
     private LocalDate fecha;
 
 }

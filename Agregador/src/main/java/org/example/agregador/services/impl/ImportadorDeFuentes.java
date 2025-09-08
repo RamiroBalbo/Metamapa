@@ -72,8 +72,10 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setTitulo(hechoEstaticoInputDTO.getTitulo());
         hecho.setDescripcion(hechoEstaticoInputDTO.getDescripcion());
         hecho.setCategoria(new Categoria(hechoEstaticoInputDTO.getCategoria()));
-        // TODO hecho.setUbicacion(ubicacionService.create(hechoEstaticoInputDTO.getUbicacionDTO()));
-        //Ver que me llega desde estatico y fijarse si esta normalizado o no
+
+        UbicacionInputDTO ubicacionDTO = new UbicacionInputDTO(hechoEstaticoInputDTO.getLatitud(), hechoEstaticoInputDTO.getLongitud());
+        hecho.setUbicacion(ubicacionService.create(ubicacionDTO));
+
         hecho.setFechaDelAcontecimiento(hechoEstaticoInputDTO.getFecha());
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setHechoDenunciado(false);
@@ -86,8 +88,11 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         Hecho hecho = new Hecho();
         hecho.setTitulo(desastre.getTitulo());
         hecho.setDescripcion(desastre.getDescripcion());
-        hecho.setCategoria(new Categoria(desastre.getCategoria()));
-        hecho.setUbicacion(ubicacionService.create(desastre));
+        hecho.setCategoria(new Categoria(desastre.getCategoria())); //TODO: crear service categoria y mandar el create (para los otros tamb)
+
+        UbicacionInputDTO ubicacionDTO = new UbicacionInputDTO(desastre.getLatitud(), desastre.getLongitud());
+        hecho.setUbicacion(ubicacionService.create(ubicacionDTO));
+
         hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
         hecho.setFechaDeCarga(LocalDate.now());
         hecho.setHechoDenunciado(false);
@@ -102,7 +107,9 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setTitulo(hechoDinamicoInputDTO.getTitulo());
         hecho.setDescripcion(hechoDinamicoInputDTO.getDescripcion());
         hecho.setCategoria(new Categoria(hechoDinamicoInputDTO.getCategoria()));
+
         hecho.setUbicacion(ubicacionService.create(hechoDinamicoInputDTO.getUbicacionDTO()));
+
         hecho.setFechaDelAcontecimiento(hechoDinamicoInputDTO.getFechaDelAcontecimiento());
         hecho.setFechaDeCarga(hechoDinamicoInputDTO.getFechaDeCarga());
         hecho.setId(hechoDinamicoInputDTO.getId());

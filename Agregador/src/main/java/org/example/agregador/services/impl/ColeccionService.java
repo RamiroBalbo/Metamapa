@@ -35,7 +35,7 @@ public class ColeccionService implements IColeccionService {
     @Autowired
     private ModelMapper modelMapper;
 
-    @Override
+
     public ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO) {
         Coleccion coleccion = new Coleccion(
                 coleccionInputDTO.getTituloColeccion(),
@@ -154,7 +154,7 @@ public class ColeccionService implements IColeccionService {
         coleccionRepository.deleteById(coleccionId);
     }
 
-    @Override
+
     public List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
                 orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
@@ -162,7 +162,7 @@ public class ColeccionService implements IColeccionService {
         return hechos.stream().map(h->modelMapper.map(h,HechoOutputDTO.class)).toList();
     }
 
-    @Override
+
     public List<HechoOutputDTO> navegacionCurada(UUID coleccionId){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
                 orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
@@ -180,7 +180,6 @@ public class ColeccionService implements IColeccionService {
     }
 
     //TODO: Unificar con Update
-    @Override
     public void modificarAlgoritmoDeConsenso(UUID coleccionId, AlgoritmoConsenso unAlgoritmo){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
                 orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
