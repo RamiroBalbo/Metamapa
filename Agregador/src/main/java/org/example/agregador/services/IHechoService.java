@@ -11,4 +11,5 @@ import java.util.function.Predicate;
 public interface IHechoService {
     HechoOutputDTO findById(UUID id);
     List<HechoOutputDTO> findAll();
+    List<HechoOutputDTO> buscarPorTexto(String texto);
 }

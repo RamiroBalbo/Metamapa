@@ -47,4 +47,9 @@ public class HechoService implements IHechoService {
         List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
         return hechos.stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
     }
+
+    @Override
+    public List<HechoOutputDTO> buscarPorTexto(String texto) {
+        return hechoRepository.buscarPorTexto(texto).stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
+    }
 }

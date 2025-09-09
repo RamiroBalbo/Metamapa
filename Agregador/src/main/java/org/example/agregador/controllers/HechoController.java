@@ -29,5 +29,6 @@ public class HechoController {
         return hechoService.findById(id);
     }
 
-
+    @GetMapping("/search")
+    public List<HechoOutputDTO> searchHechos(@RequestParam String query) { return hechoService.buscarPorTexto(query); }
 }
