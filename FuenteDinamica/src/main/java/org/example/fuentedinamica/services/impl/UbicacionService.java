@@ -42,48 +42,6 @@ public class UbicacionService implements IUbicacionService {
     @Autowired
     private IMunicipioRepository municipioRepository;
 
-    public void crearUbicacionFija(UbicacionInputDTO dto) {
-
-        Provincia provincia;
-        if (provinciaRepository.existsByNombre(dto.getProvincia())) {
-            provincia = provinciaRepository.findByNombre(dto.getProvincia());
-        } else {
-            provincia = new Provincia();
-            provincia.setNombre(dto.getProvincia());
-            provincia = provinciaRepository.save(provincia);
-        }
-
-
-        Municipio municipio = null;
-        if (dto.getMunicipio() != null) {
-            municipio = municipioRepository.findByNombreAndProvincia_Codprovincia(
-                    dto.getMunicipio(),
-                    provincia.getCodprovincia()
-            );
-
-            if (municipio == null) {
-                municipio = new Municipio();
-                municipio.setNombre(dto.getMunicipio());
-                municipio.setProvincia(provincia);
-                municipio = municipioRepository.save(municipio);
-            }
-        }
-
-        if (dto.getCiudad() != null && municipio != null) {
-            Ciudad ciudad = ciudadRepository.findByNombreAndMunicipio(
-                    dto.getCiudad(),
-                    municipio.getId()
-            );
-
-            if (ciudad == null) {
-                ciudad = new Ciudad();
-                ciudad.setNombre(dto.getCiudad());
-                ciudad.setMunicipio(municipio);
-                ciudadRepository.save(ciudad);
-            }
-        }
-    }
-
     public UbicacionOutputDTO create(UbicacionInputDTO dto) {
 
             
@@ -124,44 +82,6 @@ public class UbicacionService implements IUbicacionService {
         
         Ubicacion savedUbicacion = ubicacionRepository.save(ubicacion);
         return modelDTO.map(savedUbicacion, UbicacionOutputDTO.class);
-    }
-
-
-    @Override
-    public UbicacionOutputDTO update(UUID id, UbicacionInputDTO dto) {
-
-        Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(id);
-        Ubicacion ubicacion = ubicacionOpt.orElseThrow(() ->
-                new NotFoundException("No se encontró la ubicación con ID " + id));
-
-        if (dto.getAltura() != null) ubicacion.setAltura(dto.getAltura());
-        if (dto.getLatitud() != null) ubicacion.setLatitud(dto.getLatitud());
-        if (dto.getCalle() != null) ubicacion.setCalle(dto.getCalle());
-        if (dto.getLongitud() != null) ubicacion.setLongitud(dto.getLongitud());
-
-        if (dto.getProvincia() != null) {
-            if (!provinciaRepository.existsByNombre(dto.getProvincia())) {
-                throw new NotFoundException("No se encontró la provincia: " + dto.getProvincia());
-            }
-            ubicacion.setProvincia(provinciaRepository.findByNombre(dto.getProvincia()));
-        }
-
-        if (dto.getMunicipio() != null) {
-            if (!municipioRepository.existsByNombre(dto.getMunicipio())) {
-                throw new NotFoundException("No se encontró el municipio: " + dto.getMunicipio());
-            }
-            ubicacion.setMunicipio(municipioRepository.findByNombre(dto.getMunicipio()));
-        }
-
-        if (dto.getCiudad() != null) {
-            if (!ciudadRepository.existsByNombre(dto.getCiudad())) {
-                throw new NotFoundException("No se encontró la ciudad: " + dto.getCiudad());
-            }
-            ubicacion.setCiudad(ciudadRepository.findByNombre(dto.getCiudad()));
-        }
-    
-        Ubicacion ubicacionActualizada = ubicacionRepository.save(ubicacion);
-        return modelDTO.map(ubicacionActualizada, UbicacionOutputDTO.class);
     }
 
 }

@@ -9,5 +9,7 @@ public interface IUbicacionService {
 
     Ubicacion create(UbicacionInputDTO dto);
 
+    void crearUbicacionFija(UbicacionInputDTO dto);
+
     Ubicacion update(UUID id, UbicacionInputDTO dto);
 }

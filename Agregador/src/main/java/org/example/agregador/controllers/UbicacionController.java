@@ -1,7 +1,7 @@
-package org.example.fuentedinamica.controllers;
+package org.example.agregador.controllers;
 
-import org.example.fuentedinamica.models.dtos.inputDTOs.UbicacionInputDTO;
-import org.example.fuentedinamica.services.impl.UbicacionService;
+import org.example.agregador.models.dtos.inputDTOs.UbicacionInputDTO;
+import org.example.agregador.services.impl.UbicacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;

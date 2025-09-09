@@ -1,6 +1,11 @@
 package org.example.agregador.services.impl;
 
+import org.example.agregador.models.dtos.inputDTOs.HechoDinamicoInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.UbicacionInputDTO;
+import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.ubicacion.Ciudad;
+import org.example.agregador.models.entities.ubicacion.Municipio;
+import org.example.agregador.models.entities.ubicacion.Provincia;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.ICiudadRepository;
 import org.example.agregador.models.repositories.IMunicipioRepository;
@@ -14,9 +19,13 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 
 @Import(ModelMapperConfig.class)
 
@@ -36,6 +45,48 @@ public class UbicacionService implements IUbicacionService {
 
     @Autowired
     private IMunicipioRepository municipioRepository;
+
+    public void crearUbicacionFija(UbicacionInputDTO dto) {
+
+        Provincia provincia;
+        if (provinciaRepository.existsByNombre(dto.getProvincia())) {
+            provincia = provinciaRepository.findByNombre(dto.getProvincia());
+        } else {
+            provincia = new Provincia();
+            provincia.setNombre(dto.getProvincia());
+            provincia = provinciaRepository.save(provincia);
+        }
+
+
+        Municipio municipio = null;
+        if (dto.getMunicipio() != null) {
+            municipio = municipioRepository.findByNombreAndProvincia_Codprovincia(
+                    dto.getMunicipio(),
+                    provincia.getCodprovincia()
+            );
+
+            if (municipio == null) {
+                municipio = new Municipio();
+                municipio.setNombre(dto.getMunicipio());
+                municipio.setProvincia(provincia);
+                municipio = municipioRepository.save(municipio);
+            }
+        }
+
+        if (dto.getCiudad() != null && municipio != null) {
+            Ciudad ciudad = ciudadRepository.findByNombreAndMunicipio(
+                    dto.getCiudad(),
+                    municipio.getId()
+            );
+
+            if (ciudad == null) {
+                ciudad = new Ciudad();
+                ciudad.setNombre(dto.getCiudad());
+                ciudad.setMunicipio(municipio);
+                ciudadRepository.save(ciudad);
+            }
+        }
+    }
 
     @Override
     public Ubicacion create(UbicacionInputDTO dto) {

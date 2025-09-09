@@ -9,4 +9,5 @@ import java.util.UUID;
 @Repository
 public interface ICategoriaRepository extends JpaRepository<Categoria, UUID> {
 
+    boolean findByTitulo(String titulo);
 }
