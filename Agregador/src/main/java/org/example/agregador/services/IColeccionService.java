@@ -5,7 +5,7 @@ import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.filtro.Filtro;
-import org.example.agregador.strategies.AlgoritmoConsenso;
+import org.example.agregador.strategies.IAlgoritmoConsenso;
 
 import java.util.List;
 import java.util.UUID;
@@ -26,7 +26,7 @@ public interface IColeccionService {
     void update(UUID coleccionId, String titulo, String descripcion);
     void deleteColeccionById(UUID id);
 
-    void modificarAlgoritmoDeConsenso(UUID coleccionId, AlgoritmoConsenso unAlgoritmo);
+    void modificarAlgoritmoDeConsenso(UUID coleccionId, IAlgoritmoConsenso unAlgoritmo);
 
     List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId);
     List<HechoOutputDTO> navegacionCurada(UUID coleccionId);

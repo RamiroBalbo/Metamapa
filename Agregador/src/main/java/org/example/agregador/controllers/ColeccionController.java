@@ -10,13 +10,13 @@ import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.entities.filtro.*;
 import org.example.agregador.services.IColeccionService;
-import org.example.agregador.strategies.AlgoritmoConsenso;
+import org.example.agregador.strategies.IAlgoritmoConsenso;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -113,7 +113,7 @@ public class ColeccionController {
                                                    @RequestParam(required = false) Origen origen,
                                                    @RequestParam(required = false) String categoria,
                                                    @RequestParam(required = false) String etiqueta,
-                                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaDeAcontecimiento
+                                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeAcontecimiento
     ) {
         List<Filtro> filtros = Stream.of(
                 FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_TITULO, titulo),
@@ -130,7 +130,7 @@ public class ColeccionController {
     @Tag(name = "private")
     @Operation(summary = "Modificar el algoritmo de consenso de una colección")
     public ResponseEntity<Void> modificarAlgoritmoDeConsenso(@PathVariable UUID coleccionId,
-                                                             @RequestParam(value = "algoritmo") AlgoritmoConsenso algoritmo){
+                                                             @RequestParam(value = "algoritmo") IAlgoritmoConsenso algoritmo){
         coleccionService.modificarAlgoritmoDeConsenso(coleccionId,algoritmo);
         return ResponseEntity.ok().build();
     }

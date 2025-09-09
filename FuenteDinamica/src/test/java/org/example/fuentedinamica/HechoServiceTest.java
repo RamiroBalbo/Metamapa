@@ -18,7 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -66,7 +66,7 @@ public class HechoServiceTest {
         inputDTO.setTitulo("Quema de arboles en el Amazona");
         inputDTO.setDescripcion("Se perdieron 5000 hectáreas");
         inputDTO.setCategoria("Incendio");
-        LocalDate fechaAcontecimiento = LocalDate.of(2024, 6, 21);
+        ZonedDateTime fechaAcontecimiento = ZonedDateTime.of(2024, 6, 21);
         inputDTO.setFechaDelAcontecimiento(fechaAcontecimiento);
         inputDTO.setLat(5.0);
         inputDTO.setLon(5.0);
@@ -88,7 +88,7 @@ public class HechoServiceTest {
         assertEquals(5.0, saved.getLat());
         assertEquals(5.0, saved.getLon());
         assertEquals(fechaAcontecimiento, saved.getFechaDelAcontecimiento());
-        assertEquals(LocalDate.now(), saved.getFechaDeCarga());
+        assertEquals(ZonedDateTime.now(ZoneId.of("UTC")), saved.getFechaDeCarga());
         assertFalse(saved.getConsultado());
         assertSame(mockContribuyente, saved.getContribuyente());
         assertNull(saved.getMultimedia());

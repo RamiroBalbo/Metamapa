@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.example.fuentedinamica.models.entities.enums.Rol;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.UUID;
 
 @Getter
@@ -24,7 +24,7 @@ public class Persona {
     private String apellido;
 
     @Column(name = "fechaNacimiento", nullable = false)
-    private LocalDate fechaNacimiento;
+    private ZonedDateTime fechaNacimiento;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "rol", nullable = false)

@@ -10,7 +10,7 @@ import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
-import org.example.agregador.strategies.AlgoritmoConsenso;
+import org.example.agregador.strategies.IAlgoritmoConsenso;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
@@ -180,7 +180,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     //TODO: Unificar con Update
-    public void modificarAlgoritmoDeConsenso(UUID coleccionId, AlgoritmoConsenso unAlgoritmo){
+    public void modificarAlgoritmoDeConsenso(UUID coleccionId, IAlgoritmoConsenso unAlgoritmo){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
                 orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
         unaColeccion.setUnAlgoritmo(unAlgoritmo);

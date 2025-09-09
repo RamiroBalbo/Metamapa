@@ -3,7 +3,7 @@ package org.example.agregador.models.dtos.outputDTOs;
 import lombok.Data;
 import lombok.Setter;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.UUID;
 
 @Data
@@ -12,5 +12,5 @@ public class ContribuyenteOutputDTO {
     private UUID id;
     private String nombre;
     private String apellido;
-    private LocalDate fechaNacimiento;
+    private ZonedDateTime fechaNacimiento;
 }

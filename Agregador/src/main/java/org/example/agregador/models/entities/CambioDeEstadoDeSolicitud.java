@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.example.agregador.models.entities.Personas.Persona;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.UUID;
 
 @Getter
@@ -17,7 +17,7 @@ public class CambioDeEstadoDeSolicitud {
 
     //TODO:REVISAR SI LA ID SE SETEA EN SERVICE
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private UUID id;
 
     @Column(name = "EstadoActual", nullable = false)
@@ -29,7 +29,7 @@ public class CambioDeEstadoDeSolicitud {
     private Persona administrador;
 
     @Column(name = "FechaResolucion", nullable = true)
-    private LocalDate fechaResolucion;
+    private ZonedDateTime fechaResolucion;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "solicitud_id", nullable = false)
@@ -37,7 +37,7 @@ public class CambioDeEstadoDeSolicitud {
 
     public CambioDeEstadoDeSolicitud(Estado estadoActual, Persona administrador, Solicitud solicitud) {
         this.estadoActual = estadoActual;
-        this.fechaResolucion = LocalDate.now();
+        this.fechaResolucion = ZonedDateTime.now(ZoneId.of("UTC"));
         this.administrador = administrador;
         this.solicitud = solicitud;
     }

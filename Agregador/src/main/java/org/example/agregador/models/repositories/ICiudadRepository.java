@@ -12,5 +12,5 @@ public interface ICiudadRepository extends JpaRepository <Ciudad, UUID>{
 
     Ciudad findByNombre(String nombre);
 
-    Ciudad findByNombreAndMunicipio(String ciudad, UUID id);
+    Ciudad findByNombreAndMunicipio_Id(String ciudad, UUID municipioId);
 }

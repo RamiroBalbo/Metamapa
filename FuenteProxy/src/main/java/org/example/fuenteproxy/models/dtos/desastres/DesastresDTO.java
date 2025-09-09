@@ -2,7 +2,7 @@ package org.example.fuenteproxy.models.dtos.desastres;
 
 import lombok.Getter;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 
 @Getter
 public class DesastresDTO {
@@ -12,6 +12,6 @@ public class DesastresDTO {
     String categoria;
     Double latitud;
     Double longitud;
-    LocalDate fecha_hecho;
+    ZonedDateTime fecha_hecho;
 
 }

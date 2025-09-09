@@ -26,7 +26,7 @@ import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.web.reactive.function.client.WebClient;
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.example.agregador.schedulers.HechoScheduler;
@@ -89,13 +89,13 @@ class HechoServiceTest {
     @BeforeEach
     void setUp() {
         h1 = new Hecho(null, Origen.proxy, List.of("tag1"), "titulo", "desc", "categoria",
-                10.0, 10.0, LocalDate.of(2025, 5, 28));
+                10.0, 10.0, ZonedDateTime.of(2025, 5, 28));
         h2 = new Hecho(null, Origen.dataSet, List.of("tag1"), "titulo", "desc", "categoria",
-                10.0, 10.0, LocalDate.of(2025, 5, 28));
+                10.0, 10.0, ZonedDateTime.of(2025, 5, 28));
         h3 = new Hecho(null, Origen.contribuyente, List.of("tag1"), "titulo", "desc", "categoria",
-                10.0, 10.0, LocalDate.of(2025, 5, 28));
+                10.0, 10.0, ZonedDateTime.of(2025, 5, 28));
         h4 = new Hecho(null, Origen.proxy, List.of("tag1"), "titulo", "otra desc", "categoria",
-                10.0, 10.0, LocalDate.of(2025, 5, 28));
+                10.0, 10.0, ZonedDateTime.of(2025, 5, 28));
     }
 
     @Test
@@ -107,7 +107,7 @@ class HechoServiceTest {
         desastreDTO.setCategoria("Categoria1");
         desastreDTO.setLatitud(10.0);
         desastreDTO.setLongitud(10.0);
-        desastreDTO.setFecha_hecho(LocalDate.of(2025, 5, 28));
+        desastreDTO.setFecha_hecho(ZonedDateTime.of(2025, 5, 28));
         Hecho hechoProxy = modelMapper.map(desastreDTO, Hecho.class);
         hechoProxy.setOrigen(Origen.proxy);
         List<Hecho> desastres = List.of(hechoProxy);
@@ -118,8 +118,8 @@ class HechoServiceTest {
         dinamicoDTO.setCategoria("Categoria2");
         dinamicoDTO.setLat(10.0);
         dinamicoDTO.setLon(10.0);
-        dinamicoDTO.setFechaDelAcontecimiento(LocalDate.of(2025, 5, 28));
-        dinamicoDTO.setFechaDeCarga(LocalDate.of(2025, 5, 28));
+        dinamicoDTO.setFechaDelAcontecimiento(ZonedDateTime.of(2025, 5, 28));
+        dinamicoDTO.setFechaDeCarga(ZonedDateTime.of(2025, 5, 28));
         Hecho hechoDinamico = modelMapper.map(dinamicoDTO, Hecho.class);
         hechoDinamico.setOrigen(Origen.dataSet);
         List<Hecho> dinamicos = List.of(hechoDinamico);
@@ -130,7 +130,7 @@ class HechoServiceTest {
         estaticoDTO.setCategoria("Categoria3");
         estaticoDTO.setLat(10.0);
         estaticoDTO.setLon(10.0);
-        estaticoDTO.setFecha(LocalDate.of(2025, 5, 28));
+        estaticoDTO.setFecha(ZonedDateTime.of(2025, 5, 28));
         Hecho hechoEstatico = modelMapper.map(estaticoDTO, Hecho.class);
         hechoEstatico.setOrigen(Origen.contribuyente);
         List<Hecho> estaticos = List.of(hechoEstatico);

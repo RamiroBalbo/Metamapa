@@ -1,15 +1,12 @@
 package org.example.fuenteproxy.models.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.UUID;
 
 @Entity
@@ -20,6 +17,7 @@ import java.util.UUID;
 @Table(name="Hechos")
 public class Hecho {
     @Id
+    @GeneratedValue(strategy= GenerationType.AUTO)
     private UUID id;
 
     @Column(name="titulo", nullable = false)
@@ -28,7 +26,7 @@ public class Hecho {
     @Column(name="Descripcion", nullable = false)
     private String descripcion;
 
-    @Column(name="Cateoria", nullable = false)
+    @Column(name="Categoria", nullable = false)
     private String categoria;
 
     @Column(name="Latitud", nullable = false)
@@ -38,6 +36,6 @@ public class Hecho {
     private Double lon;
 
     @Column(name="Fecha", nullable = false)
-    private LocalDate fecha;
+    private ZonedDateTime fecha;
 
 }

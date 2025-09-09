@@ -8,7 +8,7 @@ import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.entities.Personas.Persona;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
@@ -22,7 +22,7 @@ public class Hecho {
     private static final long DIAS_PARA_MODIFICAR = 7;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -52,10 +52,10 @@ public class Hecho {
     private Ubicacion ubicacion;
 
     @Column(name = "Fecha Acontecimiento", nullable = true)
-    private LocalDate fechaDelAcontecimiento;
+    private ZonedDateTime fechaDelAcontecimiento;
 
     @Column(name = "Fecha de Carga", nullable = true)
-    private LocalDate fechaDeCarga;
+    private ZonedDateTime fechaDeCarga;
 
     @Column(name = "Denunciado", nullable = true)
     private Boolean hechoDenunciado;
@@ -64,7 +64,7 @@ public class Hecho {
     private Set<AlgoritmoDeConsenso> algoritmosDeConsenso = new HashSet<>();
 
     public Boolean esValidoModificarlo() {
-        long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, LocalDate.now());
+        long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, ZonedDateTime.now(ZoneId.of("UTC")));
         return diasPasados <= DIAS_PARA_MODIFICAR;
     }
 
@@ -90,7 +90,7 @@ public class Hecho {
 
     public Hecho(Persona contribuyente, Origen origen, List<String> etiquetas, String titulo,
                  String descripcion, String categoria, Ubicacion ubicacion,
-                 LocalDate fechaDelAcontecimiento) {
+                 ZonedDateTime fechaDelAcontecimiento) {
 
         this.contribuyente = contribuyente;
         this.origen = origen;
@@ -100,7 +100,7 @@ public class Hecho {
         this.categoria = new Categoria(categoria);
         this.ubicacion = ubicacion;
         this.fechaDelAcontecimiento = fechaDelAcontecimiento;
-        this.fechaDeCarga = LocalDate.now();
+        this.fechaDeCarga = ZonedDateTime.now(ZoneId.of("UTC"));
         this.hechoDenunciado = false;
     }
 

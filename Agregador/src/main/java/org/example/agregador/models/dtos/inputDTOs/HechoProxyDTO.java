@@ -3,7 +3,7 @@ package org.example.agregador.models.dtos.inputDTOs;
 import lombok.Data;
 import lombok.Getter;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 
 @Data
 @Getter
@@ -13,6 +13,6 @@ public class HechoProxyDTO {
     String categoria;
     Double latitud;
     Double longitud;
-    LocalDate fecha_hecho;
+    ZonedDateTime fecha_hecho;
 
 }

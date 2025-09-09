@@ -13,8 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import static org.example.agregador.models.consenso.AlgoritmoDeConsenso.mayoriaSimple;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -24,7 +22,7 @@ public class Coleccion {
 
     //TODO:VER CUANDO SE SETEA LA ID EN SERVICE
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private UUID id;
 
     @Column(name = "Titulo", nullable = false)

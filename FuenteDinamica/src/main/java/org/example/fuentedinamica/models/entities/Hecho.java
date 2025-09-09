@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
@@ -36,10 +36,10 @@ public class Hecho {
     private Ubicacion ubicacion;
 
     @Column(name = "fechaDelAconetecimiento", nullable = false)
-    private LocalDate fechaDelAcontecimiento;
+    private ZonedDateTime fechaDelAcontecimiento;
 
     @Column(name = "fechaDeCarga", nullable = false)
-    private LocalDate fechaDeCarga;
+    private ZonedDateTime fechaDeCarga;
 
     @Column(name = "hechoConsultado", nullable = false)
     private Boolean consultado;
@@ -57,7 +57,7 @@ public class Hecho {
     }
 
     public Boolean modificacionPermitida() {
-        LocalDate hoy = LocalDate.now();
+        ZonedDateTime hoy = ZonedDateTime.now(ZoneId.of("UTC"));
         long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, hoy);
 
         return diasPasados <= DIAS_PARA_MODIFICAR;
