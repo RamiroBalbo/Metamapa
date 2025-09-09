@@ -14,7 +14,6 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/categorias")
-@Tag(name = "Categorías", description = "API para la gestión de categorías")
 public class CategoriaController {
 
     @Autowired
