@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.example.agregador.models.entities.Personas.Persona;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 @Getter
@@ -29,7 +29,7 @@ public class CambioDeEstadoDeSolicitud {
     private Persona administrador;
 
     @Column(name = "FechaResolucion", nullable = true)
-    private LocalDate fechaResolucion;
+    private ZonedDateTime fechaResolucion;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "solicitud_id", nullable = false)
@@ -37,7 +37,7 @@ public class CambioDeEstadoDeSolicitud {
 
     public CambioDeEstadoDeSolicitud(Estado estadoActual, Persona administrador, Solicitud solicitud) {
         this.estadoActual = estadoActual;
-        this.fechaResolucion = LocalDate.now();
+        this.fechaResolucion = ZonedDateTime.now();
         this.administrador = administrador;
         this.solicitud = solicitud;
     }

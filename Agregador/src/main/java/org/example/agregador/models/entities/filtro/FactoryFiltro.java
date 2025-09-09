@@ -8,7 +8,7 @@ import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFe
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFechaDeCarga;
 import org.modelmapper.ModelMapper;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 

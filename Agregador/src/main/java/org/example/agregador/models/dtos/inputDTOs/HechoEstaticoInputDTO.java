@@ -2,7 +2,7 @@ package org.example.agregador.models.dtos.inputDTOs;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 
 @Getter
 @Setter
@@ -13,6 +13,6 @@ public class HechoEstaticoInputDTO {
     private String categoria;
     private Double latitud;
     private Double longitud;
-    private LocalDate fecha;
+    private ZonedDateTime fecha;
 
 }

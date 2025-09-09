@@ -6,7 +6,7 @@ package org.example.agregador.models.entities;
     import lombok.Setter;
     import org.example.agregador.models.entities.Personas.Persona;
 
-    import java.time.LocalDate;
+    import java.time.ZonedDateTime;
     import java.util.UUID;
 
     @Getter
@@ -40,7 +40,7 @@ package org.example.agregador.models.entities;
         private Persona persona;
 
         @Column(name = "FechaResolucion", nullable = true)
-        private LocalDate fechaResolucion;
+        private ZonedDateTime fechaResolucion;
 
         public Boolean descripcionValida() {
             return descripcion.length() <= MAX_CARACTERES_DESCRIPCION;

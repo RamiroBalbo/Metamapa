@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 
@@ -28,7 +28,7 @@ public class Persona {
     private String apellido;
 
     @Column(name = "FechaNacimiento")
-    private LocalDate fechaNacimiento;
+    private ZonedDateTime fechaNacimiento;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "Rol")
@@ -39,7 +39,7 @@ public class Persona {
         this.apellido = args.length > 0 ? args[0] : null;
 
         if (args.length > 1) {
-            this.fechaNacimiento = LocalDate.ofEpochDay(Long.parseLong(args[1]));
+            this.fechaNacimiento = ZonedDateTime.ofEpochDay(Long.parseLong(args[1]));
         }
     }
 }

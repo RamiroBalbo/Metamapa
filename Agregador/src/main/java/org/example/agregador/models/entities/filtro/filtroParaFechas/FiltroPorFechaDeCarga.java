@@ -5,13 +5,13 @@ import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.entities.filtro.TipoFiltro;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 
 @Getter
 public class FiltroPorFechaDeCarga extends Filtro {
-    private LocalDate fecha;
+    private ZonedDateTime fecha;
 
-    public FiltroPorFechaDeCarga(LocalDate fecha) {
+    public FiltroPorFechaDeCarga(ZonedDateTime fecha) {
         super(TipoFiltro.FILTRO_POR_FECHA_DE_CARGA);
         this.fecha = fecha;
     }

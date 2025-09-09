@@ -4,7 +4,7 @@ import lombok.Data;
 import lombok.Setter;
 import org.example.agregador.models.entities.Origen;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 @Data
@@ -14,8 +14,8 @@ public class HechoOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private LocalDate fechaDelAcontecimiento;
-    private LocalDate fechaDeCarga;
+    private ZonedDateTime fechaDelAcontecimiento;
+    private ZonedDateTime fechaDeCarga;
     private Double lat;
     private Double lon;
     private Origen origen;

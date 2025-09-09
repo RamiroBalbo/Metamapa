@@ -4,13 +4,13 @@ import lombok.Getter;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.filtro.Filtro;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 
 @Getter
 public class FiltroPorFechaDeAcontecimiento extends Filtro {
-    private LocalDate fecha;
+    private ZonedDateTime fecha;
 
-    public FiltroPorFechaDeAcontecimiento(LocalDate fecha) {
+    public FiltroPorFechaDeAcontecimiento(ZonedDateTime fecha) {
         this.fecha = fecha;
     }
 

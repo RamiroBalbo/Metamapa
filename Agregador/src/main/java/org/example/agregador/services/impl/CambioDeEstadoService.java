@@ -22,7 +22,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 @Import(ModelMapperConfig.class)
@@ -48,7 +48,7 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
 
 
         solicitud.setEstado(cambioDTO.getEstado());
-        solicitud.setFechaResolucion(LocalDate.now());
+        solicitud.setFechaResolucion(ZonedDateTime.now());
         solicitudRepository.save(solicitud);
 
         CambioDeEstadoDeSolicitud cambio = modelMapper.map(cambioDTO, CambioDeEstadoDeSolicitud.class);

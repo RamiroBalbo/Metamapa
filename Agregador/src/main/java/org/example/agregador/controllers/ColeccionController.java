@@ -16,7 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -113,7 +113,7 @@ public class ColeccionController {
                                                    @RequestParam(required = false) Origen origen,
                                                    @RequestParam(required = false) String categoria,
                                                    @RequestParam(required = false) String etiqueta,
-                                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaDeAcontecimiento
+                                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeAcontecimiento
     ) {
         List<Filtro> filtros = Stream.of(
                 FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_TITULO, titulo),
