@@ -26,8 +26,10 @@ public class CategoriaController {
     }
 
     @GetMapping("/{id}")
-    public CategoriaOutputDTO getCategoriaById(@PathVariable UUID id) {
-        return categoriaService.findById(id);
+    public ResponseEntity<CategoriaOutputDTO> getCategoriaById(@PathVariable UUID id) {
+        CategoriaOutputDTO categoria = categoriaService.findById(id);
+        return ResponseEntity.status(200).body(categoria);
+
     }
 
     @PostMapping
@@ -38,7 +40,7 @@ public class CategoriaController {
 
 
     @PutMapping("/replace")
-    public ResponseEntity<Void> replaceCategoria(@RequestParam CategoriaInputDTO vieja, @RequestParam CategoriaInputDTO nueva) {
+    public ResponseEntity<Void> replaceCategoria(@RequestBody CategoriaInputDTO vieja, @RequestBody CategoriaInputDTO nueva) {
         categoriaService.replaceCategoria(vieja, nueva);
 
         return ResponseEntity.status(204).build();

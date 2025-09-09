@@ -58,6 +58,10 @@ public class CategoriaService implements ICategoriaService {
 
 
     public CategoriaOutputDTO create(String nombre) {
+        if (StringUtils.isBlank(nombre)) {
+            throw new IllegalArgumentException("No se puede crear una categoria a partir de un nombre vacio");
+        }
+
         if (categoriaRepository.findByNombre(nombre) != null) {
             throw new IllegalArgumentException("Ya existe una categoría con nombre '" + nombre + "'.");
         }
@@ -83,7 +87,7 @@ public class CategoriaService implements ICategoriaService {
         List<Hecho> hechos = hechoRepository.findByCategoria(oldCategoria);
         for (Hecho hecho : hechos) {
             hecho.setCategoria(newCategoria);
-            hechoRepository.save(hecho);
+            hechoRepository.save(hecho);    //TODO: hacer esto con la query de CATREPO
         }
         categoriaRepository.delete(oldCategoria);
     }
