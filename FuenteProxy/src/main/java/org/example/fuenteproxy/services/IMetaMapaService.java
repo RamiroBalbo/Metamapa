@@ -5,7 +5,7 @@ import org.example.fuenteproxy.models.dtos.metaMapa.HechoInputDTO;
 import org.example.fuenteproxy.models.entities.Hecho;
 import reactor.core.publisher.Flux;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
 
 public interface IMetaMapaService {

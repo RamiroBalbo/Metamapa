@@ -8,7 +8,7 @@ import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.entities.Personas.Persona;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
@@ -64,7 +64,7 @@ public class Hecho {
     private Set<AlgoritmoDeConsenso> algoritmosDeConsenso = new HashSet<>();
 
     public Boolean esValidoModificarlo() {
-        long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, ZonedDateTime.now());
+        long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, ZonedDateTime.now(ZoneId.of("UTC")));
         return diasPasados <= DIAS_PARA_MODIFICAR;
     }
 
@@ -100,7 +100,7 @@ public class Hecho {
         this.categoria = new Categoria(categoria);
         this.ubicacion = ubicacion;
         this.fechaDelAcontecimiento = fechaDelAcontecimiento;
-        this.fechaDeCarga = ZonedDateTime.now();
+        this.fechaDeCarga = ZonedDateTime.now(ZoneId.of("UTC"));
         this.hechoDenunciado = false;
     }
 

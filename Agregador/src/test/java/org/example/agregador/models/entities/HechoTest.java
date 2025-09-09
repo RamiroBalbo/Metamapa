@@ -6,7 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -41,7 +41,7 @@ class HechoTest {
     @Test
     void testEsValidoModificarlo_trueCuandoEstaDentroDe7Dias() {
         Hecho hecho = hechoBase();
-        hecho.setFechaDeCarga(ZonedDateTime.now().minusDays(3));
+        hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")).minusDays(3));
 
         assertTrue(hecho.esValidoModificarlo());
     }
@@ -49,7 +49,7 @@ class HechoTest {
     @Test
     void testEsValidoModificarlo_falseCuandoPasanMasDe7Dias() {
         Hecho hecho = hechoBase();
-        hecho.setFechaDeCarga(ZonedDateTime.now().minusDays(8));
+        hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")).minusDays(8));
 
         assertFalse(hecho.esValidoModificarlo());
     }
@@ -96,7 +96,7 @@ class HechoTest {
         assertEquals(-34.6037, hecho.getLat());
         assertEquals(-58.3816, hecho.getLon());
         assertEquals(fecha, hecho.getFechaDelAcontecimiento());
-        assertEquals(ZonedDateTime.now(), hecho.getFechaDeCarga());
+        assertEquals(ZonedDateTime.now(ZoneId.of("UTC")), hecho.getFechaDeCarga());
         assertFalse(hecho.getHechoDenunciado());
     }
 

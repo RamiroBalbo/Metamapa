@@ -5,7 +5,7 @@ import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.entities.filtro.TipoFiltro;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 
 @Getter
 public class FiltroEntreFechas extends Filtro {

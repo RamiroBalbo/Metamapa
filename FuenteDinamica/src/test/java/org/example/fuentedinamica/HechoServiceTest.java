@@ -18,7 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -88,7 +88,7 @@ public class HechoServiceTest {
         assertEquals(5.0, saved.getLat());
         assertEquals(5.0, saved.getLon());
         assertEquals(fechaAcontecimiento, saved.getFechaDelAcontecimiento());
-        assertEquals(ZonedDateTime.now(), saved.getFechaDeCarga());
+        assertEquals(ZonedDateTime.now(ZoneId.of("UTC")), saved.getFechaDeCarga());
         assertFalse(saved.getConsultado());
         assertSame(mockContribuyente, saved.getContribuyente());
         assertNull(saved.getMultimedia());

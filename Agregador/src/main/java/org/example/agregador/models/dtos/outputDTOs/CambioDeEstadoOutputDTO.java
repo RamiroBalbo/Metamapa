@@ -4,7 +4,7 @@ import lombok.Data;
 import lombok.Setter;
 import org.example.agregador.models.entities.Estado;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.UUID;
 
 @Data

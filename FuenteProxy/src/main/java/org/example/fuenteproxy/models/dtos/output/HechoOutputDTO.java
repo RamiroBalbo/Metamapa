@@ -3,7 +3,7 @@ package org.example.fuenteproxy.models.dtos.output;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 
 @Getter
 @Setter

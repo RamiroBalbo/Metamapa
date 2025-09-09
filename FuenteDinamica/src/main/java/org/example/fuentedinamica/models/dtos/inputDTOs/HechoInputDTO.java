@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.example.fuentedinamica.models.entities.ubicacion.Municipio;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.UUID;
 
 @Setter

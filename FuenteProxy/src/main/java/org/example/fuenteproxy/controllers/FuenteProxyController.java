@@ -7,7 +7,7 @@ import org.springframework.data.annotation.AccessType;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
 
 // Esta es mi api rest, consume a los services de las apis

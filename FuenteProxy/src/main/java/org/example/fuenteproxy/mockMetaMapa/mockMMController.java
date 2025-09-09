@@ -5,7 +5,7 @@ import org.example.fuenteproxy.models.dtos.metaMapa.HechoInputDTO;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
 
 @RestController

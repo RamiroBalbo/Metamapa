@@ -3,7 +3,7 @@ package org.example.utils.ErrorHandler.dtos;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 
 @Getter
 @AllArgsConstructor

@@ -2,7 +2,7 @@ package org.example.agregador.models.dtos.inputDTOs;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 
 @Getter
 @Setter

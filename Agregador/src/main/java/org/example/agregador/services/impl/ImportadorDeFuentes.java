@@ -13,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -77,7 +77,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setUbicacion(ubicacionService.create(ubicacionDTO));
 
         hecho.setFechaDelAcontecimiento(hechoEstaticoInputDTO.getFecha());
-        hecho.setFechaDeCarga(ZonedDateTime.now());
+        hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
         hecho.setHechoDenunciado(false);
         hecho.setOrigen(Origen.dataSet);
 
@@ -94,7 +94,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setUbicacion(ubicacionService.create(ubicacionDTO));
 
         hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
-        hecho.setFechaDeCarga(ZonedDateTime.now());
+        hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
         hecho.setHechoDenunciado(false);
         hecho.setOrigen(Origen.proxy);
 

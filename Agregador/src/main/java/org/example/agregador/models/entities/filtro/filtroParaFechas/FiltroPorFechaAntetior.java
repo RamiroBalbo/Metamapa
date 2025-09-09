@@ -4,7 +4,7 @@ import lombok.Getter;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.filtro.Filtro;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 
 @Getter
 public class FiltroPorFechaAntetior extends Filtro {

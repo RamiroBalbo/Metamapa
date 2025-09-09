@@ -2,7 +2,7 @@ package org.example.fuenteestatica.models.dtos.outputDTOs;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 
 @Getter
 @Setter

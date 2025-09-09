@@ -25,7 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -69,7 +69,7 @@ public class HechoService implements IHechoService {
         hecho.setCategoria(dto.getCategoria());
         hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
 
-        hecho.setFechaDeCarga(ZonedDateTime.now());
+        hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
 
         if (contribuyenteId != null) {
             Optional<Persona> contribuyenteOpt = contribuyenteRepository.findById(contribuyenteId);

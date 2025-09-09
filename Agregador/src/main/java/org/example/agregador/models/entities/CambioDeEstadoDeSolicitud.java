@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.example.agregador.models.entities.Personas.Persona;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.UUID;
 
 @Getter
@@ -37,7 +37,7 @@ public class CambioDeEstadoDeSolicitud {
 
     public CambioDeEstadoDeSolicitud(Estado estadoActual, Persona administrador, Solicitud solicitud) {
         this.estadoActual = estadoActual;
-        this.fechaResolucion = ZonedDateTime.now();
+        this.fechaResolucion = ZonedDateTime.now(ZoneId.of("UTC"));
         this.administrador = administrador;
         this.solicitud = solicitud;
     }

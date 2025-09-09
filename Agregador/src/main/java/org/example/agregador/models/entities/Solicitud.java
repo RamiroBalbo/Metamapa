@@ -6,7 +6,7 @@ package org.example.agregador.models.entities;
     import lombok.Setter;
     import org.example.agregador.models.entities.Personas.Persona;
 
-    import java.time.ZonedDateTime;
+    import java.time.ZonedDateTime; import java.time.ZoneId;
     import java.util.UUID;
 
     @Getter
