@@ -1,6 +1,7 @@
 package org.example.agregador.models.entities.Personas;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -12,6 +13,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "Personas")
 public class Persona {
@@ -33,13 +35,5 @@ public class Persona {
     @Enumerated(EnumType.STRING)
     @Column(name = "Rol")
     private Rol rol;
-
-    public Persona(String nombre, String... args) {
-        this.nombre = nombre;
-        this.apellido = args.length > 0 ? args[0] : null;
-
-        if (args.length > 1) {
-            this.fechaNacimiento = ZonedDateTime.ofEpochDay(Long.parseLong(args[1]));
-        }
-    }
+    
 }
