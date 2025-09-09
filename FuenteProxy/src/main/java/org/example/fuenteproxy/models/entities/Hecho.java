@@ -18,7 +18,7 @@ import java.util.UUID;
 public class Hecho {
     @Id
     @GeneratedValue(strategy= GenerationType.IDENTITY)
-    private Long id;
+    private UUID id;
 
     @Column(name="titulo", nullable = false)
     private String titulo;
