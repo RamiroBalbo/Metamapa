@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import org.apache.commons.lang3.StringUtils;
 
 @Import(ModelMapperConfig.class)
 
@@ -48,36 +49,35 @@ public class CategoriaService implements ICategoriaService {
     }
 
 
-    public String findById(UUID id) {
-        return categoriaRepository.findById(id).map(Categoria::getNombre)
+    public CategoriaOutputDTO findById(UUID id) {
+        return categoriaRepository.findById(id)
+                .map(categoria -> modelMapper.map(categoria, CategoriaOutputDTO.class))
                 .orElseThrow(() -> new IllegalArgumentException("No existe una categoría con id " + id));
     }
 
 
-    public Categoria create(String nombre) {
+
+    public CategoriaOutputDTO create(String nombre) {
         if (categoriaRepository.findByNombre(nombre) != null) {
             throw new IllegalArgumentException("Ya existe una categoría con nombre '" + nombre + "'.");
         }
 
-        Categoria categoria = new Categoria(nombre);
-        return categoriaRepository.save(categoria);
+        Categoria categoria = categoriaRepository.save(new Categoria(nombre));
+
+        return modelMapper.map(categoria, CategoriaOutputDTO.class);
     }
 
     @Transactional
     public void replaceCategoria(CategoriaInputDTO vieja, CategoriaInputDTO nueva) {
-        if (Objects.equals(vieja.getNombre(), "") || Objects.equals(nueva.getNombre() , "")) {
+        if (StringUtils.isBlank(vieja.getNombre()) || StringUtils.isBlank(nueva.getNombre())) {
             throw new IllegalArgumentException("Los nombres no pueden ser vacíos.");
         }
 
-        Optional<Categoria> oldCategoria = categoriaRepository.findById(vieja.getId());
-        Optional<Categoria> newCategoria = categoriaRepository.findById(nueva.getId());
+        Categoria oldCategoria = categoriaRepository.findById(vieja.getId())
+                .orElseThrow(() -> new IllegalArgumentException("La categoría con nombre '" + vieja.getNombre() + "' no existe."));
+        Categoria newCategoria = categoriaRepository.findById(nueva.getId())
+                .orElseThrow(() -> new IllegalArgumentException("La categoría con nombre '" + nueva.getNombre() + "' no existe."));
 
-        if (oldCategoria == null) {
-            throw new IllegalArgumentException("La categoría con nombre '" + vieja + "' no existe.");
-        }
-        if (newCategoria == null) {
-            throw new IllegalArgumentException("La categoría con nombre '" + nombreNuevo + "' no existe.");
-        }
 
 
         List<Hecho> hechos = hechoRepository.findByCategoria(oldCategoria);

@@ -2,6 +2,7 @@ package org.example.agregador.controllers;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.agregador.models.dtos.inputDTOs.CategoriaInputDTO;
+import org.example.agregador.models.dtos.outputDTOs.CategoriaOutputDTO;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.services.impl.CategoriaService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,26 +21,26 @@ public class CategoriaController {
     private CategoriaService categoriaService;
 
     @GetMapping
-    public ResponseEntity<List<String>> getAllCategorias() {
-        List<String> categorias = categoriaService.findAll();
+    public ResponseEntity<List<CategoriaOutputDTO>> getAllCategorias() {
+        List<CategoriaOutputDTO> categorias = categoriaService.findAll();
         return ResponseEntity.status(200).body(categorias);
     }
 
     @GetMapping("/{id}")
-    public String getCategoriaById(@PathVariable UUID id) {
+    public CategoriaOutputDTO getCategoriaById(@PathVariable UUID id) {
         return categoriaService.findById(id);
     }
 
     @PostMapping
-    public ResponseEntity<Categoria> createCategoria(@RequestBody CategoriaInputDTO request) {
-        Categoria nuevaCategoria = categoriaService.create(request.getNombre());
+    public ResponseEntity<CategoriaOutputDTO> createCategoria(@RequestBody CategoriaInputDTO request) {
+        CategoriaOutputDTO nuevaCategoria = categoriaService.create(request.getNombre());
         return ResponseEntity.status(201).body(nuevaCategoria);
     }
 
 
     @PutMapping("/replace")
-    public ResponseEntity<Void> replaceCategoria(@RequestParam String nombreViejo, @RequestParam String nombreNuevo) {
-        categoriaService.replaceCategoria(nombreViejo, nombreNuevo);
+    public ResponseEntity<Void> replaceCategoria(@RequestParam CategoriaInputDTO vieja, @RequestParam CategoriaInputDTO nueva) {
+        categoriaService.replaceCategoria(vieja, nueva);
 
         return ResponseEntity.status(204).build();
     }
