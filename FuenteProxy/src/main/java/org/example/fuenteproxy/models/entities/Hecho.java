@@ -1,9 +1,6 @@
 package org.example.fuenteproxy.models.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,7 +17,8 @@ import java.util.UUID;
 @Table(name="Hechos")
 public class Hecho {
     @Id
-    private UUID id;
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    private Long id;
 
     @Column(name="titulo", nullable = false)
     private String titulo;
@@ -28,7 +26,7 @@ public class Hecho {
     @Column(name="Descripcion", nullable = false)
     private String descripcion;
 
-    @Column(name="Cateoria", nullable = false)
+    @Column(name="Categoria", nullable = false)
     private String categoria;
 
     @Column(name="Latitud", nullable = false)

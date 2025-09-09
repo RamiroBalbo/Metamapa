@@ -13,8 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import static org.example.agregador.models.consenso.AlgoritmoDeConsenso.mayoriaSimple;
-
 @Getter
 @Setter
 @NoArgsConstructor

@@ -19,6 +19,7 @@ public class AlgoritmoConversor implements AttributeConverter<IAlgoritmoConsenso
         return AlgoritmoDeConsenso.sinFiltro.toString();
     }
 
+
     @Override
     public IAlgoritmoConsenso convertToEntityAttribute(String s) {
         if(Objects.equals(s, AlgoritmoDeConsenso.sinFiltro.toString())){

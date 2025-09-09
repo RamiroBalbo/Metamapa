@@ -18,8 +18,8 @@ import java.util.UUID;
 @Table(name="Hechos")
 public class Hecho {
     @Id
-    @GeneratedValue(strategy= GenerationType.AUTO)
-    private UUID id;
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    private Long id;
 
     @CsvBindByName(column = "Título")
     @Column(name="Titulo")
