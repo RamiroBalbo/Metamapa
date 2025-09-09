@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.example.fuentedinamica.models.entities.ubicacion.Municipio;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 @Setter
@@ -21,7 +21,7 @@ public class HechoInputDTO {
 
     private String categoria;
 
-    private LocalDate fechaDelAcontecimiento;
+    private ZonedDateTime fechaDelAcontecimiento;
 
     private MultimediaInputDTO inputMultimedia;
 

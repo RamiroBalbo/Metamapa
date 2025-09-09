@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -74,10 +74,10 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> getHechosWithFilters(String categoria,
-                                                     LocalDate fecha_reporte_desde,
-                                                     LocalDate fecha_reporte_hasta,
-                                                     LocalDate fecha_acontecimiento_desde,
-                                                     LocalDate fecha_acontecimiento_hasta) {
+                                                     ZonedDateTime fecha_reporte_desde,
+                                                     ZonedDateTime fecha_reporte_hasta,
+                                                     ZonedDateTime fecha_acontecimiento_desde,
+                                                     ZonedDateTime fecha_acontecimiento_hasta) {
         List<Hecho> hechosFiltrados = metaMapaService.getHechosWithFilters(categoria, fecha_reporte_desde, fecha_reporte_hasta, fecha_acontecimiento_desde, fecha_acontecimiento_hasta);
         return hechosFiltrados.stream().
                 map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class)).

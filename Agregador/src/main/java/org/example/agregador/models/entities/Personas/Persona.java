@@ -35,5 +35,5 @@ public class Persona {
     @Enumerated(EnumType.STRING)
     @Column(name = "Rol")
     private Rol rol;
-    
+
 }

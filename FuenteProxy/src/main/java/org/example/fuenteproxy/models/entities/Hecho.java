@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 @Entity
@@ -36,6 +36,6 @@ public class Hecho {
     private Double lon;
 
     @Column(name="Fecha", nullable = false)
-    private LocalDate fecha;
+    private ZonedDateTime fecha;
 
 }
