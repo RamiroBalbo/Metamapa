@@ -17,7 +17,7 @@ import java.util.UUID;
 @Table(name="Hechos")
 public class Hecho {
     @Id
-    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    @GeneratedValue(strategy= GenerationType.AUTO)
     private UUID id;
 
     @Column(name="titulo", nullable = false)
