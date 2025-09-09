@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class AlgoritmoAbsoluto extends AlgoritmoConsenso {
+public class AlgoritmoAbsoluto implements IAlgoritmoConsenso {
 
     @Override
     public AlgoritmoDeConsenso getTipoAlgoritmo(){
