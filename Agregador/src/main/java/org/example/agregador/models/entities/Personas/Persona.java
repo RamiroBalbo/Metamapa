@@ -18,7 +18,7 @@ public class Persona {
 
     //TODO:REVISAR CUANDO SE SETEA LA ID EN SERVICE
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private UUID id;
 
     @Column(name = "Nombre", nullable = false)

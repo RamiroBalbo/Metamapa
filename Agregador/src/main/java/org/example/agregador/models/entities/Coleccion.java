@@ -24,7 +24,7 @@ public class Coleccion {
 
     //TODO:VER CUANDO SE SETEA LA ID EN SERVICE
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private UUID id;
 
     @Column(name = "Titulo", nullable = false)

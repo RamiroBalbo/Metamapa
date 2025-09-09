@@ -22,7 +22,7 @@ public class Hecho {
     private static final long DIAS_PARA_MODIFICAR = 7;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)

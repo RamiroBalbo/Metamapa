@@ -21,7 +21,7 @@ package org.example.agregador.models.entities;
 
 
         @Id
-        @GeneratedValue(strategy = GenerationType.IDENTITY, generator = "UUID")
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
         private UUID solicitudId;
 
         @ManyToOne(fetch = FetchType.LAZY)
