@@ -55,7 +55,7 @@ public class EstadisticasController {
         return ResponseEntity.status(200).body(estadistica);
     }
 
-    @PostMapping
+    @PutMapping
     public ResponseEntity<Void> ActualizarEstadistica(@RequestBody EstadisticaInputFrontDTO dto) {
         estadisticaService.actualizarEstadistica(dto);
         return ResponseEntity.noContent().build();
