@@ -66,4 +66,10 @@ class EstadisticasController {
         estadisticaService.deleteEstadistica(id, tipo);
         return ResponseEntity.status(204).build();
     }
+
+    @PostMapping("/csv")
+    public ResponseEntity<Void> recibirEstadisticas(@RequestBody List<EstadisticaInputDTO> estadisticas) {
+        estadisticaService.exportar(estadisticas);
+        return ResponseEntity.ok().build();
+    }
 }
