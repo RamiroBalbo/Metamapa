@@ -10,11 +10,11 @@ import java.util.UUID;
 
 public interface IEstadisticaService {
     void actualizarEstadistica(EstadisticaInputDTO dto);
-    void deleteEstadistica(UUID id);
+    void deleteEstadistica(Long id, String tipo);
 
-    EstadNumOutputDTO findNumericaById(UUID id);
-    EstadStringOutputDTO findStringById(UUID id);
-    EstadFechaOutputDTO findFechaById(UUID id);
+    EstadNumOutputDTO findNumericaById(Long id);
+    EstadStringOutputDTO findStringById(Long id);
+    EstadFechaOutputDTO findFechaById(Long id);
 
     List<EstadNumOutputDTO> findAllNumericas();
     List<EstadStringOutputDTO> findAllStrings();
