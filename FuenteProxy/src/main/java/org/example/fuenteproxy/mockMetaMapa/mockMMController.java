@@ -19,7 +19,8 @@ public class mockMMController {
                                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fecha_acontecimiento_desde,
                                          @RequestParam(required = false)
                                     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fecha_acontecimiento_hasta){
-        return List.of((new HechoInputDTO("Titulo","Desc","Categoria",-52.3333,-86.8888,ZonedDateTime.of(2025,4,3))));
+        return List.of((new HechoInputDTO("Titulo","Desc","Categoria",-52.3333,-86.8888,ZonedDateTime.
+                of(2023, 1, 1, 12, 0, 0, 0, ZoneId.of("UTC")))));
     }
 
     @GetMapping("/colecciones")

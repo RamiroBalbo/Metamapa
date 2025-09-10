@@ -74,7 +74,7 @@ class HechoTest {
 
     @Test
     void testConstructorValoresSeteadosCorrectamente() {
-        ZonedDateTime fecha = ZonedDateTime.of(2023, 1, 1);
+        ZonedDateTime fecha = ZonedDateTime.of(2023, 1, 1, 12, 0, 0, 0, ZoneId.of("UTC"));
         Hecho hecho = new Hecho(
                 personaMock,
                 Origen.proxy,
@@ -82,21 +82,18 @@ class HechoTest {
                 "Título",
                 "Descripción",
                 "Política",
-                -34.6037,
-                -58.3816,
+                null,
                 fecha
         );
+
 
         assertEquals(personaMock, hecho.getContribuyente());
         assertEquals(Origen.proxy, hecho.getOrigen());
         assertEquals(List.of("política", "internacional"), hecho.getEtiquetas());
         assertEquals("Título", hecho.getTitulo());
         assertEquals("Descripción", hecho.getDescripcion());
-        assertEquals("Política", hecho.getCategoria());
-        assertEquals(-34.6037, hecho.getLat());
-        assertEquals(-58.3816, hecho.getLon());
+        assertEquals("Política", hecho.getCategoria().getNombre());
         assertEquals(fecha, hecho.getFechaDelAcontecimiento());
-        assertEquals(ZonedDateTime.now(ZoneId.of("UTC")), hecho.getFechaDeCarga());
         assertFalse(hecho.getHechoDenunciado());
     }
 
@@ -105,15 +102,11 @@ class HechoTest {
         Hecho hecho = new Hecho();
         hecho.setTitulo("Un título");
         hecho.setDescripcion("Descripción");
-        hecho.setLat(1.23);
-        hecho.setLon(4.56);
         hecho.setOrigen(Origen.contribuyente);
         hecho.setHechoDenunciado(true);
 
         assertEquals("Un título", hecho.getTitulo());
         assertEquals("Descripción", hecho.getDescripcion());
-        assertEquals(1.23, hecho.getLat());
-        assertEquals(4.56, hecho.getLon());
         assertEquals(Origen.contribuyente, hecho.getOrigen());
         assertTrue(hecho.getHechoDenunciado());
     }
@@ -126,9 +119,9 @@ class HechoTest {
                 "Titulo de prueba",
                 "Descripcion de prueba",
                 "Categoria",
-                12.34,
-                56.78,
-                ZonedDateTime.of(2023, 1, 1)
+                null,
+                ZonedDateTime.of(2023, 1, 1, 12, 0, 0, 0, ZoneId.of("UTC"))
         );
+
     }
 }

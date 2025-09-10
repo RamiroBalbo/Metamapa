@@ -8,11 +8,14 @@ import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoInputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
+import org.example.agregador.models.entities.ubicacion.Provincia;
+import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.*;
 import org.example.agregador.services.IColeccionService;
 import org.example.agregador.strategies.AlgoritmoAbsoluto;
 import org.example.agregador.strategies.AlgoritmoMayoriaSimple;
 import org.example.agregador.strategies.AlgoritmoMultiplesMenciones;
+import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -77,6 +80,21 @@ class HechoServiceTest {
     @MockBean
     private IHechoRepository hechoRepository;
 
+    @MockBean
+    private IUbicacionRepository ubicacionRepository;
+
+    @MockBean
+    private IProvinciaRepository provinciaRepository;
+
+    @MockBean
+    private ICategoriaRepository categoriaRepository;
+
+    @MockBean
+    private IMultimediaRepository multimediaRepository;
+
+    @MockBean
+    private ICiudadRepository ciudadRepository;
+
 
     @SpyBean
     private ImportadorDeFuentes importadorDeFuentesSpy;
@@ -88,14 +106,51 @@ class HechoServiceTest {
 
     @BeforeEach
     void setUp() {
-        h1 = new Hecho(null, Origen.proxy, List.of("tag1"), "titulo", "desc", "categoria",
-                10.0, 10.0, ZonedDateTime.of(2025, 5, 28));
-        h2 = new Hecho(null, Origen.dataSet, List.of("tag1"), "titulo", "desc", "categoria",
-                10.0, 10.0, ZonedDateTime.of(2025, 5, 28));
-        h3 = new Hecho(null, Origen.contribuyente, List.of("tag1"), "titulo", "desc", "categoria",
-                10.0, 10.0, ZonedDateTime.of(2025, 5, 28));
-        h4 = new Hecho(null, Origen.proxy, List.of("tag1"), "titulo", "otra desc", "categoria",
-                10.0, 10.0, ZonedDateTime.of(2025, 5, 28));
+        Ubicacion ubicacion = new Ubicacion();
+
+        h1 = new Hecho(
+                null, // Contribuyente
+                Origen.proxy,
+                List.of("tag1"), // Etiquetas
+                "titulo", // Titulo
+                "desc", // Descripción
+                "categoria", // Categoria
+                ubicacion, // Ubicación object
+                ZonedDateTime.of(2025, 5, 28, 0, 0, 0, 0, ZoneId.of("UTC")) // Fecha del acontecimiento
+        );
+
+        h2 = new Hecho(
+                null, // Contribuyente
+                Origen.dataSet,
+                List.of("tag1"), // Etiquetas
+                "titulo", // Título
+                "desc", // Descripción
+                "categoria", // Categoria
+                ubicacion, // Ubicación object
+                ZonedDateTime.of(2025, 5, 28, 0, 0, 0, 0, ZoneId.of("UTC")) // Fecha del acontecimiento
+        );
+
+        h3 = new Hecho(
+                null, // Contribuyente
+                Origen.contribuyente,
+                List.of("tag1"), // Etiquetas
+                "titulo", // Título
+                "desc", // Descripción
+                "categoria", // Categoria
+                ubicacion, // Ubicación object
+                ZonedDateTime.of(2025, 5, 28, 0, 0, 0, 0, ZoneId.of("UTC")) // Fecha del acontecimiento
+        );
+
+        h4 = new Hecho(
+                null, // Contribuyente
+                Origen.proxy,
+                List.of("tag1"), // Etiquetas
+                "titulo", // Título
+                "otra desc", // Diferente Descripción
+                "categoria", // Categoria
+                ubicacion, // Ubicación object
+                ZonedDateTime.of(2025, 5, 28, 0, 0, 0, 0, ZoneId.of("UTC")) // Fecha del acontecimiento
+        );
     }
 
     @Test
@@ -107,7 +162,7 @@ class HechoServiceTest {
         desastreDTO.setCategoria("Categoria1");
         desastreDTO.setLatitud(10.0);
         desastreDTO.setLongitud(10.0);
-        desastreDTO.setFecha_hecho(ZonedDateTime.of(2025, 5, 28));
+        desastreDTO.setFecha_hecho(ZonedDateTime.of(2025, 5, 28, 0, 0, 0, 0, ZoneId.of("UTC")));
         Hecho hechoProxy = modelMapper.map(desastreDTO, Hecho.class);
         hechoProxy.setOrigen(Origen.proxy);
         List<Hecho> desastres = List.of(hechoProxy);
@@ -116,10 +171,8 @@ class HechoServiceTest {
         dinamicoDTO.setId(UUID.randomUUID());
         dinamicoDTO.setTitulo("Titulo2");dinamicoDTO.setDescripcion("Descripcion2");
         dinamicoDTO.setCategoria("Categoria2");
-        dinamicoDTO.setLat(10.0);
-        dinamicoDTO.setLon(10.0);
-        dinamicoDTO.setFechaDelAcontecimiento(ZonedDateTime.of(2025, 5, 28));
-        dinamicoDTO.setFechaDeCarga(ZonedDateTime.of(2025, 5, 28));
+        dinamicoDTO.setFechaDelAcontecimiento(ZonedDateTime.of(2025, 5, 28, 0, 0, 0, 0, ZoneId.of("UTC")));
+        dinamicoDTO.setFechaDeCarga(ZonedDateTime.of(2025, 5, 28, 0, 0, 0, 0, ZoneId.of("UTC")));
         Hecho hechoDinamico = modelMapper.map(dinamicoDTO, Hecho.class);
         hechoDinamico.setOrigen(Origen.dataSet);
         List<Hecho> dinamicos = List.of(hechoDinamico);
@@ -128,9 +181,7 @@ class HechoServiceTest {
         estaticoDTO.setTitulo("Titulo3");
         estaticoDTO.setDescripcion("Descripcion3");
         estaticoDTO.setCategoria("Categoria3");
-        estaticoDTO.setLat(10.0);
-        estaticoDTO.setLon(10.0);
-        estaticoDTO.setFecha(ZonedDateTime.of(2025, 5, 28));
+        estaticoDTO.setFecha(ZonedDateTime.of(2025, 5, 28, 0, 0, 0, 0, ZoneId.of("UTC")));
         Hecho hechoEstatico = modelMapper.map(estaticoDTO, Hecho.class);
         hechoEstatico.setOrigen(Origen.contribuyente);
         List<Hecho> estaticos = List.of(hechoEstatico);

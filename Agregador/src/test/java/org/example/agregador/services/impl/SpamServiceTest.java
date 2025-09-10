@@ -6,6 +6,7 @@ import org.example.agregador.models.entities.Personas.Persona;
 import org.example.agregador.models.entities.Solicitud;
 import org.example.agregador.models.entities.spam.DetectorSpam;
 import org.example.agregador.models.repositories.*;
+import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,21 @@ class SolicitudServiceTest {
 
     @MockBean
     private IColeccionesRepository coleccionRepository;
+
+    @MockBean
+    private IUbicacionRepository ubicacionRepository;
+
+    @MockBean
+    private IProvinciaRepository provinciaRepository;
+
+    @MockBean
+    private ICategoriaRepository categoriaRepository;
+
+    @MockBean
+    private IMultimediaRepository multimediaRepository;
+
+    @MockBean
+    private ICiudadRepository ciudadRepository;
 
     @InjectMocks
     private SolicitudService solicitudService;

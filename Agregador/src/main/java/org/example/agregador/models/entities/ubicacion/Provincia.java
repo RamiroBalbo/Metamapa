@@ -22,4 +22,8 @@ public class Provincia {
 
     @Column(name = "Nombre", nullable = false)
     private String nombre;
+
+    public Provincia(String nombre) {
+        this.nombre = nombre;
+    }
 }

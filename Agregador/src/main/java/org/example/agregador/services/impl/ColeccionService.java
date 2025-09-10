@@ -193,7 +193,9 @@ public class ColeccionService implements IColeccionService {
         List<Hecho> hechosFiltrados = new ArrayList<>(coleccion.getHechos());
 
         if (filtros != null) {
-            filtros.forEach(filtro -> filtro.aplicarFiltro(hechosFiltrados));
+            for (Filtro filtro : filtros) {
+                hechosFiltrados = filtro.aplicarFiltro(hechosFiltrados);
+            }
         }
 
         return hechosFiltrados.stream()

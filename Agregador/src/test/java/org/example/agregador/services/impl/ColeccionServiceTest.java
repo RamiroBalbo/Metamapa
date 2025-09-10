@@ -6,6 +6,7 @@ import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.*;
+import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import org.modelmapper.ModelMapper;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.mock.mockito.MockBean;
 
 
 import java.util.*;
@@ -43,6 +45,21 @@ class ColeccionServiceTest {
 
     @Mock
     private ModelMapper modelMapper;
+
+    @MockBean
+    private IUbicacionRepository ubicacionRepository;
+
+    @MockBean
+    private IProvinciaRepository provinciaRepository;
+
+    @MockBean
+    private ICategoriaRepository categoriaRepository;
+
+    @MockBean
+    private IMultimediaRepository multimediaRepository;
+
+    @MockBean
+    private ICiudadRepository ciudadRepository;
 
     @BeforeEach
     void setUp() {

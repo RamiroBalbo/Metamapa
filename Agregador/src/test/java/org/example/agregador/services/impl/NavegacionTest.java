@@ -4,6 +4,7 @@ import org.example.agregador.controllers.ColeccionController;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
+import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
@@ -13,6 +14,7 @@ import org.example.agregador.models.entities.filtro.FiltroPorCategoria;
 import org.example.agregador.models.entities.filtro.TipoFiltro;
 import org.example.agregador.models.repositories.*;
 import org.example.agregador.strategies.AlgoritmoAbsoluto;
+import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,6 +48,21 @@ public class NavegacionTest {
     @MockBean
     private IHechoRepository hechoRepository;
 
+    @MockBean
+    private IUbicacionRepository ubicacionRepository;
+
+    @MockBean
+    private IProvinciaRepository provinciaRepository;
+
+    @MockBean
+    private ICategoriaRepository categoriaRepository;
+
+    @MockBean
+    private IMultimediaRepository multimediaRepository;
+
+    @MockBean
+    private ICiudadRepository ciudadRepository;
+
     @Autowired
     private ColeccionService coleccionService;
     
@@ -56,10 +73,12 @@ public class NavegacionTest {
     @BeforeEach
     public void setUp() {
         coleccion = new Coleccion("TituloColeccion", "DescripcionColeccion");
+        Categoria catAgua = new Categoria("agua");
 
         hecho1 = new Hecho();
         hecho1.setTitulo("Hecho 1");
         hecho1.setDescripcion("Hecho consensuado");
+        hecho1.setCategoria(catAgua);
         hecho1.setOrigen(Origen.contribuyente);
         hecho1.marcarConsenso(AlgoritmoDeConsenso.absoluta);
         hecho1.marcarConsenso(AlgoritmoDeConsenso.mayoriaSimple);
@@ -94,11 +113,11 @@ public class NavegacionTest {
     @Test
     @DisplayName("La navegacion filtrada con categoria ") 
     void testNavegacionFiltradaConCategoria() throws Exception {
+        Categoria catAgua = new Categoria("agua");
 
         UUID coleccionId = UUID.randomUUID();
-        hecho1.setCategoria("agua");
 
-        FiltroPorCategoria filtroCategoria = new FiltroPorCategoria("agua");
+        FiltroPorCategoria filtroCategoria = new FiltroPorCategoria(catAgua);
         Filtro filtro = FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, filtroCategoria);
 
         assertNotNull(filtro);
@@ -106,7 +125,9 @@ public class NavegacionTest {
 
         List<HechoOutputDTO> outputs = coleccionService.navegacionFiltrada(coleccionId, filtros);
 
-        assertEquals("agua", outputs.get(0).getCategoria(), "El output contiene solo el hecho con categoria agua");
+        assertEquals(1, outputs.size(), "El output solo contiene los hechos con categoria agua");
+
+
     }
 
     @Test

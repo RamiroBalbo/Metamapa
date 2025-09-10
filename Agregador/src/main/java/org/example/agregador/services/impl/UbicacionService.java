@@ -74,7 +74,7 @@ public class UbicacionService implements IUbicacionService {
         }
 
         if (dto.getCiudad() != null && municipio != null) {
-            Ciudad ciudad = ciudadRepository.findByNombreAndMunicipio(
+            Ciudad ciudad = ciudadRepository.findByNombreAndMunicipio_Id(
                     dto.getCiudad(),
                     municipio.getId()
             );

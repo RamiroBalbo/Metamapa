@@ -66,10 +66,8 @@ public class HechoServiceTest {
         inputDTO.setTitulo("Quema de arboles en el Amazona");
         inputDTO.setDescripcion("Se perdieron 5000 hectáreas");
         inputDTO.setCategoria("Incendio");
-        ZonedDateTime fechaAcontecimiento = ZonedDateTime.of(2024, 6, 21);
+        ZonedDateTime fechaAcontecimiento = ZonedDateTime.of(2023, 1, 1, 12, 0, 0, 0, ZoneId.of("UTC"));
         inputDTO.setFechaDelAcontecimiento(fechaAcontecimiento);
-        inputDTO.setLat(5.0);
-        inputDTO.setLon(5.0);
 
         HechoOutputDTO output = null;
         try {
@@ -85,10 +83,8 @@ public class HechoServiceTest {
         assertEquals("Quema de arboles en el Amazona", saved.getTitulo());
         assertEquals("Se perdieron 5000 hectáreas", saved.getDescripcion());
         assertEquals("Incendio", saved.getCategoria());
-        assertEquals(5.0, saved.getLat());
-        assertEquals(5.0, saved.getLon());
         assertEquals(fechaAcontecimiento, saved.getFechaDelAcontecimiento());
-        assertEquals(ZonedDateTime.now(ZoneId.of("UTC")), saved.getFechaDeCarga());
+        assertEquals(ZonedDateTime.now(ZoneId.of("UTC")).toLocalDate(), saved.getFechaDeCarga().toLocalDate());
         assertFalse(saved.getConsultado());
         assertSame(mockContribuyente, saved.getContribuyente());
         assertNull(saved.getMultimedia());
