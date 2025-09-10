@@ -3,6 +3,9 @@ package org.example.fuenteestatica.models.entities;
 import static org.example.fuenteestatica.models.entities.enums.FormatoArchivo.*;
 import org.example.fuenteestatica.models.entities.enums.FormatoArchivo;
 import org.example.utils.MapperDAO.MapperDAO;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.beans.Transient;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -10,6 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
 
 public class FuenteEstatica {
     private UUID id;
