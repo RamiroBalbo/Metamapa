@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/estadisticas")
-class EstadisticasController {
+public class EstadisticasController {
 
     @Autowired
     private IEstadisticaService estadisticaService;
@@ -37,7 +37,7 @@ class EstadisticasController {
         return ResponseEntity.status(200).body(estadisticas);
     }
 
-    @GetMapping("/numericas/{id}")
+    @GetMapping("/numerica/{id}")
     public ResponseEntity<EstadNumOutputDTO> getNumericaById(@PathVariable Long id) {
         EstadNumOutputDTO estadistica = estadisticaService.findNumericaById(id);
         return ResponseEntity.status(200).body(estadistica);
@@ -58,18 +58,18 @@ class EstadisticasController {
     @PostMapping
     public ResponseEntity<Void> ActualizarEstadistica(@RequestBody EstadisticaInputFrontDTO dto) {
         estadisticaService.actualizarEstadistica(dto);
-        return ResponseEntity.status(204).build();
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{tipo}/{id}")
     public ResponseEntity<Void> deleteEstadistica(@PathVariable Long id, @PathVariable String tipo) {
         estadisticaService.deleteEstadistica(id, tipo);
-        return ResponseEntity.status(204).build();
+        return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/csv")
+    @PostMapping("/estadistica")
     public ResponseEntity<Void> recibirEstadisticas(@RequestBody List<EstadisticaInputDTO> estadisticas) {
-        estadisticaService.exportar(estadisticas);
+        estadisticaService.guardarEstadisticas(estadisticas);
         return ResponseEntity.ok().build();
     }
 }

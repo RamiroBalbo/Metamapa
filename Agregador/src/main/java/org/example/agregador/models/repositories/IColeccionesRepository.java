@@ -13,10 +13,10 @@ import java.util.UUID;
 public interface IColeccionesRepository extends JpaRepository<Coleccion, UUID> {
     List<Coleccion> findAll();
 
-    @Query(value = "SELECT c.id, u.provincia, COUNT(h) " +
+    @Query(value = "SELECT c.titulo, u.provincia, COUNT(h) " +
             "FROM Coleccion c " +
             "JOIN c.hechos h " +
             "Join h.ubicacion u " +
-            "GROUP BY c.id, u.provincia")
+            "GROUP BY c.titulo, u.provincia")
     List<Object[]> contarHechosPorProvincia();
 }

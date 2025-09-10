@@ -5,20 +5,29 @@ import com.example.estadistica.models.dtos.input.EstadisticaInputFrontDTO;
 import com.example.estadistica.models.dtos.output.EstadFechaOutputDTO;
 import com.example.estadistica.models.dtos.output.EstadNumOutputDTO;
 import com.example.estadistica.models.dtos.output.EstadStringOutputDTO;
+import com.example.estadistica.models.entities.Estadistica;
 import com.example.estadistica.models.entities.EstadisticaFecha;
 import com.example.estadistica.models.entities.EstadisticaNumerica;
 import com.example.estadistica.models.entities.EstadisticaString;
 import com.example.estadistica.models.repositories.IEstadisticaFechaRepository;
 import com.example.estadistica.models.repositories.IEstadisticaNumericaRepository;
+import com.example.estadistica.models.repositories.IEstadisticaRepository;
 import com.example.estadistica.models.repositories.IEstadisticaStringRepository;
 import com.example.estadistica.service.IEstadisticaService;
+import org.example.agregador.models.dtos.EstadisticaCsvDTO;
+import org.example.agregador.models.dtos.outputDTOs.EstadisticaSalida;
+import org.example.utils.CsvExporter.CsvExporter;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 
 @Import(ModelMapperConfig.class)
@@ -37,6 +46,9 @@ public class EstadisticaService implements IEstadisticaService {
     @Autowired
     private IEstadisticaStringRepository estadisticaStringRepository;
 
+    @Autowired
+    private IEstadisticaRepository estadisticaRepository;
+
     public EstadNumOutputDTO findNumericaById(Long id){
 
         EstadisticaNumerica aDevolver = estadisticaNumericaRepository.findById(id).orElseThrow(()
@@ -46,14 +58,14 @@ public class EstadisticaService implements IEstadisticaService {
     }
 
     public EstadStringOutputDTO findStringById(Long id){
-        EstadisticaNumerica aDevolver = estadisticaNumericaRepository.findById(id).orElseThrow(()
+        EstadisticaString aDevolver = estadisticaStringRepository.findById(id).orElseThrow(()
                 -> new NotFoundException("No existe una estadistica string con id " + id.toString() ));
 
         return modelMapper.map(aDevolver, EstadStringOutputDTO.class);
     }
 
     public EstadFechaOutputDTO findFechaById(Long id){
-        EstadisticaNumerica aDevolver = estadisticaNumericaRepository.findById(id).orElseThrow(()
+        EstadisticaFecha aDevolver = estadisticaFechaRepository.findById(id).orElseThrow(()
                 -> new NotFoundException("No existe una estadistica fecha con id " + id.toString() ));
 
         return modelMapper.map(aDevolver, EstadFechaOutputDTO.class);
@@ -133,6 +145,44 @@ public class EstadisticaService implements IEstadisticaService {
         if (dto.getValor() == null) {
             throw new IllegalArgumentException("Valor de la estadistica no puede ser nulo");
         }
+    }
+
+    @Override
+    public void guardarEstadisticas(List<EstadisticaInputDTO> estadisticas) {
+        estadisticas.forEach(dto -> {
+            Estadistica e = new Estadistica(
+                    null,
+                    dto.getNombre(),
+                    dto.getCantidad(),
+                    ZonedDateTime.now(ZoneId.of("UTC"))
+            );
+            estadisticaRepository.save(e);
+        });
+    }
+
+    @Scheduled(cron = "0 0 0 1 * *")
+    public void exportarEstadisticasMensuales() {
+        ZonedDateTime ahora = ZonedDateTime.now();
+        ZonedDateTime inicioMesAnterior = ZonedDateTime.from(ahora.minusMonths(1).withDayOfMonth(1).toLocalDate().atStartOfDay());
+        ZonedDateTime finMesAnterior = ZonedDateTime.from(ahora.withDayOfMonth(1).toLocalDate().atStartOfDay());
+
+        List<Estadistica> estadisticasMes = estadisticaRepository.findByTimestampBetween(inicioMesAnterior, finMesAnterior);
+
+        List<EstadisticaCsvDTO> csvData = estadisticasMes.stream()
+                .map(e -> new EstadisticaCsvDTO(
+                        e.getNombre(),
+                        e.getCantidad(),
+                        e.getTimestamp().toLocalDateTime()
+                ))
+                .toList();
+
+        String fileName = String.format("estadisticas-%d-%02d.csv",
+                inicioMesAnterior.getYear(),
+                inicioMesAnterior.getMonthValue()
+        );
+
+        CsvExporter.exportCsv(fileName, csvData);
+        System.out.println("CSV mensual generado: " + fileName);
     }
 
 }
