@@ -16,6 +16,7 @@ import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -96,5 +97,10 @@ public class HechoService implements IHechoService {
 
         // Convertir y retornar el DTO actualizado
         return modelMapper.map(hechoActualizado, HechoOutputDTO.class);
+    }
+
+    @Override
+    public List<HechoOutputDTO> buscarPorTexto(String texto) {
+        return hechoRepository.buscarPorTexto(texto).stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
     }
 }

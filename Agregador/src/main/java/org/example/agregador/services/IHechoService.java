@@ -13,4 +13,5 @@ public interface IHechoService {
     HechoOutputDTO findById(UUID id);
     List<HechoOutputDTO> findAll();
     HechoOutputDTO update(UUID id, UUID personaId, HechoInputDTO dto) throws Exception;
+    List<HechoOutputDTO> buscarPorTexto(String texto);
 }

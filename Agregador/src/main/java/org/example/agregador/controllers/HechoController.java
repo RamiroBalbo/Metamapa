@@ -28,10 +28,6 @@ public class HechoController {
         return hechoService.findById(id);
     }
 
-    @PatchMapping("/{id}")
-    public HechoOutputDTO updateHecho(@PathVariable UUID hechoId, @RequestParam UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
-        return this.hechoService.update(hechoId, contribuyenteId, dto);
-    }
-
-
+    @GetMapping("/search")
+    public List<HechoOutputDTO> searchHechos(@RequestParam String query) { return hechoService.buscarPorTexto(query); }
 }
