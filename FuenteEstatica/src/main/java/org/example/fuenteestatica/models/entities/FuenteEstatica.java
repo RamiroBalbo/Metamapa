@@ -1,11 +1,12 @@
 package org.example.fuenteestatica.models.entities;
 
 import static org.example.fuenteestatica.models.entities.enums.FormatoArchivo.*;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import org.example.fuenteestatica.models.entities.enums.FormatoArchivo;
 import org.example.utils.MapperDAO.MapperDAO;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.beans.Transient;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -14,11 +15,24 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-
+@Entity
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name= "Fuente estatica")
 public class FuenteEstatica {
+    @Id
+    @GeneratedValue(strategy= GenerationType.AUTO)
     private UUID id;
+
+    @Column(name= "Path")
     private String path;
+
+    @Column(name="Administrador")
+    @ManyToOne(fetch = FetchType.EAGER)
     private Persona administrador;
+
+    @Column(name="Formato")
+    @Enumerated(EnumType.STRING)
     private FormatoArchivo formato;
 
     private Map<String, FormatoArchivo> valuesAsMap() {
