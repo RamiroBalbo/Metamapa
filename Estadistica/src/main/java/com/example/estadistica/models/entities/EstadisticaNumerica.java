@@ -15,5 +15,5 @@ public class EstadisticaNumerica {
     private Long id;
 
     @Column(name = "Valor")
-    private int valor;
+    private Integer valor;
 }
