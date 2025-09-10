@@ -15,20 +15,19 @@ import java.util.UUID;
 public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
     List<Hecho> findByCategoria(Categoria oldCategoria);
 
-    @Query(value="SELECT h.categoria.nombre, COUNT(h) FROM Hecho h GROUP BY h.categoria.nombre")
+    @Query(value="SELECT h.categoria.nombre, COUNT(h) FROM org.example.agregador.models.entities.Hecho h GROUP BY h.categoria.nombre")
     List<Object[]> categoriaConMasHechos();
 
 
-
-    @Query(value = "SELECT u.provincia, COUNT(h) FROM Hecho h " + //revisar
-        "JOIN h.ubicacion u WHERE h.categoria.nombre =:categoria GROUP BY u.provincia")
+    @Query(value="SELECT u.provincia, COUNT(h) FROM org.example.agregador.models.entities.Hecho h " + //revisar
+            "JOIN h.ubicacion u WHERE h.categoria.nombre =:categoria GROUP BY u.provincia")
     List<Object[]> provinciaConMasHechosDeCategoria(@Param("categoria") String categoria);
 
     @Query(value="SELECT EXTRACT(HOUR FROM h.fechaDelAcontecimiento) as hora, COUNT(*) FROM Hecho h JOIN categoria c " +
             "ON h.categoria_id=c.id WHERE c.nombre =:categoria GROUP BY hora",nativeQuery = true)
     List<Object[]> horaConMasHechosDeCategoria(@Param("categoria") String categoria);
 
-    @Query(value=" SELECT h.hechoDenunciado, COUNT(h) FROM Hecho h GROUP BY h.hechoDenunciado")
+    @Query(value=" SELECT h.hechoDenunciado, COUNT(h) FROM org.example.agregador.models.entities.Hecho h GROUP BY h.hechoDenunciado")
     List<Object[]> hechosDenunciados();
 
     @Query(
