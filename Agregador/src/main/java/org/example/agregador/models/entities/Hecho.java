@@ -7,6 +7,7 @@ import lombok.Setter;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.entities.Personas.Persona;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
+import org.example.agregador.strategies.AlgoritmoConversor;
 
 import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
@@ -64,7 +65,10 @@ public class Hecho {
     @Column(name = "Denunciado", nullable = true)
     private Boolean hechoDenunciado;
 
-    @Transient
+    @ElementCollection
+    @CollectionTable(name = "hecho_algoritmos", joinColumns = @JoinColumn(name = "hecho_id"))
+    @Column(name = "algoritmo")
+    @Convert(converter = AlgoritmoConversor.class)
     private Set<AlgoritmoDeConsenso> algoritmosDeConsenso = new HashSet<>();
 
     public Boolean esValidoModificarlo() {
