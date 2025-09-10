@@ -11,6 +11,7 @@ import java.time.ZonedDateTime;
 @Data
 @AllArgsConstructor
 public class EstadStringOutputDTO {
+    private Long id;
     private ZonedDateTime timestamp;
     private String titulo;
     private String descripcion;
