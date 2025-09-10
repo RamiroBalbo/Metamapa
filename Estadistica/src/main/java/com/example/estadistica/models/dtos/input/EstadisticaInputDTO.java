@@ -8,11 +8,6 @@ import java.time.ZonedDateTime;
 @Getter
 @Data
 public class EstadisticaInputDTO {
-    private Long id;
-    private ZonedDateTime timestamp;
-    private String titulo;
-    private String descripcion;
-
-    private Object valor;
-    private String tipo;
+    private String nombre;
+    private Long cantidad;
 }
