@@ -51,12 +51,14 @@
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6">
                 <!-- Item Card -->
-                <div class="text-center" v-for="i in 5" :key="i">
-                    <div class="aspect-square bg-gray-200 rounded-lg flex items-center justify-center mb-3">
-                        <span class="text-xs text-gray-500">Imagen de previsualizacion</span>
+                <a href="hecho.html">
+                    <div class="text-center" v-for="i in 5" :key="i">
+                        <div class="aspect-square bg-gray-200 rounded-lg flex items-center justify-center mb-3">
+                            <span class="text-xs text-gray-500">Imagen de previsualizacion</span>
+                        </div>
+                        <h3 class="font-bold text-lg">Titulo</h3>
                     </div>
-                    <h3 class="font-bold text-lg">Titulo</h3>
-                </div>
+                </a>
                 <div class="text-center" v-for="i in 5" :key="i">
                     <div class="aspect-square bg-gray-200 rounded-lg flex items-center justify-center mb-3">
                         <span class="text-xs text-gray-500">Imagen de previsualizacion</span>
@@ -83,9 +85,11 @@
                 </div>
             </div>
             <div class="mt-6 text-center">
-                <button type="button" class="inline-flex justify-center py-2 px-6 border border-transparent shadow-sm text-base font-medium rounded-md text-white bg-orange-500 hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500">
-                    Visualizar Coleccion
-                </button>
+                <a href="coleccion.html">
+                    <button type="button" class="inline-flex justify-center py-2 px-6 border border-transparent shadow-sm text-base font-medium rounded-md text-white bg-orange-500 hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500">
+                        Visualizar Coleccion
+                    </button>
+                </a>
             </div>
         </section>
 
