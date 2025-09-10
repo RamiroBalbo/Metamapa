@@ -13,6 +13,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @Entity
+@Table(name="Hechos")
 public class Hecho {
     private static final long DIAS_PARA_MODIFICAR = 7;
 

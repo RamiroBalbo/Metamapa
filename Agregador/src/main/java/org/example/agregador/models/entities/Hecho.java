@@ -12,17 +12,18 @@ import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
+
+@Entity
 @Getter
 @Setter
 @NoArgsConstructor
-@Entity
 @Table(name = "Hechos")
 public class Hecho {
 
     private static final long DIAS_PARA_MODIFICAR = 7;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
