@@ -17,6 +17,6 @@ public class HechoOutputDTO {
     private ZonedDateTime fechaDeCarga;
     private UbicacionOutputDTO ubicacionDTO;
     private UUID idContribuyente;
-    private UUID idMultimedia;
+    private String filePath;
 
 }

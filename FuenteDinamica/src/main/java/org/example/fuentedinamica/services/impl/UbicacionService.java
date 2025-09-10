@@ -51,9 +51,9 @@ public class UbicacionService implements IUbicacionService {
 
         Ubicacion ubicacion = new Ubicacion();
         ubicacion.setAltura(dto.getAltura());
-        ubicacion.setLatitud(dto.getLatitud());
         ubicacion.setCalle(dto.getCalle());
-        ubicacion.setLongitud(dto.getLongitud());
+        // ubicacion.setLatitud(dto.getLatitud());
+        // ubicacion.setLongitud(dto.getLongitud());
 
         if (dto.getProvincia() != null) {
             if (!provinciaRepository.existsByNombre(dto.getProvincia())) {
@@ -83,5 +83,4 @@ public class UbicacionService implements IUbicacionService {
         Ubicacion savedUbicacion = ubicacionRepository.save(ubicacion);
         return modelDTO.map(savedUbicacion, UbicacionOutputDTO.class);
     }
-
 }

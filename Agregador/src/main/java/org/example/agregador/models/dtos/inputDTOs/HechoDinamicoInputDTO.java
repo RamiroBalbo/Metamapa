@@ -17,6 +17,6 @@ public class HechoDinamicoInputDTO {
     private ZonedDateTime fechaDeCarga;
     private UbicacionInputDTO ubicacionDTO;
     private UUID idContribuyente;
-    private UUID idMultimedia;
+    private String filePath;
 
 }

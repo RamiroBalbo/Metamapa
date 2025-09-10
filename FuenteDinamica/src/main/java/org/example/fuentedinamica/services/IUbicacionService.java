@@ -8,7 +8,5 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface IUbicacionService {
-
     UbicacionOutputDTO create(UbicacionInputDTO dto);
-
 }

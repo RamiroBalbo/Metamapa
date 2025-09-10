@@ -5,14 +5,12 @@ import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.UbicacionOutputDTO;
+import org.example.fuentedinamica.models.entities.Categoria;
 import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.models.entities.Multimedia;
 import org.example.fuentedinamica.models.entities.Persona;
 import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
-import org.example.fuentedinamica.models.repositories.IPersonaRepository;
-import org.example.fuentedinamica.models.repositories.IHechoRepository;
-import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
-import org.example.fuentedinamica.models.repositories.IUbicacionRepository;
+import org.example.fuentedinamica.models.repositories.*;
 import org.example.fuentedinamica.services.IHechoService;
 import org.example.fuentedinamica.services.IMultimediaService;
 import org.example.fuentedinamica.services.IUbicacionService;
@@ -56,6 +54,9 @@ public class HechoService implements IHechoService {
     @Autowired
     private IUbicacionRepository ubicacionRepository;
 
+    @Autowired
+    private ICategoriaRepository categoriaRepository;
+
     @Override
     public HechoOutputDTO create(UUID contribuyenteId, HechoInputDTO dto) throws Exception {
         if (hechoRepository.existsByTitulo(dto.getTitulo())) {
@@ -66,7 +67,6 @@ public class HechoService implements IHechoService {
 
         hecho.setTitulo(dto.getTitulo());
         hecho.setDescripcion(dto.getDescripcion());
-        hecho.setCategoria(dto.getCategoria());
         hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
 
         hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
@@ -79,9 +79,22 @@ public class HechoService implements IHechoService {
             hecho.setContribuyente(contribuyente);
         }
 
+        if (dto.getCategoria() != null) {
+            Categoria categoria = categoriaRepository.findByTitulo(dto.getCategoria());
+            if (categoria != null) {
+                hecho.setCategoria(categoria);
+            }
+
+            // Si no existe la categoria, se crea
+            categoria = new Categoria(dto.getCategoria());
+            hecho.setCategoria(categoria);
+            categoriaRepository.save(categoria);
+        }
+
         if (dto.getInputUbicacion() != null) {
             UbicacionOutputDTO ubicacionOutputDTO = this.ubicacionService.create(dto.getInputUbicacion());
 
+            // Busca la ubicacion que creo para referenciarla en el hecho
             Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(ubicacionOutputDTO.getId());
             Ubicacion ubicacion = ubicacionOpt.orElseThrow(() ->
                     new NotFoundException("No se encontró la ubicación con id " + ubicacionOutputDTO.getId()));
@@ -109,52 +122,28 @@ public class HechoService implements IHechoService {
         // Devuelve todos los hechos que no han sido consultados
         List<Hecho> hechos = this.hechoRepository.findHechosByConsultadoFalse();
 
-        return hechos.stream().map(hecho -> modelDTO.map(hecho, HechoOutputDTO.class)).toList();
-    }
+        // Mapear cada Hecho a HechoOutputDTO
+        return hechos.stream()
+                .map(hecho -> {
+                    HechoOutputDTO dto = modelDTO.map(hecho, HechoOutputDTO.class);
 
-    @Override
-    public HechoOutputDTO update(UUID id, UUID contribuyenteId, HechoInputDTO dto) throws Exception {
-        //TODO: Quizas esta validacion en un futuro no sea necesaria
-        if (contribuyenteId == null) {
-            throw new UnauthorizedException("No podés realizar esta operación como visualizador");
-        }
+                    // Si el hecho tiene multimedia asociada, establecer el path
+                    if (hecho.getMultimedia() != null) {
+                        dto.setFilePath(hecho.getMultimedia().getFilePath());
+                    }
 
-        Optional<Persona> contribuyenteOpt = contribuyenteRepository.findById(contribuyenteId);
-        contribuyenteOpt.orElseThrow(() ->
-                new NotFoundException("No se encontró al contribuyente con ID: " + contribuyenteId +
-                        ". Debe registrarse"));
+                    // Si el hecho tiene contribuyente, establecer su ID
+                    if (hecho.getContribuyente() != null) {
+                        dto.setIdContribuyente(hecho.getContribuyente().getId());
+                    }
 
+                    // Si el hecho tiene categoría, establecer su título
+                    if (hecho.getCategoria() != null) {
+                        dto.setCategoria(hecho.getCategoria().getTitulo());
+                    }
 
-
-        Optional<Hecho> hechoOpt = this.hechoRepository.findById(id); //TODO: ACA ESTAS SUPONIENDO QUE TIENE UNA ID, PERO NUNCA SE SETEA
-        Hecho hecho = hechoOpt.orElseThrow(() ->
-                new EntityNotFoundException("No se encontró el hecho con ID " + id));
-
-        if (!hecho.modificacionPermitida()) {
-            throw new ConflictException("Ya paso el tiempo límite para modificar");
-        }
-
-        // Seteo la ubicación
-        if (dto.getInputUbicacion() != null) {
-            // Unicamente validamos que la ubicacion exista
-            UbicacionOutputDTO ubicacionDTO = ubicacionService.update(hecho.getUbicacion().getId(), dto.getInputUbicacion());
-
-            Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(ubicacionDTO.getId());
-            Ubicacion ubicacion = ubicacionOpt.orElseThrow(() ->
-                    new NotFoundException("No se encontró la ubicación con id " + ubicacionDTO.getId()));
-
-            hecho.setUbicacion(ubicacion);
-        }
-
-        if (dto.getTitulo() != null) hecho.setTitulo(dto.getTitulo());
-        if (dto.getDescripcion() != null) hecho.setDescripcion(dto.getDescripcion());
-        if (dto.getCategoria() != null) hecho.setCategoria(dto.getCategoria());
-        if (dto.getFechaDelAcontecimiento() != null) hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
-        //TODO: quizas hacer que se pueda actualizar contenido multimedia. Tendria que agregar un update en MultimediaService.
-
-        // Entiendo q el save hace un update se detecta que ya existe un hecho con el mismo id
-        hechoRepository.save(hecho);
-
-        return modelDTO.map(hecho, HechoOutputDTO.class);
+                    return dto;
+                })
+                .toList();
     }
 }

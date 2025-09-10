@@ -1,26 +1,25 @@
 package org.example.agregador.services.impl;
 
-import lombok.extern.log4j.Log4j;
-import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
+import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
+import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
-import org.example.agregador.models.entities.Origen;
+import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.IHechoRepository;
-import org.example.agregador.services.IColeccionService;
+import org.example.agregador.models.repositories.IUbicacionRepository;
 import org.example.agregador.services.IHechoService;
-import org.example.agregador.services.IimportadorDeFuentes;
+import org.example.agregador.services.IUbicacionService;
+import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
+import org.example.utils.ErrorHandler.gloabalExceptions.UnauthorizedException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
+
 @Import(ModelMapperConfig.class)
 
 @Service
@@ -28,10 +27,13 @@ public class HechoService implements IHechoService {
 
     @Autowired
     private IHechoRepository hechoRepository;
+
     @Autowired
-    private IColeccionService coleccionService;
+    private IUbicacionRepository ubicacionRepository;
+
     @Autowired
-    private IimportadorDeFuentes importadorDeFuentes;
+    private IUbicacionService ubicacionService;
+
     @Autowired
     private ModelMapper modelMapper;
 
@@ -46,5 +48,53 @@ public class HechoService implements IHechoService {
     public List<HechoOutputDTO> findAll() {
         List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
         return hechos.stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
+    }
+
+    @Override
+    public HechoOutputDTO update(UUID id, UUID personaId, HechoInputDTO dto) throws Exception {
+        Hecho hecho = hechoRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("No se encontró el hecho con ID: " + id));
+
+        // Verificar si el contribuyente es el propietario del hecho
+        if (!hecho.getContribuyente().getId().equals(personaId)) {
+            throw new UnauthorizedException("No tienes permiso para modificar este hecho");
+        }
+
+        // Verificar si el hecho puede ser modificado (dentro de los 7 días)
+        if (!hecho.esValidoModificarlo()) {
+            throw new ConflictException("El hecho no puede ser modificado después de 7 días de su creación");
+        }
+
+        // Actualizar los campos del hecho
+        if (dto.getTitulo() != null) {
+            hecho.setTitulo(dto.getTitulo());
+        }
+        if (dto.getDescripcion() != null) {
+            hecho.setDescripcion(dto.getDescripcion());
+        }
+        if (dto.getCategoria() != null) {
+            hecho.setCategoria(new Categoria(dto.getCategoria()));
+        }
+        if (dto.getFechaDelAcontecimiento() != null) {
+            hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
+        }
+        // Seteo la ubicación
+        if (dto.getInputUbicacion() != null) {
+            // Unicamente validamos que la ubicacion exista
+            Ubicacion ubicacion = ubicacionService.update(hecho.getUbicacion().getId(), dto.getInputUbicacion());
+
+            Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(dto.getInputUbicacion().getId());
+            Ubicacion ubicacionUpdated = ubicacionOpt.orElseThrow(() ->
+                    new NotFoundException("No se encontró la ubicación con id " + dto.getInputUbicacion().getId()));
+
+            hecho.setUbicacion(ubicacionUpdated);
+        }
+        //TODO: quizas hacer que se pueda actualizar contenido multimedia. Tendria que agregar un update en MultimediaService.
+
+        // Guardar los cambios
+        Hecho hechoActualizado = hechoRepository.save(hecho);
+
+        // Convertir y retornar el DTO actualizado
+        return modelMapper.map(hechoActualizado, HechoOutputDTO.class);
     }
 }

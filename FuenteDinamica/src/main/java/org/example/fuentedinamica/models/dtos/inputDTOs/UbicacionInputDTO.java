@@ -13,6 +13,7 @@ public class UbicacionInputDTO {
     private String ciudad;
     private String calle;
     private Integer altura;
-    private Double latitud;
-    private Double longitud;
+    // El contribuyente no concoe la altitud y longitud exacta
+    // private Double latitud;
+    // private Double longitud;
 }

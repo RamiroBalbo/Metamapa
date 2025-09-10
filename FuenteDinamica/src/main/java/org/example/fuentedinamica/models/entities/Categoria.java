@@ -16,4 +16,8 @@ public class Categoria {
 
     @Column(name = "titulo", nullable = false)
     private String titulo;
+
+    public Categoria(String titulo) {
+        this.titulo = titulo;
+    }
 }

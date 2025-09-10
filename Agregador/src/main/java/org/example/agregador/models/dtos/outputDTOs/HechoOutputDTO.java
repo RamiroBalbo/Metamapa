@@ -19,5 +19,6 @@ public class HechoOutputDTO {
     private Double lat;
     private Double lon;
     private Origen origen;
+    private String filePath;
 
 }

@@ -24,9 +24,4 @@ public class HechoController {
     public List<HechoOutputDTO> getAllHechos() throws Exception {
         return this.hechoService.findAll();
     }
-
-    @PatchMapping("/{id}")
-    public HechoOutputDTO updateHecho(@PathVariable UUID hechoId, @RequestParam UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
-        return this.hechoService.update(hechoId, contribuyenteId, dto);
-    }
 }

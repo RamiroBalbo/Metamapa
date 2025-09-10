@@ -55,11 +55,4 @@ public class Hecho {
     public Hecho() {
         this.consultado = false;
     }
-
-    public Boolean modificacionPermitida() {
-        ZonedDateTime hoy = ZonedDateTime.now(ZoneId.of("UTC"));
-        long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, hoy);
-
-        return diasPasados <= DIAS_PARA_MODIFICAR;
-    }
 }
