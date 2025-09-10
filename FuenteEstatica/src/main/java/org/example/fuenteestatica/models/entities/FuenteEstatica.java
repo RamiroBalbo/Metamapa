@@ -27,8 +27,8 @@ public class FuenteEstatica {
     @Column(name= "Path")
     private String path;
 
-    @Column(name="Administrador")
     @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name="Administrador")
     private Persona administrador;
 
     @Column(name="Formato")
