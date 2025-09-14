@@ -28,7 +28,7 @@ public class ColeccionController {
     @Autowired
     private IColeccionService coleccionService;
 
-    @PostMapping
+    @PutMapping
     @Tag(name = "private")
     @Operation(summary = "Crear una nueva colección")
     public ColeccionOutputDTO create(@RequestBody ColeccionInputDTO coleccionInputDTO) {
@@ -94,7 +94,7 @@ public class ColeccionController {
         return ResponseEntity.status(204).build();
     }
 
-    @GetMapping("/{coleccionId}/navegacion")
+    @GetMapping("/{coleccionId}/hechosFiltrados")
     @Tag (name="public")
     @Operation(summary="Obtener los hechos ,consensuados o no, segun lo que se elija")
     public List<HechoOutputDTO> navegacion(@PathVariable UUID coleccionId,@RequestParam TipoConsenso tipoConsenso){
