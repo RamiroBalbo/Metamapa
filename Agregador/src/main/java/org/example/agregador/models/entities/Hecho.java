@@ -49,8 +49,8 @@ public class Hecho {
     @JoinColumn(name = "Categoria_id", nullable = false)
     private Categoria categoria;
 
-    @Column(name = "filePath")
-    private String filePath;
+    @Column(name = "multimedia_paths")
+    private List<String> multimediaPaths;
 
     @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "ubicacion_id")

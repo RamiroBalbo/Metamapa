@@ -4,6 +4,7 @@ import lombok.Data;
 import lombok.Getter;
 
 import java.time.ZonedDateTime; import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -17,6 +18,6 @@ public class HechoDinamicoInputDTO {
     private ZonedDateTime fechaDeCarga;
     private UbicacionInputDTO ubicacionDTO;
     private UUID idContribuyente;
-    private String filePath;
+    private List<String> multimediaPaths;
 
 }

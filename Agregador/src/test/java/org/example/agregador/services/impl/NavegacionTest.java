@@ -1,6 +1,5 @@
 package org.example.agregador.services.impl;
 
-import org.example.agregador.controllers.ColeccionController;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;

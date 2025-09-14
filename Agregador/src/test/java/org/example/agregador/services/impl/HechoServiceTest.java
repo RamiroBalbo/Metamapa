@@ -8,7 +8,6 @@ import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoInputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
-import org.example.agregador.models.entities.ubicacion.Provincia;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.*;
 import org.example.agregador.services.IColeccionService;

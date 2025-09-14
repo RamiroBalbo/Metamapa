@@ -6,8 +6,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
 
-import java.time.ZonedDateTime; import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
+import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -15,7 +15,6 @@ import java.util.UUID;
 @Entity
 @Table(name="Hechos")
 public class Hecho {
-    private static final long DIAS_PARA_MODIFICAR = 7;
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -49,9 +48,8 @@ public class Hecho {
     @JoinColumn(name = "contribuyente_id")
     private Persona contribuyente;
 
-    @OneToOne
-    @JoinColumn(name = "multimedia_id")
-    private Multimedia multimedia;
+    @Column(name = "multimedia_paths")
+    private List<String> multimediaPaths;
 
     public Hecho() {
         this.consultado = false;

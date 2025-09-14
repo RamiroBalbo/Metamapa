@@ -79,6 +79,9 @@ public class HechoService implements IHechoService {
         if (dto.getFechaDelAcontecimiento() != null) {
             hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
         }
+        if (dto.getMultimediaPaths() != null) {
+            hecho.setMultimediaPaths(dto.getMultimediaPaths());
+        }
         // Seteo la ubicación
         if (dto.getInputUbicacion() != null) {
             // Unicamente validamos que la ubicacion exista
@@ -90,7 +93,6 @@ public class HechoService implements IHechoService {
 
             hecho.setUbicacion(ubicacionUpdated);
         }
-        //TODO: quizas hacer que se pueda actualizar contenido multimedia. Tendria que agregar un update en MultimediaService.
 
         // Guardar los cambios
         Hecho hechoActualizado = hechoRepository.save(hecho);

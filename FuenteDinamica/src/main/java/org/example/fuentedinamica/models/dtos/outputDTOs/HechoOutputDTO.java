@@ -3,7 +3,8 @@ package org.example.fuentedinamica.models.dtos.outputDTOs;
 import lombok.Data;
 import lombok.Setter;
 
-import java.time.ZonedDateTime; import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -17,6 +18,6 @@ public class HechoOutputDTO {
     private ZonedDateTime fechaDeCarga;
     private UbicacionOutputDTO ubicacionDTO;
     private UUID idContribuyente;
-    private String filePath;
+    private List<String> multimediaPaths;
 
 }

@@ -115,7 +115,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setId(hechoDinamicoInputDTO.getId());
         hecho.setHechoDenunciado(false);
         hecho.setOrigen(Origen.contribuyente);
-        hecho.setFilePath(hechoDinamicoInputDTO.getFilePath());
+        hecho.setMultimediaPaths(hechoDinamicoInputDTO.getMultimediaPaths());
 
         return hecho;
     }
