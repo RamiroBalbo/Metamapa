@@ -52,7 +52,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public HechoOutputDTO update(UUID id, UUID personaId, HechoInputDTO dto) throws Exception {
+    public HechoOutputDTO update(UUID id, UUID personaId, HechoInputDTO dto) {
         Hecho hecho = hechoRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("No se encontró el hecho con ID: " + id));
 

@@ -23,6 +23,14 @@ public class HechoController {
         return hechoService.findAll();
     }
 
+    @PostMapping("/{id}")
+    public HechoOutputDTO updateHechos(
+            @PathVariable UUID id,
+            @RequestParam UUID personaId,
+            @RequestBody HechoInputDTO hecho) {
+        return hechoService.update(id, personaId, hecho);
+    }
+
     @GetMapping("/{id}")
     public HechoOutputDTO getHechosById(@PathVariable UUID id) {
         return hechoService.findById(id);
