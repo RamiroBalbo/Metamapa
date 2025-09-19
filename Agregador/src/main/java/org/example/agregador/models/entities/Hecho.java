@@ -49,7 +49,9 @@ public class Hecho {
     @JoinColumn(name = "Categoria_id", nullable = false)
     private Categoria categoria;
 
-    @Column(name = "multimedia_paths")
+    @ElementCollection
+    @CollectionTable(name = "Hecho_multimedia_paths", joinColumns = @JoinColumn(name = "hecho_id"))
+    @Column(name = "path")
     private List<String> multimediaPaths;
 
     @OneToOne(fetch = FetchType.EAGER)

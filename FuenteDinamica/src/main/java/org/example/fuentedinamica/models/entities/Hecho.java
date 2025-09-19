@@ -48,7 +48,9 @@ public class Hecho {
     @JoinColumn(name = "contribuyente_id")
     private Persona contribuyente;
 
-    @Column(name = "multimedia_paths")
+    @ElementCollection
+    @CollectionTable(name = "Hecho_multimedia_paths", joinColumns = @JoinColumn(name = "hecho_id"))
+    @Column(name = "path")
     private List<String> multimediaPaths;
 
     public Hecho() {
