@@ -39,8 +39,29 @@ public class Ubicacion {
     @JoinColumn(name = "municipio_id", nullable = true)
     private Municipio municipio;
 
-
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "ciudad_id", nullable = true)
     private Ciudad ciudad;
+
+    String getNombreCompleto(){
+        String nombreCompleto = "";
+
+        if(provincia != null){
+            nombreCompleto += provincia.getNombre();
+        }
+        if(municipio != null){
+            nombreCompleto += ", " + municipio.getNombre();
+        }
+        if(ciudad != null){
+            nombreCompleto += ", " + ciudad.getNombre();
+        }
+        if(calle != null){
+            nombreCompleto += ", " + calle;
+        }
+        if(altura != null){
+            nombreCompleto += "- " + altura;
+        }
+
+        return nombreCompleto;
+    }
 }
