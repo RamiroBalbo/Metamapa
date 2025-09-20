@@ -2,6 +2,7 @@ package org.example.agregador.services.impl;
 
 import jakarta.annotation.PostConstruct;
 import org.example.agregador.models.dtos.inputDTOs.UbicacionInputDTO;
+import org.example.agregador.models.dtos.outputDTOs.UbicacionFijaOutputDTO;
 import org.example.agregador.models.entities.ubicacion.Ciudad;
 import org.example.agregador.models.entities.ubicacion.Municipio;
 import org.example.agregador.models.entities.ubicacion.Provincia;
@@ -91,6 +92,23 @@ public class UbicacionService implements IUbicacionService {
                 ciudadRepository.save(ciudad);
             }
         }
+    }
+
+    public List<UbicacionFijaOutputDTO> findAllUbicacionesFijas() {
+        List<Ciudad> ciudades = ciudadRepository.findAll();
+
+        return ciudades.stream().map(this::ciudadAUbicacionFija).toList();
+    }
+
+    private UbicacionFijaOutputDTO ciudadAUbicacionFija(Ciudad ciudad) {
+        UbicacionFijaOutputDTO dto = new UbicacionFijaOutputDTO();
+
+        dto.setProvincia(ciudad.getMunicipio().getProvincia().getNombre());
+        dto.setMunicipio(ciudad.getMunicipio().getNombre());
+        dto.setCiudad(ciudad.getNombre());
+
+        return dto;
+
     }
 
     @Override
