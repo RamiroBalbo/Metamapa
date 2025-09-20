@@ -1,8 +1,7 @@
 package org.example.agregador.services.impl;
 
-import org.example.agregador.models.dtos.inputDTOs.HechoDinamicoInputDTO;
+import jakarta.annotation.PostConstruct;
 import org.example.agregador.models.dtos.inputDTOs.UbicacionInputDTO;
-import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.ubicacion.Ciudad;
 import org.example.agregador.models.entities.ubicacion.Municipio;
 import org.example.agregador.models.entities.ubicacion.Provincia;
@@ -14,20 +13,19 @@ import org.example.agregador.models.repositories.IUbicacionRepository;
 import org.example.agregador.services.IUbicacionService;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
+import org.example.utils.MapperDAO.CsvDaoMapper;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 
-import java.util.ArrayList;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 
-@Import(ModelMapperConfig.class)
+@Import({ModelMapperConfig.class, CsvDaoMapper.class})
 
 @Service
 public class UbicacionService implements IUbicacionService {
@@ -45,6 +43,13 @@ public class UbicacionService implements IUbicacionService {
 
     @Autowired
     private IMunicipioRepository municipioRepository;
+
+    @PostConstruct
+    public void inicializarUbicaciones() throws IOException {
+        List<UbicacionInputDTO> inputs = CsvDaoMapper.map("src/main/resources/localidad_bahra.csv", UbicacionInputDTO.class);
+
+        inputs.forEach(this::crearUbicacionFija);
+    }
 
     public void crearUbicacionFija(UbicacionInputDTO dto) {
 
@@ -166,5 +171,7 @@ public class UbicacionService implements IUbicacionService {
     
         return ubicacionRepository.save(ubicacion);
     }
+
+
 
 }

@@ -1,5 +1,6 @@
 package org.example.agregador.models.dtos.inputDTOs;
 
+import com.opencsv.bean.CsvBindByName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
@@ -12,9 +13,16 @@ import java.util.UUID;
 
 public class UbicacionInputDTO {
     private UUID id;
+
+    @CsvBindByName(column = "nombre_provincia")
     private String provincia;
+
+    @CsvBindByName(column = "nombre_departamento")
     private String municipio;
+
+    @CsvBindByName(column = "nombre_geografico")
     private String ciudad;
+
     private String calle;
     private Integer altura;
     private Double latitud;
