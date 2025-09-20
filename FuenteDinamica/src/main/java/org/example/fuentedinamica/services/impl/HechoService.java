@@ -84,6 +84,7 @@ public class HechoService implements IHechoService {
 
         if (dto.getInputUbicacion() != null) {
             UbicacionOutputDTO ubicacionOutputDTO = this.ubicacionService.create(dto.getInputUbicacion());
+            //TODO: VER COMO INTERACTUA ESTO CON LA IMPORTACION DE UBICACIONES FIJAS, A VER EN LA INTEGRACION
 
             // Busca la ubicacion que creo para referenciarla en el hecho
             Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(ubicacionOutputDTO.getId());
