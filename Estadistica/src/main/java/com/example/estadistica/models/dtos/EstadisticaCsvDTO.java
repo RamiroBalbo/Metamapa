@@ -1,4 +1,4 @@
-package org.example.agregador.models.dtos;
+package com.example.estadistica.models.dtos;
 
 import com.opencsv.bean.CsvBindByName;
 import lombok.AllArgsConstructor;

@@ -14,7 +14,7 @@ import com.example.estadistica.models.repositories.IEstadisticaNumericaRepositor
 import com.example.estadistica.models.repositories.IEstadisticaRepository;
 import com.example.estadistica.models.repositories.IEstadisticaStringRepository;
 import com.example.estadistica.service.IEstadisticaService;
-import org.example.agregador.models.dtos.EstadisticaCsvDTO;
+import com.example.estadistica.models.dtos.EstadisticaCsvDTO;
 import org.example.agregador.models.dtos.outputDTOs.EstadisticaSalida;
 import org.example.utils.CsvExporter.CsvExporter;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
