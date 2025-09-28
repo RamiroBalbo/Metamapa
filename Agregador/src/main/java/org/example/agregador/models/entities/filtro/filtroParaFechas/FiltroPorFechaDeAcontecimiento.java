@@ -1,11 +1,16 @@
 package org.example.agregador.models.entities.filtro.filtroParaFechas;
 
+import lombok.Getter;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.filtro.Filtro;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 
-public class FiltroPorFechaDeAcontecimiento extends FiltroPorFecha {
-    public FiltroPorFechaDeAcontecimiento(LocalDate fecha) {
+@Getter
+public class FiltroPorFechaDeAcontecimiento extends Filtro {
+    private ZonedDateTime fecha;
+
+    public FiltroPorFechaDeAcontecimiento(ZonedDateTime fecha) {
         this.fecha = fecha;
     }
 

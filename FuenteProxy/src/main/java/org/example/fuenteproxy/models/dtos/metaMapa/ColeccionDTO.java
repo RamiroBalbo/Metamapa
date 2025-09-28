@@ -1,6 +1,7 @@
 package org.example.fuenteproxy.models.dtos.metaMapa;
 
-import domain.datos.Hecho;
+
+import org.example.fuenteproxy.models.entities.Hecho;
 
 import java.util.List;
 

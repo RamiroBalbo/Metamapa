@@ -4,71 +4,114 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.example.agregador.models.entities.Personas.Contribuyente;
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
+import org.example.agregador.models.entities.Personas.Persona;
+import org.example.agregador.models.entities.ubicacion.Ubicacion;
+import org.example.agregador.strategies.AlgoritmoConversor;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
+@Table(name = "Hechos")
 public class Hecho {
 
     private static final long DIAS_PARA_MODIFICAR = 7;
 
     @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contribuyente_id")
-    private Contribuyente contribuyente;
+    private Persona contribuyente;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "Origen", nullable = false)
     private Origen origen;
 
     @ElementCollection
+    @CollectionTable(name = "Etiquetas", joinColumns = @JoinColumn(name = "hecho_id"))
     private List<String> etiquetas;
 
+    @Column(name = "Titulo", nullable = false)
     private String titulo;
 
-    @Column(length = 1000)
+    @Column(name = "Descripccion", nullable = false)
     private String descripcion;
 
-    private String categoria;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "Categoria_id", nullable = false)
+    private Categoria categoria;
 
-    private Double lat;
+    @ElementCollection
+    @CollectionTable(name = "Hecho_multimedia_paths", joinColumns = @JoinColumn(name = "hecho_id"))
+    @Column(name = "path")
+    private List<String> multimediaPaths;
 
-    private Double lon;
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "ubicacion_id")
+    private Ubicacion ubicacion;
 
-    private LocalDate fechaDelAcontecimiento;
+    @Column(name = "Fecha Acontecimiento", nullable = true)
+    private ZonedDateTime fechaDelAcontecimiento;
 
-    private LocalDate fechaDeCarga;
+    @Column(name = "Fecha de Carga", nullable = true)
+    private ZonedDateTime fechaDeCarga;
 
+    @Column(name = "Denunciado", nullable = true)
     private Boolean hechoDenunciado;
 
+    @ElementCollection
+    @CollectionTable(name = "hecho_algoritmos", joinColumns = @JoinColumn(name = "hecho_id"))
+    @Column(name = "algoritmo")
+    @Convert(converter = AlgoritmoConversor.class)
+    private Set<AlgoritmoDeConsenso> algoritmosDeConsenso = new HashSet<>();
+
     public Boolean esValidoModificarlo() {
-        long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, LocalDate.now());
+        long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, ZonedDateTime.now(ZoneId.of("UTC")));
         return diasPasados <= DIAS_PARA_MODIFICAR;
     }
 
-    public Hecho(Contribuyente contribuyente, Origen origen, List<String> etiquetas, String titulo,
-                 String descripcion, String categoria, Double lat, Double lon,
-                 LocalDate fechaDelAcontecimiento) {
+    public void marcarConsenso(AlgoritmoDeConsenso unConsenso){
+        algoritmosDeConsenso.add(unConsenso);
+    }
 
-        this.id = UUID.randomUUID();
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Hecho hecho = (Hecho) o;
+        return Objects.equals(titulo, hecho.titulo) && Objects.equals(descripcion, hecho.descripcion) && Objects.equals(ubicacion, hecho.ubicacion) && Objects.equals(fechaDelAcontecimiento, hecho.fechaDelAcontecimiento);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(titulo, descripcion, ubicacion, fechaDelAcontecimiento);
+    }
+
+    public void limpiarConsenso(){
+        this.algoritmosDeConsenso.clear();
+    }
+
+    public Hecho(Persona contribuyente, Origen origen, List<String> etiquetas, String titulo,
+                 String descripcion, String categoria, Ubicacion ubicacion,
+                 ZonedDateTime fechaDelAcontecimiento) {
+
         this.contribuyente = contribuyente;
         this.origen = origen;
         this.etiquetas = etiquetas;
         this.titulo = titulo;
         this.descripcion = descripcion;
-        this.categoria = categoria;
-        this.lat = lat;
-        this.lon = lon;
+        this.categoria = new Categoria(categoria);
+        this.ubicacion = ubicacion;
         this.fechaDelAcontecimiento = fechaDelAcontecimiento;
-        this.fechaDeCarga = LocalDate.now();
+        this.fechaDeCarga = ZonedDateTime.now(ZoneId.of("UTC"));
         this.hechoDenunciado = false;
     }
+
 }

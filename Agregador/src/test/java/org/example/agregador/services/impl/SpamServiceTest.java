@@ -1,20 +1,19 @@
 package org.example.agregador.services.impl;
 
-import org.example.agregador.models.dtos.inputDTOs.SolicitudDTO;
+import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
 import org.example.agregador.models.entities.Hecho;
-import org.example.agregador.models.entities.Personas.Contribuyente;
+import org.example.agregador.models.entities.Personas.Persona;
 import org.example.agregador.models.entities.Solicitud;
 import org.example.agregador.models.entities.spam.DetectorSpam;
-import org.example.agregador.models.repositories.IContribuyenteRepository;
-import org.example.agregador.models.repositories.IHechoRepository;
-import org.example.agregador.models.repositories.ISolicitudRepository;
+import org.example.agregador.models.repositories.*;
+import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -27,14 +26,35 @@ import static org.junit.jupiter.api.Assertions.fail;
 @SpringBootTest
 class SolicitudServiceTest {
 
-    @Mock
+    @MockBean
     private ISolicitudRepository solicitudRepository;
 
-    @Mock
+    @MockBean
     private IContribuyenteRepository contribuyenteRepository;
 
-    @Mock
+    @MockBean
     private IHechoRepository hechoRepository;
+
+    @MockBean
+    private ICambioDeEstadoRepository cambioDeEstadoRepository;
+
+    @MockBean
+    private IColeccionesRepository coleccionRepository;
+
+    @MockBean
+    private IUbicacionRepository ubicacionRepository;
+
+    @MockBean
+    private IProvinciaRepository provinciaRepository;
+
+    @MockBean
+    private ICategoriaRepository categoriaRepository;
+
+    @MockBean
+    private IMultimediaRepository multimediaRepository;
+
+    @MockBean
+    private ICiudadRepository ciudadRepository;
 
     @InjectMocks
     private SolicitudService solicitudService;
@@ -51,16 +71,21 @@ class SolicitudServiceTest {
     @Test
     @DisplayName("Validar que una solicitud que se intenta cargar es spam")
     void testCargarDenunciaSpam() {
-        SolicitudDTO solicitudDTO = new SolicitudDTO();
+        SolicitudInputDTO solicitudDTO = new SolicitudInputDTO();
         UUID idHechoUUID = UUID.randomUUID();
+        UUID idContribuyente = UUID.randomUUID();
 
         solicitudDTO.setHechoId(idHechoUUID);
-
+        solicitudDTO.setContribuyenteId(idContribuyente);
         solicitudDTO.setDescripcion("No se");
 
         Hecho hecho = new Hecho();
+        Persona persona = new Persona();
+
 
         when(hechoRepository.findById(idHechoUUID)).thenReturn(Optional.of(hecho));
+        when(contribuyenteRepository.findById(idContribuyente)).thenReturn(Optional.of(persona));
+
 
         Exception exception = assertThrows(Exception.class, () -> {
             solicitudService.cargarDenuncia(solicitudDTO);
@@ -72,7 +97,7 @@ class SolicitudServiceTest {
     @Test
     @DisplayName("Validar que una solicitud que se intenta cargar no es spam")
     void testCargarDenunciaNoSpam() {
-        SolicitudDTO solicitudDTO = new SolicitudDTO();
+        SolicitudInputDTO solicitudDTO = new SolicitudInputDTO();
         UUID idHechoUUID = UUID.randomUUID();
         UUID idContribuyente = UUID.randomUUID();
 
@@ -81,10 +106,10 @@ class SolicitudServiceTest {
         solicitudDTO.setDescripcion("El agua del arroyo huele mal");
 
         Hecho hecho = new Hecho();
-        Contribuyente contribuyente = new Contribuyente();
+        Persona persona = new Persona();
 
         when(hechoRepository.findById(idHechoUUID)).thenReturn(Optional.of(hecho));
-        when(contribuyenteRepository.findById(idContribuyente)).thenReturn(Optional.of(contribuyente));
+        when(contribuyenteRepository.findById(idContribuyente)).thenReturn(Optional.of(persona));
 
         try {
             solicitudService.cargarDenuncia(solicitudDTO);

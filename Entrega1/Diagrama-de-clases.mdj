@@ -1726,7 +1726,7 @@
 											"top": 690,
 											"width": 250.28515625,
 											"height": 13,
-											"text": "-contribuyente: Contribuyente",
+											"text": "-persona: Contribuyente",
 											"horizontalAlignment": 0
 										},
 										{
@@ -2243,7 +2243,7 @@
 											"top": 883,
 											"width": 95,
 											"height": 13,
-											"text": "contribuyente",
+											"text": "persona",
 											"horizontalAlignment": 0
 										},
 										{
@@ -11699,7 +11699,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGWML8j6FScfrQ="
 							},
-							"name": "contribuyente",
+							"name": "persona",
 							"visibility": "private",
 							"type": {
 								"$ref": "AAAAAAGWJ07oOYQUwrU="
@@ -11744,7 +11744,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGWMO8rqgwB9DU="
 							},
-							"name": "contribuyente",
+							"name": "persona",
 							"type": {
 								"$ref": "AAAAAAGWJ07oOYQUwrU="
 							}
@@ -11919,7 +11919,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGWMj/EYMD0kvw="
 							},
-							"name": "contribuyente"
+							"name": "persona"
 						},
 						{
 							"_type": "UMLEnumerationLiteral",

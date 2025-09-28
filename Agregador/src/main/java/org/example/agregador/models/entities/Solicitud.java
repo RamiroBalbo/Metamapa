@@ -4,47 +4,52 @@ package org.example.agregador.models.entities;
     import lombok.Getter;
     import lombok.NoArgsConstructor;
     import lombok.Setter;
-    import org.example.agregador.models.entities.Personas.Contribuyente;
+    import org.example.agregador.models.entities.Personas.Persona;
 
-    import java.time.LocalDate;
+    import java.time.ZonedDateTime; import java.time.ZoneId;
     import java.util.UUID;
 
-    @Entity
     @Getter
     @Setter
     @NoArgsConstructor
+    @Entity
+    @Table(name = "Solicitud")
     public class Solicitud {
 
+        @Transient
         private static final int MAX_CARACTERES_DESCRIPCION = 500;
 
+
         @Id
+        @GeneratedValue(strategy = GenerationType.UUID)
         private UUID solicitudId;
 
-        @ManyToOne
-        @JoinColumn(name = "hecho_id")
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "hecho_id", nullable = false)
         private Hecho hecho;
 
-        @Column(length = MAX_CARACTERES_DESCRIPCION)
+        @Column(name = "Descripcion", nullable = true)
         private String descripcion;
 
         @Enumerated(EnumType.STRING)
+        @Column(name = "Estado", nullable = false)
         private Estado estado;
 
-        @ManyToOne
-        @JoinColumn(name = "contribuyente_id")
-        private Contribuyente contribuyente;
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "denunciante_id", nullable = false)
+        private Persona persona;
 
-        private LocalDate fechaResolucion;
+        @Column(name = "FechaResolucion", nullable = true)
+        private ZonedDateTime fechaResolucion;
 
         public Boolean descripcionValida() {
             return descripcion.length() <= MAX_CARACTERES_DESCRIPCION;
         }
 
-        public Solicitud(Hecho hecho, String descripcion, Contribuyente contribuyente) {
+        public Solicitud(Hecho hecho, String descripcion, Persona persona) {
             this.hecho = hecho;
             this.descripcion = descripcion;
-            this.contribuyente = contribuyente;
+            this.persona = persona;
             this.estado = Estado.Pendiente;
-            this.solicitudId = UUID.randomUUID();
         }
     }

@@ -9,7 +9,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.doReturn;
@@ -36,7 +36,7 @@ class MetaMapaServiceTest {
     void testGetHechosWithFilters() {
 
         Hecho hecho = new Hecho(null,"Titulo", "Descripccion", "Categoria",
-                10.0,10.0, LocalDate.now());
+                10.0,10.0, ZonedDateTime.now(ZoneId.of("UTC")));
 
         List<Hecho> desastres = List.of(hecho);
 

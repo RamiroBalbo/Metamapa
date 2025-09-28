@@ -1,0 +1,29 @@
+package org.example.fuentedinamica.models.entities.ubicacion;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.UUID;
+
+@Entity
+@Table(name = "Ciudades")
+@AllArgsConstructor
+@NoArgsConstructor
+@Setter
+@Getter
+public class Ciudad {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private UUID id;
+
+    @Column(name = "Nombre", nullable = false)
+    private String nombre;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "municipio_id")
+    private Municipio municipio;
+}

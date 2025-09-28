@@ -1,69 +1,108 @@
 package org.example.agregador.services.impl;
 
+import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
+import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.IHechoRepository;
-import org.example.agregador.services.IColeccionService;
+import org.example.agregador.models.repositories.IUbicacionRepository;
 import org.example.agregador.services.IHechoService;
-import org.example.agregador.services.IimportadorDeFuentes;
+import org.example.agregador.services.IUbicacionService;
+import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
+import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
+import org.example.utils.ErrorHandler.gloabalExceptions.UnauthorizedException;
+import org.example.utils.MapperDTO.ModelMapperConfig;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import java.util.List;
-import java.util.UUID;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
+
+import java.util.*;
+
+@Import(ModelMapperConfig.class)
 
 @Service
 public class HechoService implements IHechoService {
 
     @Autowired
     private IHechoRepository hechoRepository;
+
     @Autowired
-    private IColeccionService coleccionService;
+    private IUbicacionRepository ubicacionRepository;
+
     @Autowired
-    private IimportadorDeFuentes importadorDeFuentes;
+    private IUbicacionService ubicacionService;
+
+    @Autowired
+    private ModelMapper modelMapper;
 
     @Override
     public HechoOutputDTO findById(UUID id) {
         Hecho hecho = hechoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Hecho de id: " + id + " no encontrado"));
-        return hechoOutputDTO(hecho);
+                .orElseThrow(() -> new NotFoundException("No se encontró el hecho con ID: " + id));
+        return modelMapper.map(hecho, HechoOutputDTO.class);
     }
 
     @Override
     public List<HechoOutputDTO> findAll() {
-        Iterable<Hecho> iterable = hechoRepository.findAll();
-        return StreamSupport.stream(iterable.spliterator(), false)
-                .map(this::hechoOutputDTO)
-                .collect(Collectors.toList());
+        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+        return hechos.stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
     }
 
-    private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
-        return getHechoOutputDTO(hecho);
+    @Override
+    public HechoOutputDTO update(UUID id, UUID personaId, HechoInputDTO dto) {
+        Hecho hecho = hechoRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("No se encontró el hecho con ID: " + id));
+
+        // Verificar si el contribuyente es el propietario del hecho
+        if (!hecho.getContribuyente().getId().equals(personaId)) {
+            throw new UnauthorizedException("No tienes permiso para modificar este hecho");
+        }
+
+        // Verificar si el hecho puede ser modificado (dentro de los 7 días)
+        if (!hecho.esValidoModificarlo()) {
+            throw new ConflictException("El hecho no puede ser modificado después de 7 días de su creación");
+        }
+
+        // Actualizar los campos del hecho
+        if (dto.getTitulo() != null) {
+            hecho.setTitulo(dto.getTitulo());
+        }
+        if (dto.getDescripcion() != null) {
+            hecho.setDescripcion(dto.getDescripcion());
+        }
+        if (dto.getCategoria() != null) {
+            hecho.setCategoria(new Categoria(dto.getCategoria()));
+        }
+        if (dto.getFechaDelAcontecimiento() != null) {
+            hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
+        }
+        if (dto.getMultimediaPaths() != null) {
+            hecho.setMultimediaPaths(dto.getMultimediaPaths());
+        }
+        // Seteo la ubicación
+        if (dto.getInputUbicacion() != null) {
+            // Unicamente validamos que la ubicacion exista
+            Ubicacion ubicacion = ubicacionService.update(hecho.getUbicacion().getId(), dto.getInputUbicacion());
+
+            Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(dto.getInputUbicacion().getId());
+            Ubicacion ubicacionUpdated = ubicacionOpt.orElseThrow(() ->
+                    new NotFoundException("No se encontró la ubicación con id " + dto.getInputUbicacion().getId()));
+
+            hecho.setUbicacion(ubicacionUpdated);
+        }
+
+        // Guardar los cambios
+        Hecho hechoActualizado = hechoRepository.save(hecho);
+
+        // Convertir y retornar el DTO actualizado
+        return modelMapper.map(hechoActualizado, HechoOutputDTO.class);
     }
 
-    @Scheduled(cron = "0 0 * * * *")
-    public void actualizarHechos () {
-        List<Hecho> hechosNuevos = importadorDeFuentes.traerHechosDeFuentes();      //TODO: verificar que los hechos de proxy, estatica y dinamica son nuevos
-        hechoRepository.saveAll(hechosNuevos);
-
-        coleccionService.updateAll(hechosNuevos);
+    @Override
+    public List<HechoOutputDTO> buscarPorTexto(String texto) {
+        return hechoRepository.buscarPorTexto(texto).stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
     }
-
-    static HechoOutputDTO getHechoOutputDTO(Hecho hecho) {
-        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getId());
-        hechoOutputDTO.setTitulo(hecho.getTitulo());
-        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setCategoria(hecho.getCategoria());
-        hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
-        hechoOutputDTO.setFechaDelAcontecimiento(hecho.getFechaDelAcontecimiento());
-        hechoOutputDTO.setLat(hecho.getLat());
-        hechoOutputDTO.setLon(hecho.getLon());
-        hechoOutputDTO.setOrigen(hecho.getOrigen());
-
-        return hechoOutputDTO;
-    }
-
 }

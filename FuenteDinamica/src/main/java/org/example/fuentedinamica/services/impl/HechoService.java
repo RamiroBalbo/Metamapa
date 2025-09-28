@@ -1,29 +1,29 @@
 package org.example.fuentedinamica.services.impl;
 
-import jakarta.persistence.EntityNotFoundException;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
-import org.example.fuentedinamica.models.dtos.outputDTOs.MultimediaOutputDTO;
+import org.example.fuentedinamica.models.dtos.outputDTOs.UbicacionOutputDTO;
+import org.example.fuentedinamica.models.entities.Categoria;
 import org.example.fuentedinamica.models.entities.Hecho;
-import org.example.fuentedinamica.models.entities.Multimedia;
 import org.example.fuentedinamica.models.entities.Persona;
-import org.example.fuentedinamica.models.repositories.IPersonaRepository;
-import org.example.fuentedinamica.models.repositories.IHechoRepository;
-import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
+import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
+import org.example.fuentedinamica.models.repositories.*;
 import org.example.fuentedinamica.services.IHechoService;
+import org.example.fuentedinamica.services.IUbicacionService;
+import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
+import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Import(ModelMapperConfig.class)
-
 @Service
 public class HechoService implements IHechoService {
 
@@ -37,50 +37,66 @@ public class HechoService implements IHechoService {
     private IPersonaRepository contribuyenteRepository;
 
     @Autowired
-    private IMultimediaRepository multimediaRepository;
+    private IUbicacionService ubicacionService;
 
     @Autowired
-    private MultimediaService multimediaService;
+    private IUbicacionRepository ubicacionRepository;
+
+    @Autowired
+    private ICategoriaRepository categoriaRepository;
 
     @Override
-    public HechoOutputDTO create(HechoInputDTO dto) throws Exception {
-        //TODO: El problema es que solo compara con fuenteDinamica, quizas esto tambien se deberia hacer cuando agregador guarda los hechos en su base de datos
-        if (hechoRepository.existsByTitulo(dto.getTitulo())) {
-            throw new Exception("Ya existe un hecho creado con el mismo titulo");
-        }
+    public HechoOutputDTO create(UUID contribuyenteId, HechoInputDTO dto) throws Exception {
+
+        // No tiene sentido esta validacion porque despues el hecho se manda a Agregador y se puede modificar ahi
+        /* if (hechoRepository.existsByTitulo(dto.getTitulo())) {
+            throw new ConflictException("Ya existe un hecho creado con el mismo titulo");
+        }*/
 
         Hecho hecho = new Hecho();
 
         hecho.setTitulo(dto.getTitulo());
         hecho.setDescripcion(dto.getDescripcion());
-        hecho.setCategoria(dto.getCategoria());
         hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
-        hecho.setLon(dto.getLon());
-        hecho.setLat(dto.getLat());
 
-        hecho.setFechaDeCarga(LocalDate.now());
+        hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
+        hecho.setMultimediaPaths(dto.getMultimediaPaths());
 
-        if (dto.getIdContribuyente() != null) {
-            Optional<Persona> contribuyenteOpt = contribuyenteRepository.findById(dto.getIdContribuyente());
+        // TODO: Hay que ver mejor como es el tema de la validación de los usuarios
+        /* if (contribuyenteId != null) {
+            Optional<Persona> contribuyenteOpt = contribuyenteRepository.findById(contribuyenteId);
             Persona contribuyente = contribuyenteOpt.orElseThrow(() ->
-                    new EntityNotFoundException("No se encontro el contribuyente con id " + dto.getIdContribuyente()));
+                    new NotFoundException("No se encontró al contribuyente con id " + contribuyenteId));
 
             hecho.setContribuyente(contribuyente);
+        }*/
+
+        if (dto.getCategoria() != null) {
+            Categoria categoria = categoriaRepository.findByTitulo(dto.getCategoria());
+            if (categoria != null) {
+                hecho.setCategoria(categoria);
+            }
+
+            // Si no existe la categoria, se crea
+            categoria = new Categoria(dto.getCategoria());
+            hecho.setCategoria(categoria);
+            categoriaRepository.save(categoria);
         }
 
-        if (dto.getInputMultimedia() != null) {
-            MultimediaOutputDTO multimediaOutputDTO = this.multimediaService.create(dto.getInputMultimedia());
+        if (dto.getInputUbicacion() != null) {
+            UbicacionOutputDTO ubicacionOutputDTO = this.ubicacionService.create(dto.getInputUbicacion());
+            //TODO: VER COMO INTERACTUA ESTO CON LA IMPORTACION DE UBICACIONES FIJAS, A VER EN LA INTEGRACION
 
-            Optional<Multimedia> multimediaOpt = multimediaRepository.findById(multimediaOutputDTO.getId());
-            Multimedia multimedia = multimediaOpt.orElseThrow(() ->
-                    new EntityNotFoundException("No se encontro el contenido multimedia con id " + multimediaOutputDTO.getId()));
+            // Busca la ubicacion que creo para referenciarla en el hecho
+            Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(ubicacionOutputDTO.getId());
+            Ubicacion ubicacion = ubicacionOpt.orElseThrow(() ->
+                    new NotFoundException("No se encontró la ubicación con id " + ubicacionOutputDTO.getId()));
 
-            hecho.setMultimedia(multimedia);
+            hecho.setUbicacion(ubicacion);
         }
 
         this.hechoRepository.save(hecho);
 
-        // Se supone q luego de hacer el save stea el id en el objeto, aparte de setarlo guardalo en la BD
         return modelDTO.map(hecho, HechoOutputDTO.class);
     }
 
@@ -89,35 +105,23 @@ public class HechoService implements IHechoService {
         // Devuelve todos los hechos que no han sido consultados
         List<Hecho> hechos = this.hechoRepository.findHechosByConsultadoFalse();
 
-        return hechos.stream().map(hecho -> modelDTO.map(hecho, HechoOutputDTO.class)).toList();
-    }
+        // Mapear cada Hecho a HechoOutputDTO
+        return hechos.stream()
+                .map(hecho -> {
+                    HechoOutputDTO dto = modelDTO.map(hecho, HechoOutputDTO.class);
 
-    @Override
-    public HechoOutputDTO update(UUID id, HechoInputDTO dto) throws Exception {
-        //TODO: Quizas esta validacion en un futuro no sea necesaria
-        if (dto.getIdContribuyente() == null) {
-            throw new Exception("El contribuyente no está registrado");
-        }
+                    // Si el hecho tiene contribuyente, establecer su ID
+                    if (hecho.getContribuyente() != null) {
+                        dto.setIdContribuyente(hecho.getContribuyente().getId());
+                    }
 
-        Optional<Hecho> hechoOpt = this.hechoRepository.findById(id);
-        Hecho hecho = hechoOpt.orElseThrow(() ->
-                new EntityNotFoundException("No existe el hecho con el id " + id));
+                    // Si el hecho tiene categoría, establecer su título
+                    if (hecho.getCategoria() != null) {
+                        dto.setCategoria(hecho.getCategoria().getNombre());
+                    }
 
-        if (!hecho.modificacionPermitida()) {
-            throw new Exception("Ya se paso el tiempo de validez para modificar");
-        }
-
-        if (dto.getTitulo() != null) hecho.setTitulo(dto.getTitulo());
-        if (dto.getDescripcion() != null) hecho.setDescripcion(dto.getDescripcion());
-        if (dto.getCategoria() != null) hecho.setCategoria(dto.getCategoria());
-        if (dto.getFechaDelAcontecimiento() != null) hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
-        if (dto.getLon() != null) hecho.setLon(dto.getLon());
-        if (dto.getLat() != null) hecho.setLat(dto.getLat());
-        //TODO: quizas hacer que se pueda actualizar contenido multimedia. Tendria que agregar un update en MultimediaService.
-
-        // Entiendo q el save hace un update se detecta que ya existe un hecho con el mismo id
-        hechoRepository.save(hecho);
-
-        return modelDTO.map(hecho, HechoOutputDTO.class);
+                    return dto;
+                })
+                .toList();
     }
 }

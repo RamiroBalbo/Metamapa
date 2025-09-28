@@ -1,8 +1,11 @@
 package org.example.agregador.services;
 
-import org.example.agregador.models.dtos.inputDTOs.SolicitudDTO;
-import org.example.agregador.models.entities.Solicitud;
+import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
+import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
+
+import java.util.UUID;
 
 public interface ISolicitudService {
-    void cargarDenuncia (SolicitudDTO solicitud) throws Exception;
+    void cargarDenuncia (SolicitudInputDTO solicitud) throws Exception;
+    SolicitudOutputDTO getSolicitud(UUID denunciaID);
 }

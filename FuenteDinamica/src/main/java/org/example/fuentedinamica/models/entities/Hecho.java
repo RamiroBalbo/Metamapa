@@ -1,61 +1,59 @@
 package org.example.fuentedinamica.models.entities;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
+import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
 @Setter
 @Entity
+@Table(name="Hechos")
 public class Hecho {
-    private static final long DIAS_PARA_MODIFICAR = 7;
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @NotBlank
+    @Column(name = "titulo", nullable = false)
     private String titulo;
 
-    @NotBlank
+    @Size(max = 500)
+    @Column(name = "descripcion", nullable = false)
     private String descripcion;
 
-    @NotBlank
-    private String categoria;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "categoria_id")
+    private Categoria categoria;
 
-    @NotBlank
-    private Double lat;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "ubicacion_id")
+    private Ubicacion ubicacion;
 
-    @NotBlank
-    private Double lon;
+    @Column(name = "fechaDelAconetecimiento", nullable = false)
+    private ZonedDateTime fechaDelAcontecimiento;
 
-    @NotBlank
-    private LocalDate fechaDelAcontecimiento;
+    @Column(name = "fechaDeCarga", nullable = false)
+    private ZonedDateTime fechaDeCarga;
 
-    private LocalDate fechaDeCarga;
-
+    @Column(name = "hechoConsultado", nullable = false)
     private Boolean consultado;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "contribuyente_id")
     private Persona contribuyente;
 
-    @OneToOne
-    private Multimedia multimedia;
+    @ElementCollection
+    @CollectionTable(name = "Hecho_multimedia_paths", joinColumns = @JoinColumn(name = "hecho_id"))
+    @Column(name = "path")
+    private List<String> multimediaPaths;
 
     public Hecho() {
         this.consultado = false;
-    }
-
-    public Boolean modificacionPermitida() {
-        LocalDate hoy = LocalDate.now();
-        long diasPasados = ChronoUnit.DAYS.between(fechaDeCarga, hoy);
-
-        return diasPasados <= DIAS_PARA_MODIFICAR;
     }
 }

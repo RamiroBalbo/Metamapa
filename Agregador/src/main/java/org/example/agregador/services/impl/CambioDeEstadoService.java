@@ -1,5 +1,7 @@
 package org.example.agregador.services.impl;
 
+import lombok.extern.log4j.Log4j;
+import lombok.extern.slf4j.Slf4j;
 import org.example.agregador.models.dtos.inputDTOs.CambioDeEstadoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.CambioDeEstadoOutputDTO;
 import org.example.agregador.models.entities.CambioDeEstadoDeSolicitud;
@@ -11,17 +13,21 @@ import org.example.agregador.models.repositories.ICambioDeEstadoRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
 import org.example.agregador.services.ICambiosDeEstadoService;
+import org.example.utils.ErrorHandler.gloabalExceptions.InternalServerException;
+import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.io.IOException;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.UUID;
 
 @Import(ModelMapperConfig.class)
 
+@Slf4j
 @Service
 public class CambioDeEstadoService implements ICambiosDeEstadoService {
 
@@ -35,15 +41,14 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
     private ModelMapper modelMapper;
 
     @Override
+
     public void realizarCambio(CambioDeEstadoInputDTO cambioDTO) {
-
-
         Solicitud solicitud = solicitudRepository.findById(cambioDTO.getSolicitudId())
-                .orElseThrow(() -> new RuntimeException("Solicitud no encontrada"));
+                .orElseThrow(() -> new NotFoundException("No se encontró la solicitud con ID: " + cambioDTO.getSolicitudId()));
 
 
         solicitud.setEstado(cambioDTO.getEstado());
-        solicitud.setFechaResolucion(LocalDate.now());
+        solicitud.setFechaResolucion(ZonedDateTime.now(ZoneId.of("UTC")));
         solicitudRepository.save(solicitud);
 
         CambioDeEstadoDeSolicitud cambio = modelMapper.map(cambioDTO, CambioDeEstadoDeSolicitud.class);
@@ -51,7 +56,12 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
         cambioDeEstadoRepository.save(cambio);
 
         if (cambioDTO.getEstado().equals(Estado.Spam)) {
-            DetectorSpam.agregarSolicitudSpam(solicitud.getDescripcion());
+            try {
+                DetectorSpam.agregarSolicitudSpam(solicitud.getDescripcion());
+            } catch (Exception e) {
+                log.error("Error al agregar la solicitud a la lista de spam: {}", e.getMessage());
+                throw new InternalServerException("Error al agregar la solicitud a la lista de spam");
+            }
         }
 
         if (cambioDTO.getEstado().equals(Estado.Aceptada)) {
@@ -62,23 +72,11 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
     }
 
     @Override
-    public CambioDeEstadoOutputDTO revisarCambio(UUID solicitudId) {
+    public CambioDeEstadoOutputDTO revisarCambio(UUID cambioDeEstadoId) {
 
-        CambioDeEstadoDeSolicitud cambio = cambioDeEstadoRepository.findById(solicitudId)
-                .orElseThrow(() -> new RuntimeException("Cambio de estado no encontrado"));
+        CambioDeEstadoDeSolicitud cambio = cambioDeEstadoRepository.findById(cambioDeEstadoId)
+                .orElseThrow(() -> new NotFoundException("No se encontró el cambio de estado con ID: " + cambioDeEstadoId));
 
-        return CambioDeEstadoOutputDTO(cambio);
-    }
-
-
-    private CambioDeEstadoOutputDTO CambioDeEstadoOutputDTO(CambioDeEstadoDeSolicitud cambio){
-        CambioDeEstadoOutputDTO cambioDTO = new CambioDeEstadoOutputDTO();
-
-        cambioDTO.setEstadoActual(cambio.getEstadoActual());
-        cambioDTO.setFechaResolucion(cambio.getFechaResolucion());
-        cambioDTO.setAdministradorId(cambio.getAdministradorId());
-        cambioDTO.setSolicitudId(cambio.getSolicitud().getSolicitudId());
-
-        return cambioDTO;
+        return modelMapper.map(cambio, CambioDeEstadoOutputDTO.class);
     }
 }

@@ -16,7 +16,7 @@ import reactor.core.publisher.Flux;
 
 
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
 
 @Import(ModelMapperConfig.class)
@@ -34,10 +34,10 @@ public class MetaMapaService implements IMetaMapaService {
     }
 
 
-    public List<Hecho> getHechosWithFilters(String categoria, LocalDate fecha_reporte_desde,
-                                                           LocalDate fecha_reporte_hasta,
-                                                           LocalDate fecha_acontecimiento_desde,
-                                                           LocalDate fecha_acontecimiento_hasta){
+    public List<Hecho> getHechosWithFilters(String categoria, ZonedDateTime fecha_reporte_desde,
+                                                           ZonedDateTime fecha_reporte_hasta,
+                                                           ZonedDateTime fecha_acontecimiento_desde,
+                                                           ZonedDateTime fecha_acontecimiento_hasta){
         return webClient.get().uri(uriBuilder -> uriBuilder.path("/hechos").
                         queryParam("categoria",categoria).
                         queryParam("fecha_reporte_desde",fecha_reporte_desde).

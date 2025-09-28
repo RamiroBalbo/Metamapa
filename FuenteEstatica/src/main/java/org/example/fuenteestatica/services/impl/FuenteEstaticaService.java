@@ -1,5 +1,7 @@
 package org.example.fuenteestatica.services.impl;
 
+import lombok.extern.slf4j.Slf4j;
+import org.apache.coyote.BadRequestException;
 import org.example.fuenteestatica.models.dtos.inputDTOs.FuenteInputDTO;
 import org.example.fuenteestatica.models.entities.FuenteEstatica;
 import org.example.fuenteestatica.models.entities.Hecho;
@@ -7,6 +9,7 @@ import org.example.fuenteestatica.models.entities.enums.FormatoArchivo;
 import org.example.fuenteestatica.models.repositories.IFuenteRepository;
 import org.example.fuenteestatica.models.repositories.IHechoRepository;
 import org.example.fuenteestatica.services.IFuenteEstaticaService;
+import org.example.utils.ErrorHandler.gloabalExceptions.InternalServerException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +21,8 @@ import java.io.IOException;
 import java.util.List;
 
 @Import(ModelMapperConfig.class)
+
+@Slf4j
 @Service
 public class FuenteEstaticaService implements IFuenteEstaticaService {
     @Autowired
@@ -28,23 +33,28 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
     private IHechoRepository hechoRepository;
 
     @Override
-    public void create(FuenteInputDTO inputDTO) {
+    public void create(FuenteInputDTO inputDTO) throws BadRequestException {
         File archivo = inputDTO.getArchivo();
         FormatoArchivo formato = inputDTO.getFormato();
         String path = archivo.getPath();
-        try{
-            FuenteEstatica fuente = new FuenteEstatica(
-                    path,
-                    inputDTO.getAdministrador(),
-                    formato);
 
-            List<Hecho> hechos = fuente.importHechosFromFile(); //Aca de carga el contenido en resources
+        FuenteEstatica fuente = new FuenteEstatica(
+                path,
+                inputDTO.getAdministrador(),
+                formato);
+
+        String extension = fuente.obtenerExtension();
+        if (extension == null || !fuente.formatoDisponible(extension)){
+            throw new BadRequestException("Formato no soportado: " + extension);
+        }
+
+        try {
+            List<Hecho> hechos = fuente.importHechosFromFile();
             fuenteRepository.save(fuente);
             hechoRepository.saveAll(hechos);
         } catch (IOException e) {
-            throw new RuntimeException("Error al importar hechos del archivo", e);
-        }catch (IllegalArgumentException e){
-            throw new RuntimeException("Formato de archivo invalido", e);
-        } // ver si puedo juntar los catch
+            log.error("Error al importar hechos del archivo", e);
+            throw new InternalServerException("Error al importar hechos del archivo");
+        }
     }
 }

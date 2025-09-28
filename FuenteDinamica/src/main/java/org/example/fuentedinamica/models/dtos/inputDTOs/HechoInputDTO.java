@@ -1,38 +1,27 @@
 package org.example.fuentedinamica.models.dtos.inputDTOs;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDate;
-import java.util.UUID;
+import java.time.ZonedDateTime; import java.time.ZoneId;
+import java.util.List;
+
 
 @Setter
 @Getter
 @Data
-//TODO: Esto luego se valida en la request
 public class HechoInputDTO {
-    @NotBlank
     private String titulo;
 
-    @NotBlank
     private String descripcion;
 
-    @NotBlank
     private String categoria;
 
-    @NotBlank
-    private LocalDate fechaDelAcontecimiento;
+    private ZonedDateTime fechaDelAcontecimiento;
 
-    @NotBlank
-    private Double lat;
+    private List<String> multimediaPaths;
 
-    @NotBlank
-    private Double lon;
+    private UbicacionInputDTO inputUbicacion;
 
-    private UUID idContribuyente;
-
-    private MultimediaInputDTO inputMultimedia;
 }
