@@ -73,10 +73,7 @@ public class HechoService implements IHechoService {
         if (dto.getCategoria() != null) {
             Categoria categoria = categoriaRepository.findByNombre(dto.getCategoria());
             if (categoria == null) {
-                // Si no existe la categoria, se crea
-                categoria = new Categoria(dto.getCategoria());
-                hecho.setCategoria(categoria);
-                categoriaRepository.save(categoria);
+                throw new NotFoundException("No se encontró la categoria: " + dto.getCategoria());
             }
             hecho.setCategoria(categoria);
         }
