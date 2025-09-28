@@ -7,15 +7,21 @@ import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.ICategoriaRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.ICategoriaService;
+import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.web.client.RestTemplate;
 
 @Import(ModelMapperConfig.class)
 
@@ -32,7 +38,6 @@ public class CategoriaService implements ICategoriaService {
 
     @Autowired
     private ModelMapper modelMapper;
-
 
     public List<CategoriaOutputDTO> findAll() {
         List<Categoria> iterable = categoriaRepository.findAll();
@@ -55,19 +60,32 @@ public class CategoriaService implements ICategoriaService {
                 .orElseThrow(() -> new IllegalArgumentException("No existe una categoría con id " + id));
     }
 
-
-
     public CategoriaOutputDTO create(String nombre) {
         if (StringUtils.isBlank(nombre)) {
-            throw new IllegalArgumentException("No se puede crear una categoria a partir de un nombre vacio");
+            throw new ValidationException("No se puede crear una categoria a partir de un nombre vacio");
         }
 
         if (categoriaRepository.findByNombre(nombre) != null) {
-            throw new IllegalArgumentException("Ya existe una categoría con nombre '" + nombre + "'.");
+            throw new ValidationException("Ya existe una categoría con nombre '" + nombre + "'.");
         }
 
-        Categoria categoria = categoriaRepository.save(new Categoria(nombre));
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
 
+        // Create a proper JSON string with the name
+        String jsonBody = "\"" + nombre + "\"";
+        HttpEntity<String> request = new HttpEntity<>(jsonBody, headers);
+
+        RestTemplate restTemplate = new RestTemplate(); // Initialize RestTemplate
+        restTemplate.exchange(
+                "http://localhost:8080/categorias",
+                HttpMethod.PUT,
+                request,
+                String.class
+        );
+
+        // If external service call succeeds, create locally
+        Categoria categoria = categoriaRepository.save(new Categoria(nombre));
         return modelMapper.map(categoria, CategoriaOutputDTO.class);
     }
 
