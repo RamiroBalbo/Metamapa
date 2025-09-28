@@ -36,7 +36,7 @@ public class Coleccion {
     private IAlgoritmoConsenso unAlgoritmo;
 
     @ManyToMany
-    @JoinTable(name = "hechos", joinColumns = @JoinColumn(name = "coleccion_id"),
+    @JoinTable(name = "coleccion_hechos", joinColumns = @JoinColumn(name = "coleccion_id"),
             inverseJoinColumns = @JoinColumn(name = "hecho_id"))
     private List<Hecho> hechos = new ArrayList<>();
 
