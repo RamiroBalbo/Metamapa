@@ -24,7 +24,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Import(ModelMapperConfig.class)
-
 @Service
 public class HechoService implements IHechoService {
 
@@ -48,9 +47,11 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO create(UUID contribuyenteId, HechoInputDTO dto) throws Exception {
-        if (hechoRepository.existsByTitulo(dto.getTitulo())) {
+
+        // No tiene sentido esta validacion porque despues el hecho se manda a Agregador y se puede modificar ahi
+        /* if (hechoRepository.existsByTitulo(dto.getTitulo())) {
             throw new ConflictException("Ya existe un hecho creado con el mismo titulo");
-        }
+        }*/
 
         Hecho hecho = new Hecho();
 
@@ -61,13 +62,14 @@ public class HechoService implements IHechoService {
         hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
         hecho.setMultimediaPaths(dto.getMultimediaPaths());
 
-        if (contribuyenteId != null) {
+        // TODO: Hay que ver mejor como es el tema de la validación de los usuarios
+        /* if (contribuyenteId != null) {
             Optional<Persona> contribuyenteOpt = contribuyenteRepository.findById(contribuyenteId);
             Persona contribuyente = contribuyenteOpt.orElseThrow(() ->
                     new NotFoundException("No se encontró al contribuyente con id " + contribuyenteId));
 
             hecho.setContribuyente(contribuyente);
-        }
+        }*/
 
         if (dto.getCategoria() != null) {
             Categoria categoria = categoriaRepository.findByTitulo(dto.getCategoria());
