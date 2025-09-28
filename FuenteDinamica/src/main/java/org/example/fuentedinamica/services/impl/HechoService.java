@@ -5,7 +5,6 @@ import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.UbicacionOutputDTO;
 import org.example.fuentedinamica.models.entities.Categoria;
 import org.example.fuentedinamica.models.entities.Hecho;
-import org.example.fuentedinamica.models.entities.Persona;
 import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
 import org.example.fuentedinamica.models.repositories.*;
 import org.example.fuentedinamica.services.IHechoService;
@@ -49,7 +48,7 @@ public class HechoService implements IHechoService {
     public HechoOutputDTO create(UUID contribuyenteId, HechoInputDTO dto) throws Exception {
 
         // No tiene sentido esta validacion porque despues el hecho se manda a Agregador y se puede modificar ahi
-        /* if (hechoRepository.existsByTitulo(dto.getTitulo())) {
+        /*if (hechoRepository.existsByTitulo(dto.getTitulo())) {
             throw new ConflictException("Ya existe un hecho creado con el mismo titulo");
         }*/
 
@@ -72,25 +71,22 @@ public class HechoService implements IHechoService {
         }*/
 
         if (dto.getCategoria() != null) {
-            Categoria categoria = categoriaRepository.findByTitulo(dto.getCategoria());
-            if (categoria != null) {
+            Categoria categoria = categoriaRepository.findByNombre(dto.getCategoria());
+            if (categoria == null) {
+                // Si no existe la categoria, se crea
+                categoria = new Categoria(dto.getCategoria());
                 hecho.setCategoria(categoria);
+                categoriaRepository.save(categoria);
             }
-
-            // Si no existe la categoria, se crea
-            categoria = new Categoria(dto.getCategoria());
             hecho.setCategoria(categoria);
-            categoriaRepository.save(categoria);
         }
 
-        if (dto.getInputUbicacion() != null) {
-            UbicacionOutputDTO ubicacionOutputDTO = this.ubicacionService.create(dto.getInputUbicacion());
+        if (dto.getUbicacion() != null) {
+            Ubicacion ubicacion = this.ubicacionService.create(dto.getUbicacion());
             //TODO: VER COMO INTERACTUA ESTO CON LA IMPORTACION DE UBICACIONES FIJAS, A VER EN LA INTEGRACION
-
-            // Busca la ubicacion que creo para referenciarla en el hecho
-            Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(ubicacionOutputDTO.getId());
-            Ubicacion ubicacion = ubicacionOpt.orElseThrow(() ->
-                    new NotFoundException("No se encontró la ubicación con id " + ubicacionOutputDTO.getId()));
+            if (ubicacion == null) {
+                throw new NotFoundException("No se pudo crear la ubicacion");
+            }
 
             hecho.setUbicacion(ubicacion);
         }
@@ -120,8 +116,42 @@ public class HechoService implements IHechoService {
                         dto.setCategoria(hecho.getCategoria().getNombre());
                     }
 
+                    // Si el hecho tiene ubicación, mapearla manualmente a UbicacionOutputDTO
+                    if (hecho.getUbicacion() != null) {
+                        UbicacionOutputDTO ubicacionDTO = getUbicacionOutputDTO(hecho);
+
+                        dto.setUbicacionDTO(ubicacionDTO);
+                    }
+    
                     return dto;
                 })
                 .toList();
+    }
+
+    private static UbicacionOutputDTO getUbicacionOutputDTO(Hecho hecho) {
+        UbicacionOutputDTO ubicacionDTO = new UbicacionOutputDTO();
+        Ubicacion ubicacion = hecho.getUbicacion();
+
+        ubicacionDTO.setId(ubicacion.getId());
+        ubicacionDTO.setLatitud(ubicacion.getLatitud());
+        ubicacionDTO.setLongitud(ubicacion.getLongitud());
+        ubicacionDTO.setCalle(ubicacion.getCalle());
+        ubicacionDTO.setAltura(ubicacion.getAltura());
+
+        // Mapear provincia
+        if (ubicacion.getProvincia() != null) {
+            ubicacionDTO.setProvincia(ubicacion.getProvincia().getNombre());
+        }
+
+        // Mapear municipio
+        if (ubicacion.getMunicipio() != null) {
+            ubicacionDTO.setMunicipio(ubicacion.getMunicipio().getNombre());
+        }
+
+        // Mapear ciudad
+        if (ubicacion.getCiudad() != null) {
+            ubicacionDTO.setCiudad(ubicacion.getCiudad().getNombre());
+        }
+        return ubicacionDTO;
     }
 }

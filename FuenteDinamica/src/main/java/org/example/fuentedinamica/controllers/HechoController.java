@@ -15,8 +15,8 @@ public class HechoController {
     @Autowired
     private IHechoService hechoService;
 
-    @PutMapping
-    public HechoOutputDTO createHecho(@RequestParam UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
+    @PutMapping("{contribuyenteId}")
+    public HechoOutputDTO createHecho(@PathVariable UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
         return this.hechoService.create(contribuyenteId, dto);
     }
 

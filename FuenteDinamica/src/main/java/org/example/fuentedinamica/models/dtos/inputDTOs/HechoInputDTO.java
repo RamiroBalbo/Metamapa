@@ -22,6 +22,6 @@ public class HechoInputDTO {
 
     private List<String> multimediaPaths;
 
-    private UbicacionInputDTO inputUbicacion;
+    private UbicacionInputDTO ubicacion;
 
 }

@@ -1,8 +1,8 @@
 package org.example.fuentedinamica.services;
 
 import org.example.fuentedinamica.models.dtos.inputDTOs.UbicacionInputDTO;
-import org.example.fuentedinamica.models.dtos.outputDTOs.UbicacionOutputDTO;
+import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
 
 public interface IUbicacionService {
-    UbicacionOutputDTO create(UbicacionInputDTO dto);
+    Ubicacion create(UbicacionInputDTO dto);
 }
