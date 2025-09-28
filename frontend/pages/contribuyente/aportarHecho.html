@@ -1,0 +1,123 @@
+<!-- Permite crear un hecho -->
+<!-- Si ya existe un hecho con el mismo titulo va a preguntarle al usuario si desea modificarlo cuando toque enviar,
+    es decir, va a chequear si existe alguno con el mismo titulo, y luego chequear si pertenece al mismo usuario-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aportar un Hecho</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<!-- Header -->
+<section class="relative bg-cover bg-center text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <div class="flex-shrink-0">
+                <a href="landingPage.html" class="text-xl font-bold text-gray-800">Logo</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<main class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+
+    <!-- Contribution Form -->
+    <div class="bg-white rounded-xl shadow-md">
+        <!-- Tabs Navigation -->
+        <div class="border-b border-gray-200">
+            <div class="px-8 flex space-x-8">
+                <!-- Active Page -->
+                <span class="text-orange-500 border-b-2 border-orange-500 py-4 px-1 font-semibold text-lg">
+                        Aportar un Hecho
+                    </span>
+                <!-- Link to Other Page -->
+                <a href="modificarHecho.html" class="text-gray-500 hover:text-orange-500 py-4 px-1 font-semibold text-lg transition-colors">
+                    Modificar un Hecho
+                </a>
+            </div>
+        </div>
+
+        <form class="p-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+
+                <!-- Left Column -->
+                <div class="space-y-6">
+                    <div>
+                        <label for="title" class="block text-md font-semibold text-gray-700 mb-2">Titulo</label>
+                        <input type="text" id="title" class="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                    </div>
+                    <div>
+                        <label for="category" class="block text-md font-semibold text-gray-700 mb-2">Categoria</label>
+                        <input type="text" id="category" class="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-md font-semibold text-gray-700 mb-2">Contenido multimedia</label>
+                        <div class="space-y-4">
+                            <!-- Button to add new files -->
+                            <label for="multimedia-upload" class="cursor-pointer w-full flex justify-center items-center px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-orange-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                                </svg>
+                                <span class="text-sm font-medium text-orange-600">Agregar archivo</span>
+                                <input id="multimedia-upload" name="multimedia-upload" type="file" class="sr-only">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="space-y-6">
+                    <!-- Location Subsection -->
+                    <div class="space-y-6 p-6 bg-gray-50 rounded-lg border">
+                        <h3 class="text-lg font-semibold text-gray-800 -mt-2">Ubicación</h3>
+                        <div>
+                            <label for="provincia" class="block text-md font-semibold text-gray-700 mb-2">Provincia</label>
+                            <input type="text" id="provincia" class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                        </div>
+                        <div>
+                            <label for="municipio" class="block text-md font-semibold text-gray-700 mb-2">Municipio</label>
+                            <input type="text" id="municipio" class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                        </div>
+                        <div>
+                            <label for="ciudad" class="block text-md font-semibold text-gray-700 mb-2">Ciudad</label>
+                            <input type="text" id="ciudad" class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="col-span-2">
+                                <label for="calle" class="block text-md font-semibold text-gray-700 mb-2">Calle</label>
+                                <input type="text" id="calle" class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                            </div>
+                            <div>
+                                <label for="altura" class="block text-md font-semibold text-gray-700 mb-2">Altura</label>
+                                <input type="text" id="altura" class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="description" class="block text-md font-semibold text-gray-700 mb-2">Descripcion</label>
+                        <textarea id="description" rows="8" class="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition resize-none"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-8 pt-6 border-t border-gray-200 flex justify-end items-center space-x-4">
+                <a href="#" class="text-gray-600 font-bold py-3 px-6 rounded-lg hover:bg-gray-100 transition-colors">
+                    Cancelar
+                </a>
+                <button type="submit" class="bg-orange-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-orange-600 shadow-sm transition-colors">
+                    Guardar y aprobar
+                </button>
+            </div>
+        </form>
+    </div>
+
+</main>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

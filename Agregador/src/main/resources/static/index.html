@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agregador - Frontend Liviano</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Agregador - UI</h1>
+    <p class="subtitle">Cliente liviano (HTML + CSS + JS) sobre Spring Boot</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Colecciones</h2>
+      <div class="row">
+        <div class="col">
+          <button id="btn-load-colecciones" class="btn">Cargar colecciones</button>
+          <ul id="colecciones-list" class="list"></ul>
+        </div>
+        <div class="col">
+          <h3>Hechos de la colección seleccionada</h3>
+          <div id="coleccion-detalle" class="muted">Seleccione una colección…</div>
+          <ul id="hechos-de-coleccion" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Hechos</h2>
+      <button id="btn-load-hechos" class="btn">Listar hechos</button>
+      <ul id="hechos-list" class="list"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Nueva Solicitud</h2>
+      <form id="solicitud-form" class="form">
+        <div class="form-row">
+          <label for="input-hecho-id">Hecho ID (UUID)</label>
+          <input id="input-hecho-id" name="hechoId" type="text" placeholder="00000000-0000-0000-0000-000000000000" required />
+        </div>
+        <div class="form-row">
+          <label for="input-contribuyente-id">Contribuyente ID (UUID)</label>
+          <input id="input-contribuyente-id" name="contribuyenteId" type="text" placeholder="00000000-0000-0000-0000-000000000000" required />
+        </div>
+        <div class="form-row">
+          <label for="input-descripcion">Descripción</label>
+          <textarea id="input-descripcion" name="descripcion" rows="3" required></textarea>
+        </div>
+        <div class="form-row">
+          <button class="btn primary" type="submit">Enviar solicitud</button>
+          <span id="solicitud-status" class="status"></span>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <small>Servidor: mismo host/puerto del Agregador (evita CORS). Endpoints: /colecciones, /hechos, /solicitudes.</small>
+  </footer>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
