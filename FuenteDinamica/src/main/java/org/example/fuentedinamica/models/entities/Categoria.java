@@ -14,10 +14,10 @@ public class Categoria {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @Column(name = "titulo", nullable = false)
-    private String titulo;
+    @Column(name = "nombre", nullable = false)
+    private String nombre;
 
-    public Categoria(String titulo) {
-        this.titulo = titulo;
+    public Categoria(String nombre) {
+        this.nombre = nombre;
     }
 }

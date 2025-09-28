@@ -17,7 +17,6 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
@@ -116,7 +115,7 @@ public class HechoService implements IHechoService {
 
                     // Si el hecho tiene categoría, establecer su título
                     if (hecho.getCategoria() != null) {
-                        dto.setCategoria(hecho.getCategoria().getTitulo());
+                        dto.setCategoria(hecho.getCategoria().getNombre());
                     }
 
                     return dto;
