@@ -17,7 +17,7 @@ public class CambioDeEstadoDeSolicitud {
 
     //TODO:REVISAR SI LA ID SE SETEA EN SERVICE
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(name = "EstadoActual", nullable = false)

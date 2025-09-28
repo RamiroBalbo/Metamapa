@@ -10,7 +10,8 @@ import java.util.UUID;
 
 @Data
 @Getter
-
+@NoArgsConstructor
+@AllArgsConstructor
 public class UbicacionInputDTO {
     private UUID id;
 

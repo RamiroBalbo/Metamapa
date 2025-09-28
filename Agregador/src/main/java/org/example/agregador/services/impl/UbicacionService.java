@@ -19,9 +19,15 @@ import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -45,10 +51,14 @@ public class UbicacionService implements IUbicacionService {
     @Autowired
     private IMunicipioRepository municipioRepository;
 
+    @Autowired
+    private ResourceLoader resourceLoader;
+
     @PostConstruct
     public void inicializarUbicaciones() throws IOException {
-        List<UbicacionInputDTO> inputs = CsvDaoMapper.map("src/main/resources/localidad_bahra.csv", UbicacionInputDTO.class);
-
+        Resource resource = resourceLoader.getResource("classpath:localidad_bahra.csv");
+        File file = resource.getFile();
+        List<UbicacionInputDTO> inputs = CsvDaoMapper.map(file.getAbsolutePath(), UbicacionInputDTO.class);
         inputs.forEach(this::crearUbicacionFija);
     }
 
