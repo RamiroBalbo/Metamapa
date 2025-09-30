@@ -10,6 +10,9 @@ import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
+import org.example.agregador.strategies.AlgoritmoAbsoluto;
+import org.example.agregador.strategies.AlgoritmoMayoriaSimple;
+import org.example.agregador.strategies.AlgoritmoMultiplesMenciones;
 import org.example.agregador.strategies.IAlgoritmoConsenso;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
@@ -41,6 +44,22 @@ public class ColeccionService implements IColeccionService {
                 coleccionInputDTO.getTituloColeccion(),
                 coleccionInputDTO.getDescripcionColeccion()
         );
+
+        //TODO: Estaria bueno pasarlo a un enum
+        switch (coleccionInputDTO.getAlgoritmoDeConsenso()) {
+            case "absoluta":
+                coleccion.setUnAlgoritmo(new AlgoritmoAbsoluto());
+                break;
+            case "multiplesmenciones":
+                coleccion.setUnAlgoritmo(new AlgoritmoMultiplesMenciones());
+                break;
+            case "mayoriasimple":
+                coleccion.setUnAlgoritmo(new AlgoritmoMayoriaSimple());
+                break;
+            default:
+                coleccion.setUnAlgoritmo(null);
+                break;
+        }
 
         List<Hecho> hechos = StreamSupport.stream(hechoRepository.findAll().spliterator(),false)
                 .toList();

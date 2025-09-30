@@ -8,4 +8,5 @@ import lombok.Getter;
 public class ColeccionInputDTO {
     private String TituloColeccion;
     private String DescripcionColeccion;
+    private String AlgoritmoDeConsenso;
 }
