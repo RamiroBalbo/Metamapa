@@ -1,25 +1,23 @@
-package org.example.agregador.schedulers;
+package org.example.agregador.schedulers.estadisticas;
 
-import org.example.agregador.models.dtos.outputDTOs.EstadisticaSalida;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.NamedStoredProcedureQuery;
+import jakarta.persistence.StoredProcedureQuery;
+import org.example.agregador.schedulers.estadisticas.entidades.EstadisticaCalculada;
 import org.example.agregador.models.entities.Categoria;
-import org.example.agregador.models.entities.Coleccion;
-import org.example.agregador.models.entities.Hecho;
-import org.example.agregador.models.entities.ubicacion.Provincia;
 import org.example.agregador.models.repositories.ICategoriaRepository;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
+import org.example.agregador.schedulers.estadisticas.entidades.EstadisticaTipo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 enum TipoDeCampo {
     EstadisticaFecha,
@@ -35,52 +33,16 @@ public class GeneradorDeEstadisticaService {
     private ICategoriaRepository categoriaRepository;
     @Autowired
     private IHechoRepository hechoRepository;
+    @Autowired
+    private EntityManager entityManager;
 
     @Scheduled(cron = "0 0 0 * * *")
     public void generarEstadisticas() {
-        List<EstadisticaSalida> todas = Stream.of(
-                categoriaMasReportada(),
-                provinciaMasPorColeccion(),
-                provinciaMasPorCategoria("Delito"),
-                horaMasPorCategoria("Delito"),
-                solicitudesSpam()
-        ).flatMap(List::stream).collect(Collectors.toList());
 
-        enviarTodasLasEstadisticas(todas);
-    }
-
-    public List<EstadisticaSalida> categoriaMasReportada() {
-        return hechoRepository.categoriaConMasHechos().stream().map(r -> new EstadisticaSalida((String) r[0], (Long) r[1])).collect(Collectors.toList());
     }
 
 
-    public List<EstadisticaSalida> provinciaMasPorColeccion() {
-        return coleccionRepository.contarHechosPorProvincia().stream()
-                .map(r -> new EstadisticaSalida((String) r[0], (Long) r[1]))
-                .collect(Collectors.toList());
-    }
-
-
-    public List<EstadisticaSalida> provinciaMasPorCategoria(String categoria) {
-        return hechoRepository.provinciaConMasHechosDeCategoria(categoria).stream()
-                .map(r -> new EstadisticaSalida((String) r[0], (Long) r[1]))
-                .collect(Collectors.toList());
-    }
-
-
-    public List<EstadisticaSalida> horaMasPorCategoria(String categoria) {
-        return hechoRepository.horaConMasHechosDeCategoria(categoria).stream()
-                .map(r -> new EstadisticaSalida(String.valueOf(r[0]), ((Number) r[1]).longValue()))
-                .collect(Collectors.toList());
-    }
-
-    public List<EstadisticaSalida> solicitudesSpam() {
-        return hechoRepository.hechosDenunciados().stream()
-                .map(r -> new EstadisticaSalida(String.valueOf(r[0]), (Long) r[1]))
-                .collect(Collectors.toList());
-    }
-
-    private void enviarTodasLasEstadisticas(List<EstadisticaSalida> estadisticas) {
+    private void enviarTodasLasEstadisticas(List<EstadisticaCalculada> estadisticas) {
         try {
             WebClient webClient = WebClient.create("http://localhost:8084");
 
@@ -96,6 +58,49 @@ public class GeneradorDeEstadisticaService {
             System.err.println("Error al enviar estadística: " + e.getMessage());
         }
     }
+
+
+    private List<EstadisticaCalculada> categoriaConMasHechos (){
+        StoredProcedureQuery query = entityManager.createStoredProcedureQuery("categoria_con_mas_hechos");
+        List<Object[]> results = query.getResultList();
+
+        return results.stream()
+                .map(r -> new EstadisticaCalculada((String) r[0], ((Number) r[1]).longValue(), EstadisticaTipo.STRING_NUMERO))
+                .collect(Collectors.toList());
+    } //PRIMERO LLEGA EL NOMBRE DE LA CATEGORIA, DESPUES LA CANTIDAD DE HECHOS.
+
+
+    private List<EstadisticaCalculada> provinciaMasOcurrenteEnCadaColeccion (){
+        StoredProcedureQuery query = entityManager.createStoredProcedureQuery("mayor_provincia_por_coleccion");
+        List<Object[]> results = query.getResultList();
+
+        return results.stream()
+                .map(r -> new EstadisticaCalculada((String) r[0], ((String) r[1]), EstadisticaTipo.STRING_STRING))
+                .collect(Collectors.toList());
+    } //PRIMERO LLEGA EL TITULO DE LA COLECCION, DESPUES LA CATEGORIA.
+
+
+    private List<EstadisticaCalculada> mayorCategoriaPorProvincia(){
+        StoredProcedureQuery query = entityManager.createStoredProcedureQuery("mayor_categoria_por_provincia");
+        List<Object[]> results = query.getResultList();
+
+        return results.stream()
+                .map(r -> new EstadisticaCalculada((String) r[0], ((String) r[1]), EstadisticaTipo.STRING_STRING))
+                .collect(Collectors.toList());
+    } //PRIMERO LLEGA LA PROVINCIA, DESPUES LA CATEGORIA.
+
+
+    private List<EstadisticaCalculada> horaConMayorCantidadDeHechosSegunCategoria(){
+        StoredProcedureQuery query = entityManager.createStoredProcedureQuery("hora_con_mayor_cantidad_de_hechos_segun_categoria");
+        List<Object[]> results = query.getResultList();
+
+        return results.stream()
+                .map(r -> new EstadisticaCalculada((String) r[0], ((Number) r[1]).longValue(), EstadisticaTipo.STRING_NUMERO))
+                .collect(Collectors.toList());
+    } //PRIMERO LLEGA LA CATEGORIA, DESPUÉS LA HORA (SOLO LA HORA)
+
+
+    //TODO: CALCULO DE SPAM
 }
 
 /*

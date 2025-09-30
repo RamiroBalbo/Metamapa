@@ -15,7 +15,6 @@ import com.example.estadistica.models.repositories.IEstadisticaRepository;
 import com.example.estadistica.models.repositories.IEstadisticaStringRepository;
 import com.example.estadistica.service.IEstadisticaService;
 import com.example.estadistica.models.dtos.EstadisticaCsvDTO;
-import org.example.agregador.models.dtos.outputDTOs.EstadisticaSalida;
 import org.example.utils.CsvExporter.CsvExporter;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
@@ -25,7 +24,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
