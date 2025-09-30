@@ -1,6 +1,7 @@
 package org.example.agregador.schedulers.estadisticas.entidades;
 
 import lombok.*;
+import org.example.agregador.schedulers.estadisticas.entidades.TipoDeCampo;
 
 @Getter
 @Setter
@@ -10,6 +11,6 @@ public class EstadisticaCalculada {
         private Object parametro1;
         private Object parametro2;
 
-        private EstadisticaTipo tipo;
+        private TipoDeCampo tipo;
 }
 
