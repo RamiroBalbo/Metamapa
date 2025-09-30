@@ -5,10 +5,7 @@ import com.example.estadistica.models.dtos.input.EstadisticaInputFrontDTO;
 import com.example.estadistica.models.dtos.output.EstadFechaOutputDTO;
 import com.example.estadistica.models.dtos.output.EstadNumOutputDTO;
 import com.example.estadistica.models.dtos.output.EstadStringOutputDTO;
-import com.example.estadistica.models.entities.Estadistica;
-import com.example.estadistica.models.entities.EstadisticaFecha;
-import com.example.estadistica.models.entities.EstadisticaNumerica;
-import com.example.estadistica.models.entities.EstadisticaString;
+import com.example.estadistica.models.entities.*;
 import com.example.estadistica.models.repositories.IEstadisticaFechaRepository;
 import com.example.estadistica.models.repositories.IEstadisticaNumericaRepository;
 import com.example.estadistica.models.repositories.IEstadisticaRepository;
@@ -46,6 +43,7 @@ public class EstadisticaService implements IEstadisticaService {
 
     @Autowired
     private IEstadisticaRepository estadisticaRepository;
+
 
     public EstadNumOutputDTO findNumericaById(Long id){
 
@@ -87,32 +85,37 @@ public class EstadisticaService implements IEstadisticaService {
         return aDevolver.stream().map(estadisticaFecha -> modelMapper.map(estadisticaFecha, EstadFechaOutputDTO.class)).toList();
     }
 
+    private void actualizarNumerica(EstadisticaInputFrontDTO dto) {
+        EstadisticaNumerica existente = estadisticaNumericaRepository.findById(dto.getId())
+                .orElseThrow(() -> new NotFoundException("No existe una estadistica numerica con id " + dto.getId()));
+        modelMapper.map(dto, existente);
+        estadisticaNumericaRepository.save(existente);
+    }
+
+    private void actualizarString(EstadisticaInputFrontDTO dto) {
+        EstadisticaString existente = estadisticaStringRepository.findById(dto.getId())
+                .orElseThrow(() -> new NotFoundException("No existe una estadistica string con id " + dto.getId()));
+        modelMapper.map(dto, existente);
+        estadisticaStringRepository.save(existente);
+    }
+
+    private void actualizarFecha(EstadisticaInputFrontDTO dto) {
+        EstadisticaFecha existente = estadisticaFechaRepository.findById(dto.getId())
+                .orElseThrow(() -> new NotFoundException("No existe una estadistica fecha con id " + dto.getId()));
+        modelMapper.map(dto, existente);
+        estadisticaFechaRepository.save(existente);
+    }
+
     public void actualizarEstadistica(EstadisticaInputFrontDTO dto) {
-
         revisarIntegridadDeInputDTO(dto);
-
         switch (dto.getTipo()) {
-            case "numerica" -> {
-                EstadisticaNumerica existente = estadisticaNumericaRepository.findById(dto.getId())
-                        .orElseThrow(() -> new NotFoundException("No existe una estadistica numerica con id " + dto.getId()));
-                modelMapper.map(dto, existente);
-                estadisticaNumericaRepository.save(existente);
-            }
-            case "string" -> {
-                EstadisticaString existente = estadisticaStringRepository.findById(dto.getId())
-                        .orElseThrow(() -> new NotFoundException("No existe una estadistica string con id " + dto.getId()));
-                modelMapper.map(dto, existente);
-                estadisticaStringRepository.save(existente);
-            }
-            case "fecha" -> {
-                EstadisticaFecha existente = estadisticaFechaRepository.findById(dto.getId())
-                        .orElseThrow(() -> new NotFoundException("No existe una estadistica fecha con id " + dto.getId()));
-                modelMapper.map(dto, existente);
-                estadisticaFechaRepository.save(existente);
-            }
+            case EstadisticaNumerica -> actualizarNumerica(dto);
+            case EstadisticaString -> actualizarString(dto);
+            case EstadisticaFecha -> actualizarFecha(dto);
             default -> throw new IllegalArgumentException("Tipo de estadistica no reconocido");
         }
     }
+
 
     public void deleteEstadistica(Long id, String tipo) {
 
@@ -145,18 +148,29 @@ public class EstadisticaService implements IEstadisticaService {
         }
     }
 
-    @Override
+
     public void guardarEstadisticas(List<EstadisticaInputDTO> estadisticas) {
-        estadisticas.forEach(dto -> {
-            Estadistica e = new Estadistica(
-                    null,
-                    dto.getNombre(),
-                    dto.getCantidad(),
-                    ZonedDateTime.now(ZoneId.of("UTC"))
-            );
-            estadisticaRepository.save(e);
-        });
+        estadisticas.forEach(this::guardarEstadisticaInput);
     }
+
+    private void guardarEstadisticaInput(EstadisticaInputDTO estadisticaInputDTO) {
+        switch (estadisticaInputDTO.getTipo()) {
+            case EstadisticaNumerica -> {
+                EstadisticaNumerica estadisticaNumerica = modelMapper.map(estadisticaInputDTO, EstadisticaNumerica.class);
+                estadisticaNumericaRepository.save(estadisticaNumerica);
+            }
+            case EstadisticaString -> {
+                EstadisticaString estadisticaString = modelMapper.map(estadisticaInputDTO, EstadisticaString.class);
+                estadisticaStringRepository.save(estadisticaString);
+            }
+            case EstadisticaFecha -> {
+                EstadisticaFecha estadisticaFecha = modelMapper.map(estadisticaInputDTO, EstadisticaFecha.class);
+                estadisticaFechaRepository.save(estadisticaFecha);
+            }
+            default -> throw new IllegalArgumentException("Tipo de estadística no reconocido: " + estadisticaInputDTO.getTipo());
+        }
+    }
+
 
     @Scheduled(cron = "0 0 0 1 * *")
     public void exportarEstadisticasMensuales() {
