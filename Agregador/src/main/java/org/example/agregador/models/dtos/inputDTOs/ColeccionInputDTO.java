@@ -6,7 +6,7 @@ import lombok.Getter;
 @Data
 @Getter
 public class ColeccionInputDTO {
-    private String TituloColeccion;
-    private String DescripcionColeccion;
-    private String AlgoritmoDeConsenso;
+    private String tituloColeccion;
+    private String descripcionColeccion;
+    private String algoritmoDeConsenso;
 }

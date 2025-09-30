@@ -1,5 +1,6 @@
 package org.example.agregador.services.impl;
 
+import lombok.extern.slf4j.Slf4j;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
@@ -15,6 +16,7 @@ import org.example.agregador.strategies.AlgoritmoMayoriaSimple;
 import org.example.agregador.strategies.AlgoritmoMultiplesMenciones;
 import org.example.agregador.strategies.IAlgoritmoConsenso;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
+import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +28,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+@Slf4j
 @Import(ModelMapperConfig.class)
 
 @Service
@@ -45,8 +48,17 @@ public class ColeccionService implements IColeccionService {
                 coleccionInputDTO.getDescripcionColeccion()
         );
 
+        // Validar que el algoritmo de consenso no sea null o vacío
+        String algoritmoDeConsenso = coleccionInputDTO.getAlgoritmoDeConsenso();
+        if (algoritmoDeConsenso == null || algoritmoDeConsenso.trim().isEmpty()) {
+            throw new ValidationException("El algoritmo de consenso es obligatorio y no puede estar vacío");
+        }
+
+        // Normalizar a minúsculas para hacer la comparación case-insensitive
+        algoritmoDeConsenso = algoritmoDeConsenso.toLowerCase().trim();
+
         //TODO: Estaria bueno pasarlo a un enum
-        switch (coleccionInputDTO.getAlgoritmoDeConsenso()) {
+        switch (algoritmoDeConsenso) {
             case "absoluta":
                 coleccion.setUnAlgoritmo(new AlgoritmoAbsoluto());
                 break;
@@ -57,14 +69,17 @@ public class ColeccionService implements IColeccionService {
                 coleccion.setUnAlgoritmo(new AlgoritmoMayoriaSimple());
                 break;
             default:
-                coleccion.setUnAlgoritmo(null);
-                break;
+                throw new ValidationException("Algoritmo de consenso no válido. Los valores permitidos son: 'absoluta', 'multiplesmenciones', 'mayoriasimple'");
         }
 
         List<Hecho> hechos = StreamSupport.stream(hechoRepository.findAll().spliterator(),false)
                 .toList();
 
-        addHechosToColeccion(coleccion, hechos);
+        if (!hechos.isEmpty()) {
+            addHechosToColeccion(coleccion, hechos);
+        } else {
+            System.out.println("No hay hechos para agregar, seguramente el importador de fuentes no trajo ninguno todavía");
+        }
 
         coleccionRepository.save(coleccion);
 
@@ -98,6 +113,7 @@ public class ColeccionService implements IColeccionService {
         coleccionRepository.findAll().forEach(coleccion -> addHechosToColeccion(coleccion, hechos) );
     }
 
+    //TODO: esto confunde porq no se estan aplicando criteriso de eprtenencia, pero en addHechosToColeccion si
     public void addHechoToColeccionById(UUID hechoId, UUID coleccionId) {
         Hecho hecho = hechoRepository.findById(hechoId)
                 .orElseThrow(() -> new NotFoundException("No se encontró el hecho con ID: " + hechoId));
@@ -143,6 +159,7 @@ public class ColeccionService implements IColeccionService {
         reload(coleccionID);
     }
 
+    //TODO: Por alguna razon que desconozco es privado el metodo
     private void addHechosToColeccion(Coleccion coleccion, List<Hecho> hechos) {
         List<Hecho> hechosNuevos = new ArrayList<>(hechos);
 
