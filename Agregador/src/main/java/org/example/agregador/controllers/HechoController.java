@@ -1,12 +1,11 @@
 package org.example.agregador.controllers;
 
-
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 
 import org.example.agregador.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,4 +37,10 @@ public class HechoController {
 
     @GetMapping("/search")
     public List<HechoOutputDTO> searchHechos(@RequestParam String query) { return hechoService.buscarPorTexto(query); }
+
+    @GetMapping("/colecciones/{coleccionId}")
+    public ResponseEntity<List<HechoOutputDTO>> getAllHechosFromColeccion(@PathVariable UUID coleccionId) {
+        List<HechoOutputDTO> data = hechoService.getAllHechosFromColeccion(coleccionId);
+        return ResponseEntity.status(200).body(data);
+    }
 }

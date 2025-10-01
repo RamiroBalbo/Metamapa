@@ -14,4 +14,6 @@ public interface IHechoService {
     List<HechoOutputDTO> findAll();
     HechoOutputDTO update(UUID id, UUID personaId, HechoInputDTO dto);
     List<HechoOutputDTO> buscarPorTexto(String texto);
+
+    List<HechoOutputDTO> getAllHechosFromColeccion(UUID coleccionId);
 }

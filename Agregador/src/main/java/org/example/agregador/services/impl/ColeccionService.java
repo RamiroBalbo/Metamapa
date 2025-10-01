@@ -100,15 +100,6 @@ public class ColeccionService implements IColeccionService {
         return aDevolver;
     }
 
-    public List<HechoOutputDTO> getAllHechosFromColeccion(UUID coleccionId) {
-        Coleccion coleccion = coleccionRepository.findById(coleccionId)
-                .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
-
-        return coleccion.getHechos().stream()
-                .map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
-                .collect(Collectors.toList());
-    }
-
     public void actualizarHechosDeColecciones(List<Hecho> hechos){
         coleccionRepository.findAll().forEach(coleccion -> addHechosToColeccion(coleccion, hechos) );
     }

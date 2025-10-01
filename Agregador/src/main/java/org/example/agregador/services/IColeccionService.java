@@ -18,8 +18,6 @@ public interface IColeccionService {
     void addHechoToColeccionById(UUID hechoId, UUID coleccionId);
     void reload(UUID coleccionId);
 
-    List<HechoOutputDTO> getAllHechosFromColeccion(UUID coleccionId);
-
     void addFiltroAndReload(UUID coleccionId, Filtro filtro);
     void deleteFiltroAndReload(UUID coleccionId, Filtro filtro);
 

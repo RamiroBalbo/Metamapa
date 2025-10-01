@@ -49,14 +49,6 @@ public class ColeccionController {
         return coleccionService.findAll();
     }
 
-    @GetMapping("/{coleccionId}/hechos")
-    @Tag(name = "public")
-    @Operation(summary = "Listar todos los hechos de una colección específica")
-    public ResponseEntity<List<HechoOutputDTO>> getAllHechosFromColeccion(@PathVariable UUID coleccionId) {
-        List<HechoOutputDTO> data = coleccionService.getAllHechosFromColeccion(coleccionId);
-        return ResponseEntity.status(200).body(data);
-    }
-
     @GetMapping("/{coleccionId}")
     @Tag(name = "public")
     @Operation(summary = "Obtener detalles de una colección por su ID")

@@ -3,8 +3,10 @@ package org.example.agregador.services.impl;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Categoria;
+import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
+import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.IUbicacionRepository;
 import org.example.agregador.services.IHechoService;
@@ -20,6 +22,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Import(ModelMapperConfig.class)
 
@@ -34,6 +37,9 @@ public class HechoService implements IHechoService {
 
     @Autowired
     private IUbicacionService ubicacionService;
+
+    @Autowired
+    private IColeccionesRepository coleccionRepository;
 
     @Autowired
     private ModelMapper modelMapper;
@@ -99,6 +105,21 @@ public class HechoService implements IHechoService {
 
         // Convertir y retornar el DTO actualizado
         return modelMapper.map(hechoActualizado, HechoOutputDTO.class);
+    }
+
+    public List<HechoOutputDTO> getAllHechosFromColeccion(UUID coleccionId) {
+        Coleccion coleccion = coleccionRepository.findById(coleccionId)
+                .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
+
+        List<HechoOutputDTO> hechos = coleccion.getHechos().stream()
+                .map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
+                .toList();
+
+        if(hechos.isEmpty()){
+            throw new NotFoundException("La coleccion no tiene hechos cargados");
+        }
+
+        return hechos;
     }
 
     @Override
