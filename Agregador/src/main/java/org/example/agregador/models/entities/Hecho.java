@@ -42,7 +42,7 @@ public class Hecho {
     @Column(name = "Titulo", nullable = false)
     private String titulo;
 
-    @Column(name = "Descripccion", nullable = false)
+    @Column(name = "Descripccion", length = 500, nullable = false)
     private String descripcion;
 
     @ManyToOne(fetch = FetchType.EAGER)

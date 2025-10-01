@@ -26,7 +26,7 @@ public class Hecho {
     private String Titulo;
 
     @CsvBindByName(column = "Descripción")
-    @Column(name="Descripcion")
+    @Column(name="Descripcion", length=500)
     private String Descripcion;
 
     @CsvBindByName(column = "Categoría")
