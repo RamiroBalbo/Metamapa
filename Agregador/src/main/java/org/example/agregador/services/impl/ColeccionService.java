@@ -165,14 +165,27 @@ public class ColeccionService implements IColeccionService {
     }
 
 
-    // TODO: Usar un inputDTO para todos los parametros que se consideren necesarios
-    // hay q evaluar por cada parametro que pasen si es null
-    public void update(UUID coleccionId, String titulo, String descripcion){
+    public void update(UUID coleccionId, ColeccionInputDTO dto){
         Coleccion coleccion = coleccionRepository.findById(coleccionId)
                 .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
 
-        coleccion.setTitulo(titulo);
-        coleccion.setDescripcion(descripcion);
+        coleccion.setTitulo(dto.getTituloColeccion());
+        coleccion.setDescripcion(dto.getDescripcionColeccion());
+
+        //TODO: Estaria bueno pasarlo a un enum
+        switch (dto.getAlgoritmoDeConsenso().toLowerCase().trim()) {
+            case "absoluta":
+                coleccion.setUnAlgoritmo(new AlgoritmoAbsoluto());
+                break;
+            case "multiplesmenciones":
+                coleccion.setUnAlgoritmo(new AlgoritmoMultiplesMenciones());
+                break;
+            case "mayoriasimple":
+                coleccion.setUnAlgoritmo(new AlgoritmoMayoriaSimple());
+                break;
+            default:
+                throw new ValidationException("Algoritmo de consenso no válido. Los valores permitidos son: 'absoluta', 'multiplesmenciones', 'mayoriasimple'");
+        }
 
         coleccionRepository.save(coleccion);
     }
@@ -204,13 +217,6 @@ public class ColeccionService implements IColeccionService {
 
         return unaColeccion.getHechos().stream().filter(hecho -> hecho.getAlgoritmosDeConsenso().contains(algoritmoAusar))
                 .map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
-    }
-
-    //TODO: Unificar con Update
-    public void modificarAlgoritmoDeConsenso(UUID coleccionId, IAlgoritmoConsenso unAlgoritmo){
-        Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
-                orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
-        unaColeccion.setUnAlgoritmo(unAlgoritmo);
     }
 
     public List<HechoOutputDTO> navegacionFiltrada(UUID coleccionId, List<Filtro> filtros){

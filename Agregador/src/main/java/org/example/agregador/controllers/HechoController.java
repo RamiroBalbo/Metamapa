@@ -25,9 +25,9 @@ public class HechoController {
     @PostMapping("/{id}")
     public HechoOutputDTO updateHechos(
             @PathVariable UUID id,
-            @RequestParam UUID personaId,
+            @RequestParam UUID userId,
             @RequestBody HechoInputDTO hecho) {
-        return hechoService.update(id, personaId, hecho);
+        return hechoService.update(id, userId, hecho);
     }
 
     @GetMapping("/{id}")
@@ -38,7 +38,7 @@ public class HechoController {
     @GetMapping("/search")
     public List<HechoOutputDTO> searchHechos(@RequestParam String query) { return hechoService.buscarPorTexto(query); }
 
-    @GetMapping("/colecciones/{coleccionId}")
+    @GetMapping("/coleccion /{coleccionId}")
     public ResponseEntity<List<HechoOutputDTO>> getAllHechosFromColeccion(@PathVariable UUID coleccionId) {
         List<HechoOutputDTO> data = hechoService.getAllHechosFromColeccion(coleccionId);
         return ResponseEntity.status(200).body(data);

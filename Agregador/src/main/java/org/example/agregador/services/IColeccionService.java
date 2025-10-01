@@ -21,10 +21,8 @@ public interface IColeccionService {
     void addFiltroAndReload(UUID coleccionId, Filtro filtro);
     void deleteFiltroAndReload(UUID coleccionId, Filtro filtro);
 
-    void update(UUID coleccionId, String titulo, String descripcion);
+    void update(UUID coleccionId, ColeccionInputDTO dto);
     void deleteColeccionById(UUID id);
-
-    void modificarAlgoritmoDeConsenso(UUID coleccionId, IAlgoritmoConsenso unAlgoritmo);
 
     List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId);
     List<HechoOutputDTO> navegacionCurada(UUID coleccionId);

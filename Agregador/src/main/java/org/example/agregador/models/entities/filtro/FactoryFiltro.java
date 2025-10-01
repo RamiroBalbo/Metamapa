@@ -1,8 +1,5 @@
 package org.example.agregador.models.entities.filtro;
 
-import org.apache.coyote.BadRequestException;
-import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
-import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroEntreFechas;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFechaDeAcontecimiento;
 import org.example.agregador.models.entities.filtro.filtroParaFechas.FiltroPorFechaDeCarga;

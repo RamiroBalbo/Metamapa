@@ -42,6 +42,15 @@ public class ColeccionController {
         coleccionService.deleteColeccionById(coleccionId);
     }
 
+    @PostMapping("/{coleccionId}")
+    public ResponseEntity<Void> updateColeccion(
+            @PathVariable("coleccionId") UUID id,
+            @RequestBody ColeccionInputDTO dto) {
+
+        coleccionService.update(id, dto);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping()
     @Tag(name = "public")
     @Operation(summary = "Obtener todas las colecciones disponibles")
@@ -63,7 +72,7 @@ public class ColeccionController {
         coleccionService.addHechoToColeccionById(hechoId, coleccionId);
     }
 
-    @PostMapping("/{coleccionId}/Criterio")
+    @PostMapping("/{coleccionId}/criterio")
     @Tag(name = "private")
     @Operation(summary = "Agregar criterio a una colección y recargarla")
     public void addCriterioCriterioDePertenencia(@PathVariable UUID coleccionId,
@@ -116,14 +125,5 @@ public class ColeccionController {
         ).filter(Objects::nonNull) // filtra los null
                 .collect(Collectors.toList());
         return coleccionService.navegacionFiltrada(coleccionId, filtros);
-    }
-
-    @PutMapping("/{coleccionId}/algoritmo")
-    @Tag(name = "private")
-    @Operation(summary = "Modificar el algoritmo de consenso de una colección")
-    public ResponseEntity<Void> modificarAlgoritmoDeConsenso(@PathVariable UUID coleccionId,
-                                                             @RequestParam(value = "algoritmo") IAlgoritmoConsenso algoritmo){
-        coleccionService.modificarAlgoritmoDeConsenso(coleccionId,algoritmo);
-        return ResponseEntity.ok().build();
     }
 }
