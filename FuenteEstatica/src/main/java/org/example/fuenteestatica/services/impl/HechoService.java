@@ -1,5 +1,7 @@
 package org.example.fuenteestatica.services.impl;
 
+import jakarta.annotation.PostConstruct;
+import org.example.fuenteestatica.models.entities.FuenteEstatica;
 import org.example.fuenteestatica.models.repositories.IFuenteRepository;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
@@ -9,6 +11,7 @@ import org.example.fuenteestatica.models.repositories.IHechoRepository;
 import org.example.fuenteestatica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -31,33 +34,61 @@ public class HechoService implements IHechoService {
     @Autowired
     private IFuenteRepository fuenteRepository;
 
-    // Carga nuevos hechos de las distitntas fuentes al HechoRepository
-    @Override
-    public Mono<Void> reloadData(){
-        return Mono.just(fuenteRepository.findAll()).flatMapMany(fuentes -> {
-            List<Hecho> hechosExistentes = (List<Hecho>) hechoRepository.findAll();
-            Set<String> titulosExistentes = hechosExistentes.stream().map(Hecho::getTitulo).collect(Collectors.toSet());
+    @PostConstruct
+    public void initOnStartup() {
+        System.out.println("=== [STARTUP] Ejecutando carga inicial de hechos ===");
+        reloadData();
+    }
 
-            return Flux.fromIterable(fuentes).flatMap(fuente -> {
-                List<Hecho> hechos;
-                try {
-                    hechos = fuente.importHechosFromFile();
-                } catch (IOException e) {
-                    return Flux.error(new RuntimeException(e));
-                }
+    @Scheduled(cron = "0 0 0 * * *")
+    public void reloadData() {
+        System.out.println("=== [RELOAD] Iniciando recarga de hechos ===");
+
+        List<FuenteEstatica> fuentes = (List<FuenteEstatica>) fuenteRepository.findAll();
+        System.out.println("Fuentes encontradas: " + fuentes.size());
+
+        List<Hecho> hechosExistentes = (List<Hecho>) hechoRepository.findAll();
+        Set<String> titulosExistentes = hechosExistentes.stream()
+                .map(Hecho::getTitulo)
+                .collect(Collectors.toSet());
+        System.out.println("Hechos ya existentes en la BD: " + titulosExistentes.size());
+
+        for (FuenteEstatica fuente : fuentes) {
+            System.out.println("Procesando fuente: " + fuente);
+
+            try {
+                List<Hecho> hechos = fuente.importHechosFromFile();
+                System.out.println("Hechos importados desde fuente: " + hechos.size());
+
                 List<Hecho> nuevos = hechos.stream()
-                        .filter(hecho -> !titulosExistentes.contains(hecho.getTitulo()))
+                        .filter(h -> !titulosExistentes.contains(h.getTitulo()))
                         .toList();
+                System.out.println("Hechos nuevos detectados: " + nuevos.size());
 
-                hechoRepository.saveAll(nuevos);
-                titulosExistentes.addAll(nuevos.stream().map(Hecho::getTitulo).toList());
+                if (!nuevos.isEmpty()) {
+                    hechoRepository.saveAll(nuevos);
+                    System.out.println("Guardados en BD: " + nuevos.size());
 
-                return Mono.empty();
-            });
-        }).then();
+                    titulosExistentes.addAll(
+                            nuevos.stream().map(Hecho::getTitulo).toList()
+                    );
+                } else {
+                    System.out.println("No se encontraron hechos nuevos para esta fuente.");
+                }
+
+            } catch (IOException e) {
+                System.out.println("❌ Error importando hechos desde fuente: " + fuente);
+                e.printStackTrace();
+                throw new RuntimeException("Error importando hechos desde " + fuente, e);
+            }
+        }
+
+        System.out.println("=== [RELOAD] Finalizada recarga de hechos ===");
     }
 
 
+
+    //TODO: Falta hacer q no traiga todos los hechos, es decir un boolean q diga si ese hecho ya fue consultado o no
     @Override
     public List<HechoOutputDTO> findAll() {
         List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();

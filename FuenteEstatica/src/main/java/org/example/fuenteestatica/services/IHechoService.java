@@ -10,5 +10,5 @@ public interface IHechoService {
     List<HechoOutputDTO> findAll();
 
     // Carga hechos nuevos en el repository
-    Mono<Void> reloadData() throws IOException;
+    void reloadData() throws IOException;
 }

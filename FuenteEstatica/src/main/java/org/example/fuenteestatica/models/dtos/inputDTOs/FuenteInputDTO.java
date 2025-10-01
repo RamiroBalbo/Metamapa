@@ -2,8 +2,8 @@ package org.example.fuenteestatica.models.dtos.inputDTOs;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.example.fuenteestatica.models.entities.Persona;
 import org.example.fuenteestatica.models.entities.enums.FormatoArchivo;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 
@@ -11,7 +11,6 @@ import java.io.File;
 @Getter
 @Setter
 public class FuenteInputDTO {
-    private File archivo;
+    private MultipartFile archivo;
     private FormatoArchivo formato;
-    private Persona administrador;
 }

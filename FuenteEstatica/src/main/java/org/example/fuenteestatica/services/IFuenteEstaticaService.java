@@ -9,5 +9,5 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 public interface IFuenteEstaticaService {
-    void create(FuenteInputDTO inputDTO) throws BadRequestException;
+    void create(FuenteInputDTO inputDTO);
 }

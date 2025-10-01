@@ -27,10 +27,6 @@ public class FuenteEstatica {
     @Column(name= "Path")
     private String path;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name="Administrador")
-    private Persona administrador;
-
     @Column(name="Formato")
     @Enumerated(EnumType.STRING)
     private FormatoArchivo formato;
@@ -48,8 +44,8 @@ public class FuenteEstatica {
 
 
     public Boolean formatoDisponible(String formato) {
-        Map<String, FormatoArchivo> formatosDisponibles = valuesAsMap();
-        return formatosDisponibles.containsKey(formato);
+        if (formato == null) return false;
+        return valuesAsMap().containsKey(formato.toUpperCase());
     }
 
     public String obtenerExtension() {
@@ -61,9 +57,8 @@ public class FuenteEstatica {
         return null;
     }
 
-    public FuenteEstatica(String path, Persona administrador, FormatoArchivo formato) {
+    public FuenteEstatica(String path, FormatoArchivo formato) {
         this.path = path;
-        this.administrador = administrador;
         this.formato = formato;
     }
 
