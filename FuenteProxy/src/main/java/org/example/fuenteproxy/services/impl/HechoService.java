@@ -55,14 +55,17 @@ public class HechoService implements IHechoService {
         }
     }
 
-    public void deleteHecho(UUID id) {
+    public void deleteHechoById(UUID id) {
         if (!hechoRepository.existsById(id)) {
             throw new NotFoundException("El hecho con id " + id + " no existe");
         }
         hechoRepository.deleteById(id);
     }
 
-    
+    public HechoOutputDTO getHechoById(UUID id){
+        Hecho hecho = hechoRepository.findById(id).orElseThrow(()->new NotFoundException("El hecho con id " + id + " no existe"));
+        return modelMapper.map(hecho, HechoOutputDTO.class);
+    }
 /*
     public Mono<Void> reloadData(){
         return Flux.fromIterable(this.obtenerMasHechosDeApis()).flatMap(hecho ->{

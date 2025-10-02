@@ -17,5 +17,6 @@ public interface IHechoService {
                                                      ZonedDateTime fecha_acontecimiento_desde,
                                                      ZonedDateTime fecha_acontecimiento_hasta);
     //Mono<Void> reloadData();
-    void deleteHecho(UUID id);
+    void deleteHechoById(UUID id);
+    HechoOutputDTO getHechoById(UUID id);
 }
