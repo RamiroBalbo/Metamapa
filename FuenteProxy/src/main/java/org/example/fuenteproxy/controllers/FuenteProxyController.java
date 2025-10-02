@@ -2,7 +2,10 @@ package org.example.fuenteproxy.controllers;
 
 import org.example.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import org.example.fuenteproxy.services.IHechoService;
+import org.example.fuenteproxy.services.impl.HechoService;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -14,8 +17,9 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/hechos")
+@RequestMapping("/hechosproxy")
 public class FuenteProxyController {
+    private static final Logger logger = LoggerFactory.getLogger(FuenteProxyController.class);
 
     @Autowired
     private IHechoService hechoService;
@@ -52,6 +56,7 @@ public class FuenteProxyController {
             return ResponseEntity.ok(hechos);
 
         } catch (Exception e) {
+            logger.error("Error al obtener hechos", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
@@ -62,8 +67,10 @@ public class FuenteProxyController {
             HechoOutputDTO hecho = hechoService.getHechoById(id);
             return ResponseEntity.ok(hecho);
         } catch (NotFoundException e) {
+            logger.error("Error al obtener hecho", e);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (Exception e) {
+            logger.error("Error inesperado al obtener hecho", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build(); //
         }
     }
@@ -74,10 +81,17 @@ public class FuenteProxyController {
             hechoService.deleteHechoById(id);
             return ResponseEntity.noContent().build();
         } catch (NotFoundException e) {
+            logger.error("Error al borrar hecho", e);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (Exception e) {
+            logger.error("Error inesperado al borrar hecho", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
+    }
+
+    @PostMapping()
+    public void cargarHechos(){
+        hechoService.obtenerMasHechosDeApis();
     }
 
 

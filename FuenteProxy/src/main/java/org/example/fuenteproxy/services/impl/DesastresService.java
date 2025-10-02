@@ -110,13 +110,28 @@ public class DesastresService implements IDesastresService {
             if (response == null || response.getData() == null) return List.of();
 
             return response.getData().stream()
-                    .map(dto -> modelMapper.map(dto, Hecho.class))
+                    .map(this::dtoApiAHecho)
                     .toList();
 
         } catch (Exception e) {
             throw new RuntimeException("Error al obtener desastres de la API externa", e);
         }
     }
+
+    private Hecho dtoApiAHecho (DesastresDTO dto){
+
+        Hecho hecho = new Hecho();
+
+        hecho.setTitulo(dto.getTitulo());
+        hecho.setCategoria(dto.getCategoria());
+        hecho.setDescripcion(dto.getDescripcion());
+        hecho.setLat(dto.getLatitud());
+        hecho.setLon(dto.getLongitud());
+        hecho.setFechaAcontecimiento(dto.getFecha_hecho());
+        hecho.setFechaCarga(dto.getUpdated_at());
+
+        return hecho;
+    } //Hice el mapeo explicito para ignorar el created_at y el id. Queria mas control sobre eso
 
 
     public Mono<DesastresDTO> getDesastreById(Long id) {

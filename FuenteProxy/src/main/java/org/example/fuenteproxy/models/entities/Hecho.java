@@ -23,7 +23,7 @@ public class Hecho {
     @Column(name="titulo", nullable = false, unique = true)
     private String titulo;
 
-    @Column(name="Descripcion", nullable = false)
+    @Column(name="Descripcion", nullable = false, length = 500)
     private String descripcion;
 
     @Column(name="Categoria", nullable = false)

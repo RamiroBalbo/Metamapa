@@ -12,6 +12,7 @@ import org.modelmapper.ModelMapper;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -43,12 +44,16 @@ public class HechoService implements IHechoService {
     public void obtenerMasHechosDeApis(){
         List<Hecho> lista = new ArrayList<>();
         lista.addAll(desastresService.getAllDesastresPaginados());
-        lista.addAll(metaMapaService.getHechosWithFilters(null,null,null,null,null));
+        //lista.addAll(metaMapaService.getHechosWithFilters(null,null,null,null,null));
+        /*
+        TODO: METAMAPA SE TIENE QUE COMUNICAR CON AGREGADOR DE OTRA INSTANCIA DE METAMAPA, Y TIENE QUE USAR AUTORIZACION ETC.
+        POR AHORA USAMOS SOLO DESASTRES DE LA CATEDRA, CUANDO PROGRAMEMOS EL USO DE AUTORIZACION EN AGREGADOR METEMOS ESTO TAMBIEN
+         */
 
         for(Hecho hecho:lista){
             try {
                 hechoRepository.save(hecho);
-            } catch (EntityExistsException e) {
+            } catch (DataIntegrityViolationException e) {
                 // Los duplicados los ignoro (se guia por el titulo), no borremos este comentario por las dudas.
                 logger.info("Hecho ya existente: {}", hecho.getId());
             }
