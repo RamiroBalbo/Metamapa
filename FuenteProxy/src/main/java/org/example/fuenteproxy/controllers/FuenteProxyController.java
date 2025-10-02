@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
 
-// Esta es mi api rest, consume a los services de las apis
 @RestController
 @RequestMapping("/hechos")
 public class FuenteProxyController {
@@ -18,10 +17,7 @@ public class FuenteProxyController {
     @Autowired
     private IHechoService hechoService;
 
-    public FuenteProxyController(IHechoService hechoService) {
-        this.hechoService = hechoService;
-    }
-
+    @GetMapping("/filtrados")
     public List<HechoOutputDTO> getHechosWithParams(@RequestParam(required = false) String categoria,
                                            @RequestParam(required = false)
                                            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fecha_reporte_desde,
@@ -31,6 +27,7 @@ public class FuenteProxyController {
         return hechoService.getHechosWithFilters(categoria,fecha_reporte_desde,fecha_reporte_hasta,fecha_acontecimiento_desde,fecha_acontecimiento_hasta);
     } //SACAR HECHO
 
+    @GetMapping
     public List<HechoOutputDTO> obtenerTodosLosHechos(){
         return hechoService.obtenerHechosPersistidos();
     }

@@ -51,6 +51,8 @@ public class MetaMapaService implements IMetaMapaService {
                         .toList()).block();//rev
     }
 
+
+
     public Flux<ColeccionDTO> getCollections(){
         return webClient.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class);
     } //ok

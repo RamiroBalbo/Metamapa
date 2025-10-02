@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 @Service
 public class HechoService implements IHechoService {
     private static final Logger logger = LoggerFactory.getLogger(HechoService.class);
+
     @Autowired
     private IDesastresService desastresService;
     @Autowired
@@ -33,12 +34,6 @@ public class HechoService implements IHechoService {
     private IHechoRepository hechoRepository;
     @Autowired
     private ModelMapper modelMapper;
-
-    public HechoService(IDesastresService desastreService,IMetaMapaService metamapaService,IHechoRepository repository){
-        this.desastresService = desastreService;
-        this.metaMapaService = metamapaService;
-        this.hechoRepository = repository;
-    }
 
     @Override
     public List<Hecho> obtenerHechosDeApis(){
