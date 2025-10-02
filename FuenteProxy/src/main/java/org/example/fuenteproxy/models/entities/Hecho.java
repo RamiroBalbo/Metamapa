@@ -35,7 +35,10 @@ public class Hecho {
     @Column(name="Longitud", nullable = false)
     private Double lon;
 
-    @Column(name="Fecha", nullable = false)
-    private ZonedDateTime fecha;
+    @Column(name="FechaAcontecimiento", nullable = false)
+    private ZonedDateTime fechaAcontecimiento;
+
+    @Column(name="FechaCarga", nullable = false)
+    private ZonedDateTime fechaCarga;
 
 }

@@ -59,7 +59,6 @@ public class HechoService implements IHechoService {
     }
 
 
-
     @Override
     public List<HechoOutputDTO> obtenerHechosPersistidos() {
         List<Hecho> hechos= (List<Hecho>) hechoRepository.findAll();
@@ -67,15 +66,48 @@ public class HechoService implements IHechoService {
                 .collect(Collectors.toList());
     }
 
+
     @Override
     public List<HechoOutputDTO> getHechosWithFilters(String categoria,
                                                      ZonedDateTime fecha_reporte_desde,
                                                      ZonedDateTime fecha_reporte_hasta,
                                                      ZonedDateTime fecha_acontecimiento_desde,
                                                      ZonedDateTime fecha_acontecimiento_hasta) {
-        List<Hecho> hechosFiltrados = metaMapaService.getHechosWithFilters(categoria, fecha_reporte_desde, fecha_reporte_hasta, fecha_acontecimiento_desde, fecha_acontecimiento_hasta);
-        return hechosFiltrados.stream().
-                map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class)).
-                collect(Collectors.toList());
+
+        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+
+        if (categoria != null) {
+            hechos = hechos.stream()
+                    .filter(h -> h.getCategoria().equals(categoria))
+                    .collect(Collectors.toList());
+        }
+
+        if (fecha_reporte_desde != null) {
+            hechos = hechos.stream()
+                    .filter(h -> h.getFechaCarga().isAfter(fecha_reporte_desde) || h.getFechaCarga().equals(fecha_reporte_desde))
+                    .collect(Collectors.toList());
+        }
+
+        if (fecha_reporte_hasta != null) {
+            hechos = hechos.stream()
+                    .filter(h -> h.getFechaCarga().isBefore(fecha_reporte_hasta) || h.getFechaCarga().equals(fecha_reporte_hasta))
+                    .collect(Collectors.toList());
+        }
+
+        if (fecha_acontecimiento_desde != null) {
+            hechos = hechos.stream()
+                    .filter(h -> h.getFechaAcontecimiento().isAfter(fecha_acontecimiento_desde) || h.getFechaAcontecimiento().equals(fecha_acontecimiento_desde))
+                    .collect(Collectors.toList());
+        }
+
+        if (fecha_acontecimiento_hasta != null) {
+            hechos = hechos.stream()
+                    .filter(h -> h.getFechaAcontecimiento().isBefore(fecha_acontecimiento_hasta) || h.getFechaAcontecimiento().equals(fecha_acontecimiento_hasta))
+                    .collect(Collectors.toList());
+        }
+
+        return hechos.stream()
+                .map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
+                .collect(Collectors.toList());
     }
 }
