@@ -1,0 +1,42 @@
+package org.example.agregador.models.entities.filtro;
+
+import lombok.Getter;
+import org.example.agregador.models.entities.Hecho;
+
+import java.time.ZonedDateTime;
+
+@Getter
+public class FiltroPorFechaDeCarga extends Filtro {
+    private ZonedDateTime fechaInicio; // opcional
+    private ZonedDateTime fechaFin;    // opcional
+
+    public FiltroPorFechaDeCarga(ZonedDateTime fechaInicio, ZonedDateTime fechaFin) {
+        super(TipoFiltro.FILTRO_POR_FECHAS_DE_CARGA);
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+    }
+
+    @Override
+    protected Boolean condicion(Hecho hecho) {
+        ZonedDateTime fechaCarga = hecho.getFechaDeCarga();
+        if (fechaCarga == null) return false;
+
+        // Solo fechaInicio
+        if (fechaInicio != null && fechaFin == null) {
+            return !fechaCarga.isBefore(fechaInicio); // >= fechaInicio
+        }
+
+        // Solo fechaFin
+        if (fechaInicio == null && fechaFin != null) {
+            return !fechaCarga.isAfter(fechaFin); // <= fechaFin
+        }
+
+        // Ambas fechas
+        if (fechaInicio != null && fechaFin != null) {
+            return (!fechaCarga.isBefore(fechaInicio)) && (!fechaCarga.isAfter(fechaFin));
+        }
+
+        // Ninguna fecha: no filtra
+        return true;
+    }
+}

@@ -5,16 +5,20 @@ import org.aspectj.weaver.ast.Or;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
 
+import java.util.Objects;
+
 @Getter
 public class FiltroPorOrigen extends Filtro {
-    private Origen origen;
+    private String origen;
 
-    public FiltroPorOrigen(Origen origen) {
+    public FiltroPorOrigen(String origen) {
         super(TipoFiltro.FILTRO_POR_ORIGEN);
         this.origen = origen;
     }
 
     protected Boolean condicion(Hecho hecho) {
-        return hecho.getEtiquetas() != null && hecho.getOrigen() == this.origen;
+        return hecho.getEtiquetas() != null
+                && hecho.getOrigen() != null
+                && hecho.getOrigen().name().equals(this.origen);
     }
 }

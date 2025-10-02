@@ -7,9 +7,9 @@ import org.example.agregador.models.entities.Hecho;
 @Getter
 public class FiltroPorCategoria extends Filtro {
 
-    private Categoria categoria;
+    private String categoria;
 
-    public FiltroPorCategoria(Categoria categoria) {
+    public FiltroPorCategoria(String categoria) {
         super(TipoFiltro.FILTRO_POR_CATEGORIA);
         this.categoria = categoria;
     }
@@ -20,6 +20,6 @@ public class FiltroPorCategoria extends Filtro {
             return false;
         }
         String hechoCategoria = hecho.getCategoria().getNombre();
-        return hechoCategoria != null && hechoCategoria.equalsIgnoreCase(this.categoria.getNombre());
+        return hechoCategoria != null && hechoCategoria.equalsIgnoreCase(categoria);
     }
 }

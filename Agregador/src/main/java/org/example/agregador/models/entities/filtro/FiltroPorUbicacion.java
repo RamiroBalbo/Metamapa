@@ -5,18 +5,22 @@ import org.example.agregador.models.entities.Hecho;
 
 @Getter
 public class FiltroPorUbicacion extends Filtro {
-    private double latitud;
-    private double longitud;
+    private String provincia;
+    private String municipio;
+    private String ciudad;
 
-    public FiltroPorUbicacion(double latitud, double longitud) {
+    public FiltroPorUbicacion(String provincia, String municipio, String ciudad) {
         super(TipoFiltro.FILTRO_POR_UBICACION);
-        this.latitud = latitud;
-        this.longitud = longitud;
+        this.provincia = provincia;
+        this.municipio = municipio;
+        this.ciudad = ciudad;
     }
 
     @Override
     protected Boolean condicion(Hecho hecho) {
-        return Double.compare(hecho.getUbicacion().getLatitud(), this.latitud) == 0 &&
-                Double.compare(hecho.getUbicacion().getLongitud(), this.longitud) == 0;
+        return (provincia == null || provincia.equalsIgnoreCase(hecho.getUbicacion().getProvincia().getNombre()))
+                && (municipio == null || municipio.equalsIgnoreCase(hecho.getUbicacion().getMunicipio().getNombre()))
+                && (ciudad == null || ciudad.equalsIgnoreCase(hecho.getUbicacion().getCiudad().getNombre()));
     }
+
 }
