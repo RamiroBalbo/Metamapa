@@ -6,6 +6,7 @@ import org.example.fuenteproxy.models.repositories.IHechoRepository;
 import org.example.fuenteproxy.services.IDesastresService;
 import org.example.fuenteproxy.services.IHechoService;
 import org.example.fuenteproxy.services.IMetaMapaService;
+import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.slf4j.LoggerFactory;
@@ -14,11 +15,14 @@ import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import jakarta.persistence.EntityExistsException;
 
 import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
+
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Import(ModelMapperConfig.class)
@@ -35,17 +39,33 @@ public class HechoService implements IHechoService {
     @Autowired
     private ModelMapper modelMapper;
 
-    @Override
-    public List<Hecho> obtenerHechosDeApis(){
+
+    public void obtenerMasHechosDeApis(){
         List<Hecho> lista = new ArrayList<>();
         lista.addAll(desastresService.getAllDesastresPaginados());
         lista.addAll(metaMapaService.getHechosWithFilters(null,null,null,null,null));
-        return lista;
+
+        for(Hecho hecho:lista){
+            try {
+                hechoRepository.save(hecho);
+            } catch (EntityExistsException e) {
+                // Los duplicados los ignoro (se guia por el titulo), no borremos este comentario por las dudas.
+                logger.info("Hecho ya existente: {}", hecho.getId());
+            }
+        }
     }
+
+    public void deleteHecho(UUID id) {
+        if (!hechoRepository.existsById(id)) {
+            throw new NotFoundException("El hecho con id " + id + " no existe");
+        }
+        hechoRepository.deleteById(id);
+    }
+
     
-    @Override
+/*
     public Mono<Void> reloadData(){
-        return Flux.fromIterable(this.obtenerHechosDeApis()).flatMap(hecho ->{
+        return Flux.fromIterable(this.obtenerMasHechosDeApis()).flatMap(hecho ->{
             if(hechoRepository.existsById(hecho.getId())){
                 return Mono.empty();
             }else{
@@ -56,10 +76,10 @@ public class HechoService implements IHechoService {
             logger.error("Error al actualizar el hecho:{}", e.getMessage());
             return Mono.empty();
         }).then();
-    }
+    }   //TODO: Nose si sacar esto o que onda
+*/
 
 
-    @Override
     public List<HechoOutputDTO> obtenerHechosPersistidos() {
         List<Hecho> hechos= (List<Hecho>) hechoRepository.findAll();
         return hechos.stream().map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
@@ -67,7 +87,7 @@ public class HechoService implements IHechoService {
     }
 
 
-    @Override
+
     public List<HechoOutputDTO> getHechosWithFilters(String categoria,
                                                      ZonedDateTime fecha_reporte_desde,
                                                      ZonedDateTime fecha_reporte_hasta,

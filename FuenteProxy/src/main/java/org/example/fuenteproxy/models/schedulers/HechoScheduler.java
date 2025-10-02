@@ -16,6 +16,15 @@ public class HechoScheduler {
         this.hechoService = hechoService;
     }
 
+    @Scheduled(cron = "0 0 8 * * MON")
+
+    public void actualizarHechos () {
+        logger.info("Actualizando hechos...");
+        hechoService.obtenerMasHechosDeApis();
+        logger.info("Hechos actualizados");
+    }
+
+    /*
     @Scheduled(fixedRate = 300000)
     public void reloadHechos(){
         hechoService.reloadData().doOnSuccess(v->logger.info("Actualizacion de hechos completado")).
@@ -23,4 +32,6 @@ public class HechoScheduler {
                 subscribe();
 
     }
+    */
+
 }

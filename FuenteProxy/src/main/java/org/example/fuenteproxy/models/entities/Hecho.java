@@ -20,7 +20,7 @@ public class Hecho {
     @GeneratedValue(strategy= GenerationType.AUTO)
     private UUID id;
 
-    @Column(name="titulo", nullable = false)
+    @Column(name="titulo", nullable = false, unique = true)
     private String titulo;
 
     @Column(name="Descripcion", nullable = false)
