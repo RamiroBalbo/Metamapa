@@ -1,9 +1,13 @@
 package org.example.agregador.models.entities.filtro;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import lombok.Getter;
 import org.example.agregador.models.entities.Hecho;
 
 @Getter
+@Entity
+@DiscriminatorValue("UBICACION")
 public class FiltroPorUbicacion extends Filtro {
     private String provincia;
     private String municipio;
@@ -14,6 +18,10 @@ public class FiltroPorUbicacion extends Filtro {
         this.provincia = provincia;
         this.municipio = municipio;
         this.ciudad = ciudad;
+    }
+
+    public FiltroPorUbicacion() {
+
     }
 
     @Override

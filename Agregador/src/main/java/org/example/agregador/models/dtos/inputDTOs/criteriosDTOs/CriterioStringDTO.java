@@ -8,6 +8,10 @@ import lombok.Getter;
 public class CriterioStringDTO extends CriterioDTO {
     private String cadena;
 
+    public CriterioStringDTO() {
+
+    }
+
     public CriterioStringDTO(String cadena) {
         this.cadena = cadena;
     }

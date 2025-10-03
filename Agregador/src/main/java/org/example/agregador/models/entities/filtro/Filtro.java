@@ -3,7 +3,7 @@ package org.example.agregador.models.entities.filtro;
 
 
 
-import jakarta.persistence.Embeddable;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.example.agregador.models.entities.Hecho;
@@ -17,8 +17,14 @@ import java.util.List;
 
 @NoArgsConstructor
 @Getter
-@Embeddable
+@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipo_filtro", discriminatorType = DiscriminatorType.STRING)
 public class Filtro {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    protected Long id;
+
     protected TipoFiltro tipoDeFiltro;
 
     public Filtro(TipoFiltro tipoDeFiltro) {

@@ -1,17 +1,25 @@
 package org.example.agregador.models.entities.filtro;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import lombok.Getter;
 import org.example.agregador.models.entities.Hecho;
 
 import java.util.List;
 
 @Getter
+@Entity
+@DiscriminatorValue("ETIQUETA")
 public class FiltroPorEtiqueta extends Filtro {
     private String etiqueta;
 
     public FiltroPorEtiqueta(String etiqueta) {
         super(TipoFiltro.FILTRO_POR_ETIQUETA);
         this.etiqueta = etiqueta;
+    }
+
+    public FiltroPorEtiqueta() {
+
     }
 
     protected Boolean condicion(Hecho hecho) {

@@ -10,6 +10,10 @@ public class CriterioUbicacionDTO extends CriterioDTO {
     private String provincia;
     private String municipio;
 
+    public CriterioUbicacionDTO() {
+
+    }
+
     public CriterioUbicacionDTO(String ciudad, String provincia, String municipio) {
         this.ciudad = ciudad;
         this.provincia = provincia;

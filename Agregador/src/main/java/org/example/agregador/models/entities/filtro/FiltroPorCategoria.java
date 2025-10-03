@@ -1,10 +1,14 @@
 package org.example.agregador.models.entities.filtro;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import lombok.Getter;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
 
 @Getter
+@Entity
+@DiscriminatorValue("CATEGORIA")
 public class FiltroPorCategoria extends Filtro {
 
     private String categoria;
@@ -12,6 +16,10 @@ public class FiltroPorCategoria extends Filtro {
     public FiltroPorCategoria(String categoria) {
         super(TipoFiltro.FILTRO_POR_CATEGORIA);
         this.categoria = categoria;
+    }
+
+    public FiltroPorCategoria() {
+
     }
 
     @Override

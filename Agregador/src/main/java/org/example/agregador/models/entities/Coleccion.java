@@ -40,8 +40,8 @@ public class Coleccion {
             inverseJoinColumns = @JoinColumn(name = "hecho_id"))
     private List<Hecho> hechos = new ArrayList<>();
 
-    @ElementCollection
-    @CollectionTable(name = "Filtros", joinColumns = @JoinColumn(name = "coleccion_id"))
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "coleccion_id")
     private List<Filtro> criteriosDePertenencia = new ArrayList<>();
 
     public Coleccion(String titulo, String descripcion) {

@@ -12,6 +12,10 @@ public class CriterioFechaDTO extends CriterioDTO {
     private ZonedDateTime fechaInicio;
     private ZonedDateTime fechaFin;
 
+    public CriterioFechaDTO() {
+
+    }
+
     public CriterioFechaDTO(ZonedDateTime fechaInicio, ZonedDateTime fechaFin) {
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
