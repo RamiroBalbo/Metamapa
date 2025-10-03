@@ -14,7 +14,7 @@ public class FiltroPorUbicacion extends Filtro {
     private String provincia;
     @Column(name = "municipio")
     private String municipio;
-    @Column(name = "ciudad")   
+    @Column(name = "ciudad")
     private String ciudad;
 
     public FiltroPorUbicacion(String provincia, String municipio, String ciudad) {

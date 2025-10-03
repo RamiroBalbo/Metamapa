@@ -17,6 +17,7 @@ import java.util.List;
 
 @NoArgsConstructor
 @Getter
+@Table(name = "Filtros")
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "tipo_filtro", discriminatorType = DiscriminatorType.STRING)
@@ -25,6 +26,7 @@ public class Filtro {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     protected Long id;
 
+    @Enumerated(EnumType.STRING)
     protected TipoFiltro tipoDeFiltro;
 
     public Filtro(TipoFiltro tipoDeFiltro) {
