@@ -10,7 +10,7 @@ import java.time.ZonedDateTime;
 
 @Getter
 @Entity
-@DiscriminatorValue("FECHA_DE_CARGA")
+@DiscriminatorValue("FILTRO_POR_FECHAS_DE_CARGA")
 public class FiltroPorFechaDeCarga extends Filtro {
 
     @Column(name = "fecha_de_carga_inicio")

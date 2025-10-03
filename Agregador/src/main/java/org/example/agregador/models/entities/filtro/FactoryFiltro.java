@@ -20,10 +20,11 @@ public class FactoryFiltro {
     }
 
     //TODO: Actualizar diagrama de clases
-    public static Filtro crearFiltro(TipoFiltro tipoFiltro, CriterioDTO dto) throws FiltroCreationException {
+    public static Filtro crearFiltro(TipoFiltro tipoFiltro, Object dto) throws FiltroCreationException {
         try {
             ModelMapper modelMapper = new ModelMapper();
             if (dto == null) {
+                System.out.println("dto es null");
                 return null;
             }
 

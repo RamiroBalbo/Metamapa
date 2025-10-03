@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import org.example.agregador.models.entities.Hecho;
 
 import java.util.List;
+import java.util.UUID;
 
 //TODO: Hay q cambiar el diseño de los filtros,
 // no se pueden persistir si no tienen ningun atributo
@@ -20,11 +21,11 @@ import java.util.List;
 @Table(name = "Filtros")
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipo_filtro", discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorColumn(name = "tipo_de_filtro_enum", discriminatorType = DiscriminatorType.STRING)
 public class Filtro {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    protected Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    protected UUID id;
 
     @Enumerated(EnumType.STRING)
     protected TipoFiltro tipoDeFiltro;
@@ -39,5 +40,6 @@ public class Filtro {
 
     protected Boolean condicion(Hecho hecho) {
         return true;
-    };
+    }
 }
+

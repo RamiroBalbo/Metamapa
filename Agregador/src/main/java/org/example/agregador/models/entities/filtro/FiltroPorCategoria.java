@@ -9,10 +9,10 @@ import org.example.agregador.models.entities.Hecho;
 
 @Getter
 @Entity
-@DiscriminatorValue("CATEGORIA")
+@DiscriminatorValue("FILTRO_POR_CATEGORIA")
 public class FiltroPorCategoria extends Filtro {
 
-    @Column(name = "categoria")
+    @Column(name = "categoria", nullable = false)
     private String categoria;
 
     public FiltroPorCategoria(String categoria) {
@@ -23,6 +23,7 @@ public class FiltroPorCategoria extends Filtro {
     public FiltroPorCategoria() {
 
     }
+
 
     @Override
     protected Boolean condicion(Hecho hecho) {

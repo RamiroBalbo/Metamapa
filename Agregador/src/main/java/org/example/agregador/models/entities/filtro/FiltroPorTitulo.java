@@ -8,7 +8,7 @@ import org.example.agregador.models.entities.Hecho;
 
 @Getter
 @Entity
-@DiscriminatorValue("TITULO")
+@DiscriminatorValue("FILTRO_POR_FECHAS_DE_TITULO")
 public class FiltroPorTitulo extends Filtro {
     @Column(name = "titulo")
     private String titulo;

@@ -10,7 +10,7 @@ import java.util.List;
 
 @Getter
 @Entity
-@DiscriminatorValue("ETIQUETA")
+@DiscriminatorValue("FILTRO_POR_ETIQUETA")
 public class FiltroPorEtiqueta extends Filtro {
     @Column(name = "etiqueta")
     private String etiqueta;

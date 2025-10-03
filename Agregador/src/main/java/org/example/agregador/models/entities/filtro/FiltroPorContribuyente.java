@@ -12,7 +12,7 @@ import java.util.Objects;
 
 @Getter
 @Entity
-@DiscriminatorValue("CONTRIBUYENTE")
+@DiscriminatorValue("FILTRO_POR_CONTRIBUYENTE")
 public class FiltroPorContribuyente extends Filtro {
 
     @Column(name = "nombre_contribuyente")

@@ -12,7 +12,7 @@ import java.util.Objects;
 
 @Getter
 @Entity
-@DiscriminatorValue("ORIGEN")
+@DiscriminatorValue("FILTRO_POR_ORIGEN")
 public class FiltroPorOrigen extends Filtro {
     @Column(name = "origen")
     private String origen;
