@@ -1,5 +1,6 @@
 package org.example.agregador.models.entities.filtro;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import lombok.Getter;
@@ -13,6 +14,7 @@ import java.util.Objects;
 @Entity
 @DiscriminatorValue("ORIGEN")
 public class FiltroPorOrigen extends Filtro {
+    @Column(name = "origen")
     private String origen;
 
     public FiltroPorOrigen(String origen) {

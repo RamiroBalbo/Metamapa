@@ -1,5 +1,6 @@
 package org.example.agregador.models.entities.filtro;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import lombok.Getter;
@@ -11,7 +12,10 @@ import java.time.ZonedDateTime;
 @Entity
 @DiscriminatorValue("FECHA_DE_ACONTECIMIENTO")
 public class FiltroPorFechaDeAcontecimiento extends Filtro {
+
+    @Column(name = "fecha_de_acontecimiento_inicio")
     private ZonedDateTime fechaInicio; // opcional
+    @Column(name = "fecha_de_acontecimiento_fin")
     private ZonedDateTime fechaFin;    // opcional
 
     public FiltroPorFechaDeAcontecimiento(ZonedDateTime fechaInicio, ZonedDateTime fechaFin) {
