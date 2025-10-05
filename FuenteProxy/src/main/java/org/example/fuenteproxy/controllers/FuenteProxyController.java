@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/hechosproxy")
+@RequestMapping("/hechos")
 public class FuenteProxyController {
     private static final Logger logger = LoggerFactory.getLogger(FuenteProxyController.class);
 
@@ -36,29 +36,23 @@ public class FuenteProxyController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fecha_acontecimiento_hasta
     ) {
-        try {
-            List<HechoOutputDTO> hechos;
+        List<HechoOutputDTO> hechos;
 
-            if (categoria != null || fecha_reporte_desde != null || fecha_reporte_hasta != null ||
-                    fecha_acontecimiento_desde != null || fecha_acontecimiento_hasta != null) {
-                hechos = hechoService.getHechosWithFilters(
-                        categoria, fecha_reporte_desde, fecha_reporte_hasta,
-                        fecha_acontecimiento_desde, fecha_acontecimiento_hasta
-                );
-            } else {
-                hechos = hechoService.obtenerHechosPersistidos();
-            }
-
-            if (hechos == null || hechos.isEmpty()) {
-                return ResponseEntity.noContent().build();
-            }
-
-            return ResponseEntity.ok(hechos);
-
-        } catch (Exception e) {
-            logger.error("Error al obtener hechos", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        if (categoria != null || fecha_reporte_desde != null || fecha_reporte_hasta != null ||
+                fecha_acontecimiento_desde != null || fecha_acontecimiento_hasta != null) {
+            hechos = hechoService.getHechosWithFilters(
+                    categoria, fecha_reporte_desde, fecha_reporte_hasta,
+                    fecha_acontecimiento_desde, fecha_acontecimiento_hasta
+            );
+        } else {
+            hechos = hechoService.obtenerHechosPersistidos();
         }
+
+        if (hechos == null || hechos.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(hechos);
     }
 
     @GetMapping("/{id}")

@@ -11,11 +11,12 @@ import java.util.UUID;
 public interface IHechoService {
     void obtenerMasHechosDeApis();
     List<HechoOutputDTO> obtenerHechosPersistidos();
+
     List<HechoOutputDTO> getHechosWithFilters(String categoria,
-                                                     ZonedDateTime fecha_reporte_desde,
-                                                     ZonedDateTime fecha_reporte_hasta,
-                                                     ZonedDateTime fecha_acontecimiento_desde,
-                                                     ZonedDateTime fecha_acontecimiento_hasta);
+                                              ZonedDateTime fecha_reporte_desde,
+                                              ZonedDateTime fecha_reporte_hasta,
+                                              ZonedDateTime fecha_acontecimiento_desde,
+                                              ZonedDateTime fecha_acontecimiento_hasta);
     //Mono<Void> reloadData();
     void deleteHechoById(UUID id);
     HechoOutputDTO getHechoById(UUID id);

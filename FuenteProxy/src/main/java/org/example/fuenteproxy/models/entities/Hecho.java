@@ -41,4 +41,8 @@ public class Hecho {
     @Column(name="FechaCarga", nullable = false)
     private ZonedDateTime fechaCarga;
 
+    @Column(name = "hechoConsultado", nullable = false)
+    private Boolean consultado;
+
+
 }

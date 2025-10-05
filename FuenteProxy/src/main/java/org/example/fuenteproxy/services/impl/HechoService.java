@@ -13,12 +13,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-import jakarta.persistence.EntityExistsException;
 
-import java.time.ZonedDateTime; import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -41,24 +39,48 @@ public class HechoService implements IHechoService {
     private ModelMapper modelMapper;
 
 
-    public void obtenerMasHechosDeApis(){
-        List<Hecho> lista = new ArrayList<>();
-        lista.addAll(desastresService.getAllDesastresPaginados());
-        //lista.addAll(metaMapaService.getHechosWithFilters(null,null,null,null,null));
-        /*
-        TODO: METAMAPA SE TIENE QUE COMUNICAR CON AGREGADOR DE OTRA INSTANCIA DE METAMAPA, Y TIENE QUE USAR AUTORIZACION ETC.
-        POR AHORA USAMOS SOLO DESASTRES DE LA CATEDRA, CUANDO PROGRAMEMOS EL USO DE AUTORIZACION EN AGREGADOR METEMOS ESTO TAMBIEN
-         */
 
-        for(Hecho hecho:lista){
-            try {
-                hechoRepository.save(hecho);
-            } catch (DataIntegrityViolationException e) {
-                // Los duplicados los ignoro (se guia por el titulo), no borremos este comentario por las dudas.
-                logger.info("Hecho ya existente: {}", hecho.getId());
-            }
+    @Scheduled(cron = "0 0 1 * * *")
+    public void obtenerMasHechosDeApis() {
+        // 1️⃣ Traemos todos los hechos desde la API
+        List<Hecho> listaHechos = new ArrayList<>(desastresService.getAllDesastresPaginados());
+        listaHechos.forEach(hecho -> hecho.setConsultado(true));
+
+        logger.info("Se recibieron {} hechos desde la API externa.", listaHechos.size());
+
+        // 2️⃣ Filtramos duplicados dentro de la misma lista (por título)
+        List<Hecho> hechosSinDuplicadosInternos = listaHechos.stream()
+                .filter(h -> h.getTitulo() != null && !h.getTitulo().isBlank())
+                .collect(Collectors.toMap(
+                        Hecho::getTitulo,   // usamos el título como clave
+                        h -> h,             // valor: el propio hecho
+                        (h1, h2) -> h1      // si hay duplicado, nos quedamos con el primero
+                ))
+                .values()
+                .stream()
+                .toList();
+
+        logger.info("Después de eliminar duplicados internos: {} hechos únicos.", hechosSinDuplicadosInternos.size());
+
+        // 3️⃣ (Opcional) Filtrar los que ya existen en la BD
+        // Esto evita errores de constraint UNIQUE si el título está repetido en la base
+        List<String> titulosExistentes = hechoRepository.findAllTitulos();
+
+        List<Hecho> hechosNuevos = hechosSinDuplicadosInternos.stream()
+                .filter(h -> !titulosExistentes.contains(h.getTitulo()))
+                .toList();
+
+        logger.info("Hechos nuevos para insertar: {}.", hechosNuevos.size());
+
+        // 4️⃣ Guardamos los hechos nuevos
+        if (!hechosNuevos.isEmpty()) {
+            hechoRepository.saveAll(hechosNuevos);
+            logger.info("Se guardaron {} hechos nuevos correctamente.", hechosNuevos.size());
+        } else {
+            logger.info("No se encontraron hechos nuevos para guardar.");
         }
     }
+
 
     public void deleteHechoById(UUID id) {
         if (!hechoRepository.existsById(id)) {
@@ -95,14 +117,13 @@ public class HechoService implements IHechoService {
     }
 
 
-
     public List<HechoOutputDTO> getHechosWithFilters(String categoria,
                                                      ZonedDateTime fecha_reporte_desde,
                                                      ZonedDateTime fecha_reporte_hasta,
                                                      ZonedDateTime fecha_acontecimiento_desde,
                                                      ZonedDateTime fecha_acontecimiento_hasta) {
 
-        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+        List<Hecho> hechos = this.hechoRepository.findHechosByConsultadoFalse();
 
         if (categoria != null) {
             hechos = hechos.stream()
