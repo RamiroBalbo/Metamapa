@@ -97,6 +97,8 @@ public class HechoService implements IHechoService {
     public List<HechoOutputDTO> findAll() {
         // Devuelve todos los hechos que no han sido consultados
         List<Hecho> hechos = this.hechoRepository.findHechosByConsultadoFalse();
+        hechos.forEach(h -> h.setConsultado(true));
+        this.hechoRepository.saveAll(hechos);
 
         // Mapear cada Hecho a HechoOutputDTO
         return hechos.stream()

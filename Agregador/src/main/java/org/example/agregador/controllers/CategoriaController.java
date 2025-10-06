@@ -33,8 +33,8 @@ public class CategoriaController {
     }
 
     @PostMapping
-    public ResponseEntity<CategoriaOutputDTO> createCategoria(@RequestBody CategoriaInputDTO request) {
-        CategoriaOutputDTO nuevaCategoria = categoriaService.create(request.getNombre());
+    public ResponseEntity<?> createCategoria(@RequestBody CategoriaInputDTO request) {
+        Categoria nuevaCategoria = categoriaService.create(request.getNombre());
         return ResponseEntity.status(201).body(nuevaCategoria);
     }
 

@@ -7,6 +7,7 @@ import org.example.agregador.models.dtos.inputDTOs.UbicacionInputDTO;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
+import org.example.agregador.services.ICategoriaService;
 import org.example.agregador.services.IUbicacionService;
 import org.example.agregador.services.IimportadorDeFuentes;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,9 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
 
     @Autowired
     private IUbicacionService ubicacionService;
+
+    @Autowired
+    private ICategoriaService categoriaService;
 
     public List<Hecho> traerHechosDeFuentes() {
         List<Hecho> hechosProxy = templateTraerHechosFuente(
@@ -71,7 +75,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         Hecho hecho = new Hecho();
         hecho.setTitulo(hechoEstaticoInputDTO.getTitulo());
         hecho.setDescripcion(hechoEstaticoInputDTO.getDescripcion());
-        hecho.setCategoria(new Categoria(hechoEstaticoInputDTO.getCategoria()));
+        hecho.setCategoria(categoriaService.create(hechoEstaticoInputDTO.getCategoria()));
 
         UbicacionInputDTO ubicacionDTO = new UbicacionInputDTO(hechoEstaticoInputDTO.getLatitud(), hechoEstaticoInputDTO.getLongitud());
         hecho.setUbicacion(ubicacionService.create(ubicacionDTO));
@@ -88,8 +92,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         Hecho hecho = new Hecho();
         hecho.setTitulo(desastre.getTitulo());
         hecho.setDescripcion(desastre.getDescripcion());
-        hecho.setCategoria(new Categoria(desastre.getCategoria())); //TODO: crear service categoria y mandar el create (para los otros tamb)
-
+        hecho.setCategoria(categoriaService.create(desastre.getCategoria()));
         UbicacionInputDTO ubicacionDTO = new UbicacionInputDTO(desastre.getLatitud(), desastre.getLongitud());
         hecho.setUbicacion(ubicacionService.create(ubicacionDTO));
 
@@ -106,13 +109,12 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         Hecho hecho = new Hecho();
         hecho.setTitulo(hechoDinamicoInputDTO.getTitulo());
         hecho.setDescripcion(hechoDinamicoInputDTO.getDescripcion());
-        hecho.setCategoria(new Categoria(hechoDinamicoInputDTO.getCategoria()));
+        hecho.setCategoria(categoriaService.create(hechoDinamicoInputDTO.getCategoria()));
 
         hecho.setUbicacion(ubicacionService.create(hechoDinamicoInputDTO.getUbicacionDTO()));
 
         hecho.setFechaDelAcontecimiento(hechoDinamicoInputDTO.getFechaDelAcontecimiento());
         hecho.setFechaDeCarga(hechoDinamicoInputDTO.getFechaDeCarga());
-        hecho.setId(hechoDinamicoInputDTO.getId());
         hecho.setHechoDenunciado(false);
         hecho.setOrigen(Origen.contribuyente);
         hecho.setMultimediaPaths(hechoDinamicoInputDTO.getMultimediaPaths());

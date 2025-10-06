@@ -60,13 +60,15 @@ public class CategoriaService implements ICategoriaService {
                 .orElseThrow(() -> new IllegalArgumentException("No existe una categoría con id " + id));
     }
 
-    public CategoriaOutputDTO create(String nombre) {
+    public Categoria create(String nombre) {
         if (StringUtils.isBlank(nombre)) {
             throw new ValidationException("No se puede crear una categoria a partir de un nombre vacio");
         }
 
-        if (categoriaRepository.findByNombre(nombre) != null) {
-            throw new ValidationException("Ya existe una categoría con nombre '" + nombre + "'.");
+        // Devuelve la categoria para que se instancie correctamente
+        Categoria categoria = categoriaRepository.findByNombre(nombre);
+        if (categoria != null) {
+            return categoria;
         }
 
         HttpHeaders headers = new HttpHeaders();
@@ -78,15 +80,14 @@ public class CategoriaService implements ICategoriaService {
 
         RestTemplate restTemplate = new RestTemplate(); // Initialize RestTemplate
         restTemplate.exchange(
-                "http://localhost:8080/categorias",
+                "http://localhost:8083/categorias",
                 HttpMethod.PUT,
                 request,
                 String.class
         );
 
         // If external service call succeeds, create locally
-        Categoria categoria = categoriaRepository.save(new Categoria(nombre));
-        return modelMapper.map(categoria, CategoriaOutputDTO.class);
+        return categoriaRepository.save(new Categoria(nombre));
     }
 
     @Transactional

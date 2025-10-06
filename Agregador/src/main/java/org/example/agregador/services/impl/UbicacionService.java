@@ -140,9 +140,7 @@ public class UbicacionService implements IUbicacionService {
                 throw new NotFoundException("No se encontró la provincia: " + dto.getProvincia());
             }
             ubicacion.setProvincia(provinciaRepository.findByNombre(dto.getProvincia()));
-        } else {
-            throw new ValidationException("La provincia es obligatoria");
-        }
+        } // La provincia no es obligatoria, hay q ahcer el cron para q convierta los datos de latitus y long a provincia, etc.
             
             
         if (dto.getMunicipio() != null) {

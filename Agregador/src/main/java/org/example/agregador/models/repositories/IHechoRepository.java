@@ -37,4 +37,6 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
             nativeQuery = true
     )
     List<Hecho> buscarPorTexto(@Param("texto") String texto);
+
+    boolean existsByTitulo(String titulo);
 }

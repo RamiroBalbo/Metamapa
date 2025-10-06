@@ -27,7 +27,7 @@ public class CategoriaService implements ICategoriaService {
 
         Categoria categoriaExistente = categoriaRepository.findByNombre(nombreCategoria);
         if (categoriaExistente != null) {
-            throw new ConflictException("Ya existe una categoria con el nombre: " + nombreCategoria);
+            return categoriaExistente;
         }
 
         Categoria nuevaCategoria = new Categoria(nombreCategoria);

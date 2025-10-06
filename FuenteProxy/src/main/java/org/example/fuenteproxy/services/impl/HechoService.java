@@ -124,6 +124,7 @@ public class HechoService implements IHechoService {
                                                      ZonedDateTime fecha_acontecimiento_hasta) {
 
         List<Hecho> hechos = this.hechoRepository.findHechosByConsultadoFalse();
+        hechos.forEach(h -> h.setConsultado(true));
 
         if (categoria != null) {
             hechos = hechos.stream()

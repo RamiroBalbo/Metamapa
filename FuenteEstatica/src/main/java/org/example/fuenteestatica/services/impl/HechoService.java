@@ -40,7 +40,7 @@ public class HechoService implements IHechoService {
         reloadData();
     }
 
-    @Scheduled(cron = "0 0 0 * * *")
+    @Scheduled(cron = "0 0 1 * * *")
     public void reloadData() {
         System.out.println("=== [RELOAD] Iniciando recarga de hechos ===");
 
@@ -63,6 +63,8 @@ public class HechoService implements IHechoService {
                 List<Hecho> nuevos = hechos.stream()
                         .filter(h -> !titulosExistentes.contains(h.getTitulo()))
                         .toList();
+                nuevos.forEach(h -> h.setConsultado(false));
+
                 System.out.println("Hechos nuevos detectados: " + nuevos.size());
 
                 if (!nuevos.isEmpty()) {
@@ -88,10 +90,11 @@ public class HechoService implements IHechoService {
 
 
 
-    //TODO: Falta hacer q no traiga todos los hechos, es decir un boolean q diga si ese hecho ya fue consultado o no
     @Override
     public List<HechoOutputDTO> findAll() {
-        List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
+        List<Hecho> hechos = this.hechoRepository.findHechosByConsultadoFalse();
+        hechos.forEach(h -> h.setConsultado(true));
+        hechoRepository.saveAll(hechos);
         return hechos.stream().map(hecho -> mapperDTO.map(hecho, HechoOutputDTO.class)).toList();
     }
 }

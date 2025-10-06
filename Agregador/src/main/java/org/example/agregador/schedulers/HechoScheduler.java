@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -27,13 +28,27 @@ public class HechoScheduler {
     private IHechoService hechoService;
 
     // Actualiza HechoRepository
-    @Scheduled(cron = "0 0 * * * *")
-    public void actualizarHechos () {
-        List<Hecho> hechosNuevos = importadorDeFuentes.traerHechosDeFuentes();
-        hechoRepository.saveAll(hechosNuevos);
+    @Scheduled(cron = "0 * * * * *")
+    public void actualizarHechos() {
+        List<Hecho> hechosTraidos = importadorDeFuentes.traerHechosDeFuentes();
+        List<Hecho> hechosNuevos = new ArrayList<>();
 
+        for (Hecho h : hechosTraidos) {
+            String titulo = h.getTitulo();
+            if (titulo == null || titulo.isBlank()) continue; // ignorar sin título
+
+            // si ya existe en la BD (por título), lo saltamos
+            if (hechoRepository.existsByTitulo(titulo)) continue;
+
+            Hecho guardado = hechoRepository.save(h); // devuelve la entidad persistida
+            hechosNuevos.add(guardado);
+        }
+
+        // llamás al otro método con la lista real de hechos guardados
         coleccionService.actualizarHechosDeColecciones(hechosNuevos);
     }
+
+
 
     @Scheduled(cron="0 0 1 * * *")
     public void ejecutarAlgoritmo() {

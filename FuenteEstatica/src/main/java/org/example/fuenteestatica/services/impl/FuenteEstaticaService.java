@@ -52,15 +52,14 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
             Path dirPath = Paths.get(fileDir);
             Files.createDirectories(dirPath);
 
-            // Nombre seguro del archivo
+            // Nombre original seguro
             String original = archivoMultipart.getOriginalFilename();
-            String safeOriginal = (original != null) ? original.replaceAll("\\s+", "_") : "upload.csv";
-            String safeName = UUID.randomUUID().toString() + "-" + safeOriginal;
+            String safeName = (original != null) ? original.replaceAll("\\s+", "_") : "upload.csv";
 
             // Path final
             Path target = dirPath.resolve(safeName);
 
-            // Guardar archivo subido
+            // Guardar archivo subido (sobrescribe si ya existía)
             archivoMultipart.transferTo(target.toFile());
 
             // Crear entidad
@@ -74,6 +73,7 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
 
             // Procesar e insertar en BD
             List<Hecho> hechos = fuente.importHechosFromFile();
+            hechos.forEach(h -> h.setConsultado(false));
             fuenteRepository.save(fuente);
             hechoRepository.saveAll(hechos);
 
