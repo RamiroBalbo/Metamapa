@@ -17,4 +17,6 @@ public interface IHechoService {
     List<HechoOutputDTO> getAllHechosFromColeccion(UUID coleccionId);
 
     List<HechoOutputDTO> findAll();
+
+    void eliminarHecho(UUID id);
 }

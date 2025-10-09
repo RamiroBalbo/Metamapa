@@ -43,4 +43,9 @@ public class HechoController {
         List<HechoOutputDTO> data = hechoService.getAllHechosFromColeccion(coleccionId);
         return ResponseEntity.status(200).body(data);
     }
+
+    @PutMapping
+    public void eliminarHecho(UUID hechoid) {
+        hechoService.eliminarHecho(hechoid);
+    }
 }

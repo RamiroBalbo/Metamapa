@@ -1,5 +1,6 @@
 package org.example.agregador.services.impl;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Categoria;
@@ -125,5 +126,18 @@ public class HechoService implements IHechoService {
     @Override
     public List<HechoOutputDTO> buscarPorTexto(String texto) {
         return hechoRepository.buscarPorTexto(texto).stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
+    }
+
+    @Override
+    public void eliminarHecho(UUID id){
+        Hecho hecho = hechoRepository.findById(id).
+            orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado con id: " + id));
+
+        List<Coleccion> colecciones = coleccionRepository.findAll();
+        colecciones.forEach(coleccion -> {
+            coleccion.getHechos().removeIf(h -> h.getId().equals(hecho.getId()));
+            coleccionRepository.save(coleccion);
+        });
+        hechoRepository.delete(hecho);
     }
 }
