@@ -2,13 +2,16 @@ package org.example.orquestador.services.impl;
 
 import org.example.orquestador.models.dto.ColeccionDTO;
 import org.example.orquestador.models.dto.HechoDTO;
+import org.example.orquestador.models.dto.SolicitudtDTO;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.services.IOrquestadorService;
+import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 import java.util.UUID;
 
+@Service
 public class OrquestadorService implements IOrquestadorService {
 
     private final WebClient webClient;
@@ -30,27 +33,44 @@ public class OrquestadorService implements IOrquestadorService {
     @Override
     public List<HechoDTO> modoNavegacion(UUID coleccionId, TipoConsenso tipoConsenso) {
         return (List<HechoDTO>) webClient.get().uri(uriBuilder -> uriBuilder.path("/colecciones/{coleccionId}/navegacion").
-                queryParam("coleccionId",coleccionId).
-                queryParam("navegacion", tipoConsenso).build()).retrieve().bodyToFlux(HechoDTO.class);
+                queryParam("navegacion", tipoConsenso).build(coleccionId)).retrieve().bodyToFlux(HechoDTO.class);
     }
 
     @Override
-    public HechoDTO subirHecho() {
-        return webClient.post().uri("/hechos/nuevoHecho").retrieve().bodyToMono(HechoDTO.class).block();
+    public HechoDTO subirHecho(HechoDTO hecho) {
+        return webClient.post().uri("/hechos/nuevoHecho").bodyValue(hecho).retrieve().bodyToMono(HechoDTO.class).block();
     }
 
     @Override
     public HechoDTO editarHecho(UUID hechoId, UUID personalId, HechoDTO hechoDTO) {
-        return webClient.post().uri("/hechos/{id}").retrieve().bodyToMono(HechoDTO.class).block();
+        return webClient.put()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/hechos/{id}")
+                        .queryParam("personalId", personalId)
+                        .build(hechoId))
+                .bodyValue(hechoDTO)
+                .retrieve()
+                .bodyToMono(HechoDTO.class)
+                .block();
     }
 
     @Override
-    public void solicitarEliminacion(UUID idHecho) {
-        webClient.post().uri("/solicitudes/nueva").retrieve().bodyToMono(HechoDTO.class).block(); //TODO: Poner el dto
-    }
+    public SolicitudtDTO solicitarEliminacion(UUID idHecho, SolicitudtDTO solicitud) {
+        return webClient.post()
+                .uri("/solicitudes/nueva")
+                .bodyValue(solicitud)
+                .retrieve()
+                .bodyToMono(SolicitudtDTO.class)
+                .block();
+        }
 
     @Override
     public void eliminarHecho(UUID idHecho) {
-        webClient.delete().uri("/solicitudes/eliminar/{idHecho}").retrieve().bodyToMono(HechoDTO.class).block(); // TODO: agregar el dto que va
+        webClient.delete().uri(uriBuilder -> uriBuilder
+                        .path("/solicitudes/eliminar/{idHecho}")
+                        .build(idHecho)).retrieve().bodyToMono(Void.class).block();
     }
 }
+
+
+
