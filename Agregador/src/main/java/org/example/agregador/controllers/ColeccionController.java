@@ -134,4 +134,9 @@ public class ColeccionController {
                 .collect(Collectors.toList());
         return coleccionService.navegacionFiltrada(coleccionId, filtros);
     }
+
+    @PostMapping("/{coleccionId}/algortimo")
+    public ColeccionOutputDTO configurarAlgoritmoConsenso(@PathVariable UUID coleccionId, @RequestParam IAlgoritmoConsenso algoritmo){
+        return coleccionService.configurarAlgoritmoConsenso(coleccionId,algoritmo);
+    }
 }

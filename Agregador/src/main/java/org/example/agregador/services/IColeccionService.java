@@ -24,8 +24,9 @@ public interface IColeccionService {
     void update(UUID coleccionId, ColeccionInputDTO dto);
     void deleteColeccionById(UUID id);
 
+    ColeccionOutputDTO configurarAlgoritmoConsenso(UUID coleccionId, IAlgoritmoConsenso algoritmo);
+
     List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId);
     List<HechoOutputDTO> navegacionCurada(UUID coleccionId);
-
     List<HechoOutputDTO> navegacionFiltrada(UUID coleccionId, List<Filtro> filtros);
 }

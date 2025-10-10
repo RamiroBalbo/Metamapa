@@ -195,6 +195,16 @@ public class ColeccionService implements IColeccionService {
     }
 
 
+    @Override
+    public ColeccionOutputDTO configurarAlgoritmoConsenso(UUID coleccionId, IAlgoritmoConsenso algoritmoConsenso){
+        Coleccion coleccion = coleccionRepository.findById(coleccionId).
+                orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
+
+        coleccion.setUnAlgoritmo(algoritmoConsenso);
+
+        return modelMapper.map(coleccion,ColeccionOutputDTO.class);
+    }
+
     public List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
                 orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));

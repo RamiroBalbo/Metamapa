@@ -1,6 +1,7 @@
 package org.example.orquestador.controllers;
 
-import jakarta.websocket.server.PathParam;
+
+import org.example.orquestador.models.dto.CambioDeEstadoDTO;
 import org.example.orquestador.models.dto.ColeccionDTO;
 import org.example.orquestador.models.dto.HechoDTO;
 import org.example.orquestador.models.dto.SolicitudtDTO;
@@ -20,8 +21,11 @@ import java.util.UUID;
 public class OrquestadorController {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
+
     @Autowired
     private final IOrquestadorService orquestadorService;
+
+    //TODO: Eze nombró la inyeccion del autenticador, ver si hace falta y para que ja
 
     public OrquestadorController(IOrquestadorService orquestadorService) {
         this.orquestadorService = orquestadorService;
@@ -29,7 +33,7 @@ public class OrquestadorController {
 
     //-----ACCESO PUBLICO-----
 
-    @GetMapping("/coleccionesDisponibles")
+    @GetMapping("/colecciones")
     public List<ColeccionDTO> obtenerColeccionesDisponibles(){
         return orquestadorService.obtenerColeccionesDisponibles();
     }
@@ -44,23 +48,28 @@ public class OrquestadorController {
         return orquestadorService.modoNavegacion(coleccionId,tipoConsenso);
     }
 
-    //detalles de hechos ??
+    @GetMapping("/hechos/{hechoId}")
+    public HechoDTO obtenerHecho(@PathVariable UUID hechoId){
+        return orquestadorService.obtenerHecho(hechoId);
+    }
 
     //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----
 
-    @PostMapping("/hecho/nuevo")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('SUBIR_HECHO')") // capaz no hace falta el permiso
-    public HechoDTO subirHecho(HechoDTO hechoDTO){ // contribuyente registrado u anonimo y admin
+    @PutMapping("/hechos")
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('SUBIR_HECHO')")
+    public HechoDTO subirHecho(@RequestParam HechoDTO hechoDTO){
         return orquestadorService.subirHecho(hechoDTO);
+    } // TODO: poner el autenticador para recuperar datos del usuario
+
+    @PostMapping("/hechos/{hechoId}")
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
+    public HechoDTO editarHecho(@PathVariable UUID hechoId, @RequestParam HechoDTO hechoDTO){
+        return orquestadorService.editarHecho(hechoId,hechoDTO);
     }
 
-    @PostMapping("/hecho/editar/{hechoId}")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE', 'ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
-    public HechoDTO editarHecho(@PathVariable UUID hechoId,@RequestParam UUID personaId,@RequestParam HechoDTO hechoDTO){ // SOlo contribuyente registrado y admin
-        return orquestadorService.editarHecho(hechoId,personaId,hechoDTO);
-    }
 
-    @PostMapping("/hecho/solicitud/{hechoId}")
+
+    @PostMapping("/hechos/solicitud/{hechoId}")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('SOLICITAR_ELIMINACION')")
     public SolicitudtDTO solicitudEliminacion(@PathVariable UUID hechoId,SolicitudtDTO solicitud){ // TODO: Hacer input output en todo
         return orquestadorService.solicitarEliminacion(hechoId,solicitud);
@@ -71,13 +80,34 @@ public class OrquestadorController {
 
     // TODO: Panel de control
 
-    @DeleteMapping("/hecho/{idHecho}")
-    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('ELIMINAR_HECHO')")
-    public void eliminarHecho(@PathVariable UUID idHecho){
-        orquestadorService.eliminarHecho(idHecho);
+
+    @PostMapping("/colecciones")
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('SUBIR_HECHO')") // capaz no hace falta el permiso
+    public ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO){ // contribuyente registrado u anonimo y admin
+        return orquestadorService.subirColeccion(coleccionDTO);
     }
 
-    // mas...
+    @PostMapping("/colecciones/{coleccionId}")
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE', 'ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
+    public ColeccionDTO editarColeccion(@PathVariable UUID coleccionId,@RequestParam UUID personaId,@RequestParam ColeccionDTO coleccionDTO){ // SOlo contribuyente registrado y admin
+        return orquestadorService.editarColeccion(coleccionId,personaId,coleccionDTO);
+    }
+
+    @DeleteMapping("/colecciones/{coleccionId}")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('ELIMINAR_HECHO')")
+    public void eliminarColeccion(@PathVariable UUID coleccionId){
+        orquestadorService.eliminarColeccion(coleccionId);
+    }
+
+    @PostMapping("/colecciones/solicitudes")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('CAMBIAR_SOLICITUD')")
+    public void realizarCambioSolicitud(@RequestBody CambioDeEstadoDTO cambio){
+        orquestadorService.realizarCambioSobreEstado(cambio);
+    }
+
+    //TODO: Configurar los algoritmos
+
+    // TODO: Importar hechos csv
 
 
 }

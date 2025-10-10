@@ -1,5 +1,6 @@
 package org.example.orquestador.services;
 
+import org.example.orquestador.models.dto.CambioDeEstadoDTO;
 import org.example.orquestador.models.dto.ColeccionDTO;
 import org.example.orquestador.models.dto.HechoDTO;
 import org.example.orquestador.models.dto.SolicitudtDTO;
@@ -12,10 +13,16 @@ public interface IOrquestadorService {
     List<ColeccionDTO> obtenerColeccionesDisponibles();
     List<ColeccionDTO> obtenerColeccionesFiltradas();
     List<HechoDTO> modoNavegacion(UUID coleccionId, TipoConsenso tipoConsenso);
-    HechoDTO subirHecho(HechoDTO hechoDTO);
+    HechoDTO obtenerHecho(UUID hechoId);
 
-    HechoDTO editarHecho(UUID hechoId, UUID personalId, HechoDTO hechoDTO);
+    HechoDTO subirHecho(UUID contribuyente,HechoDTO hechoDTO);
+    HechoDTO editarHecho(UUID hechoId,HechoDTO hechoDTO);
+
+    ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO);
+    ColeccionDTO editarColeccion(UUID coleccionId, UUID personalId, ColeccionDTO coleccionDTO);
 
     SolicitudtDTO solicitarEliminacion(UUID idHecho, SolicitudtDTO solicitud);
-    void eliminarHecho(UUID idHecho);
+    void eliminarColeccion(UUID coleccionId);
+    void realizarCambioSobreEstado(CambioDeEstadoDTO cambio);
 }
+

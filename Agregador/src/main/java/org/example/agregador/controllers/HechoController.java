@@ -44,13 +44,13 @@ public class HechoController {
         return ResponseEntity.status(200).body(data);
     }
 
-    @DeleteMapping("/remover") //TODO: Ver temas de nombres
-    public void eliminarHecho(UUID hechoid) {
-        hechoService.eliminarHecho(hechoid);
+    @DeleteMapping("/{id}")
+    public void eliminarHecho(@PathVariable UUID id) {
+        hechoService.eliminarHecho(id);
     }
 
-    @PostMapping("/nuevoHecho") //TODO: Revisar nombres
-    public HechoOutputDTO crearHecho(HechoInputDTO hecho) {
+    @PutMapping()
+    public HechoOutputDTO crearHecho(@RequestParam HechoInputDTO hecho) {
         return hechoService.crearHecho(hecho);
     }
 }
