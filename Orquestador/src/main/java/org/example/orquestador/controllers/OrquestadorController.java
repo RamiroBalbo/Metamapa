@@ -2,6 +2,7 @@ package org.example.orquestador.controllers;
 
 import org.example.orquestador.models.dto.ColeccionDTO;
 import org.example.orquestador.models.dto.HechoDTO;
+import org.example.orquestador.models.entities.TipoConsenso;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,8 +28,8 @@ public class OrquestadorController {
     @GetMapping("/colecciones/filtradas") // TODO: faltan los parametros
     public List<ColeccionDTO> obtenerColeccionesFiltradas(){}
 
-    @GetMapping("/colecciones/navegacion")
-    public void modoNavegacion(){ // deberia ser a partir de una coleccion y devuelve hechos
+    @GetMapping("/colecciones/{coleccionId}/navegacion")
+    public List<HechoDTO> modoNavegacion(@PathVariable UUID coleccionId,@RequestParam TipoConsenso tipoConsenso){ // deberia ser a partir de una coleccion y devuelve hechos
 
     }
 

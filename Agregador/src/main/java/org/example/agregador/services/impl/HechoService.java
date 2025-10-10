@@ -140,4 +140,10 @@ public class HechoService implements IHechoService {
         });
         hechoRepository.delete(hecho);
     }
+
+    public HechoOutputDTO crearHecho(HechoInputDTO hecho){
+        Hecho hechoN = modelMapper.map(hecho, Hecho.class);
+        hechoRepository.save(hechoN);
+        return modelMapper.map(hechoN, HechoOutputDTO.class);
+    } // TODO: Revisar
 }

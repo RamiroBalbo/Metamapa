@@ -18,7 +18,7 @@ public class JwtUtil {
     public static String generarToken(String username){
         return Jwts.builder().
                 setSubject(username).
-                setIssuer("").
+                setIssuer("Metamapa").
                 setExpiration(new Date(System.currentTimeMillis()+ACCESS_TOKEN_VALIDITY)).
                 signWith(key).
                 compact();
@@ -27,7 +27,7 @@ public class JwtUtil {
     public static String generarRefreshToken(String username){
         return Jwts.builder().
                 setSubject(username).
-                setIssuer("").
+                setIssuer("Metamapa").
                 setExpiration(new Date(System.currentTimeMillis()+REFRESH_TOKEN_VALIDITY)).
                 claim("type","refresh"). // aca se pone los roles
                 signWith(key). // firma el token, para luego saber si es de mi sistema

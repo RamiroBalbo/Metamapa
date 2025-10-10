@@ -59,7 +59,7 @@ public class ColeccionController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping()
+    @GetMapping("/colecciones")
     @Tag(name = "public")
     @Operation(summary = "Obtener todas las colecciones disponibles")
     public List<ColeccionOutputDTO> getAllColecciones() {

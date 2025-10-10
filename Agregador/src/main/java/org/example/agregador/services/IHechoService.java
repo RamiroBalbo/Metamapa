@@ -19,4 +19,6 @@ public interface IHechoService {
     List<HechoOutputDTO> findAll();
 
     void eliminarHecho(UUID id);
+
+    HechoOutputDTO crearHecho(HechoInputDTO hecho);
 }

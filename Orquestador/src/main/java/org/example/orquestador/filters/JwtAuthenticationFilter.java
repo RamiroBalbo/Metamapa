@@ -3,7 +3,10 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.example.orquestador.models.entities.Usuario.Usuario;
+import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.utils.JwtUtil;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -15,6 +18,8 @@ import java.util.Collections;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter{
 
+    private UsuarioRepository usuarioRepository; // falta la inyeccion
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -24,11 +29,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
             String token = header.substring(7);
             try{
                 String username = JwtUtil.validarToken(token);
+                Usuario usuario = usuarioRepository.findByNombreDeUsuario(username).get();
                 var auth = new UsernamePasswordAuthenticationToken(
                         username,
                         null,
-                        Collections.singletonList(new SimpleGrantedAuthority("")) // Inyectar repositorio, buscar al usuario e inyectar los roles. O si esta en el token
-                );
+                        Collections.singletonList(new SimpleGrantedAuthority(usuario.getRol().toString())) // Inyectar repositorio, buscar al usuario e inyectar los roles. O si esta en el token
+                ); // Creo que va asi
                 SecurityContextHolder.getContext().setAuthentication(auth);
             }catch(Exception e){
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token invalido");

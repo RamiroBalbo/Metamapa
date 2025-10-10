@@ -42,13 +42,11 @@ public class HechoService implements IHechoService {
 
     @Scheduled(cron = "0 0 1 * * *")
     public void obtenerMasHechosDeApis() {
-        // 1️⃣ Traemos todos los hechos desde la API
         List<Hecho> listaHechos = new ArrayList<>(desastresService.getAllDesastresPaginados());
         listaHechos.forEach(hecho -> hecho.setConsultado(true));
 
         logger.info("Se recibieron {} hechos desde la API externa.", listaHechos.size());
 
-        // 2️⃣ Filtramos duplicados dentro de la misma lista (por título)
         List<Hecho> hechosSinDuplicadosInternos = listaHechos.stream()
                 .filter(h -> h.getTitulo() != null && !h.getTitulo().isBlank())
                 .collect(Collectors.toMap(
@@ -62,8 +60,6 @@ public class HechoService implements IHechoService {
 
         logger.info("Después de eliminar duplicados internos: {} hechos únicos.", hechosSinDuplicadosInternos.size());
 
-        // 3️⃣ (Opcional) Filtrar los que ya existen en la BD
-        // Esto evita errores de constraint UNIQUE si el título está repetido en la base
         List<String> titulosExistentes = hechoRepository.findAllTitulos();
 
         List<Hecho> hechosNuevos = hechosSinDuplicadosInternos.stream()
@@ -72,7 +68,6 @@ public class HechoService implements IHechoService {
 
         logger.info("Hechos nuevos para insertar: {}.", hechosNuevos.size());
 
-        // 4️⃣ Guardamos los hechos nuevos
         if (!hechosNuevos.isEmpty()) {
             hechoRepository.saveAll(hechosNuevos);
             logger.info("Se guardaron {} hechos nuevos correctamente.", hechosNuevos.size());

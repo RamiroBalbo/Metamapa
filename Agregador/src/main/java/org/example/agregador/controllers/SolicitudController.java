@@ -16,7 +16,7 @@ public class SolicitudController {
     @Autowired
     private ISolicitudService solicitudService;
 
-    @PostMapping
+    @PostMapping("/nueva") //TODO: revisar nombres
     @Tag(name = "public")
     public void cargarDenuncia(@RequestBody SolicitudInputDTO solicitud) throws Exception {
         solicitudService.cargarDenuncia(solicitud);
