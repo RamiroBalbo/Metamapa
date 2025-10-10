@@ -1,18 +1,20 @@
 package org.example.orquestador.controllers;
 
-
 import org.example.orquestador.models.dto.CambioDeEstadoDTO;
 import org.example.orquestador.models.dto.ColeccionDTO;
 import org.example.orquestador.models.dto.HechoDTO;
 import org.example.orquestador.models.dto.SolicitudtDTO;
+import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.services.IOrquestadorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -55,19 +57,18 @@ public class OrquestadorController {
 
     //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----
 
-    @PutMapping("/hechos")
+    @PostMapping("/hechos")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('SUBIR_HECHO')")
-    public HechoDTO subirHecho(@RequestParam HechoDTO hechoDTO){
-        return orquestadorService.subirHecho(hechoDTO);
+    public HechoDTO subirHecho(@RequestParam HechoDTO hechoDTO, Authentication auth){
+        String username = auth.getName();
+        return orquestadorService.subirHecho(username,hechoDTO);
     } // TODO: poner el autenticador para recuperar datos del usuario
 
-    @PostMapping("/hechos/{hechoId}")
+    @PutMapping("/hechos/{hechoId}")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
     public HechoDTO editarHecho(@PathVariable UUID hechoId, @RequestParam HechoDTO hechoDTO){
         return orquestadorService.editarHecho(hechoId,hechoDTO);
     }
-
-
 
     @PostMapping("/hechos/solicitud/{hechoId}")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('SOLICITAR_ELIMINACION')")
@@ -107,7 +108,12 @@ public class OrquestadorController {
 
     //TODO: Configurar los algoritmos
 
-    // TODO: Importar hechos csv
-
+    @PutMapping("/api/importar-fuente")
+    public void importarFuente(
+            @RequestParam("archivo") MultipartFile archivo,
+            @RequestParam("formato") FormatoArchivo formato
+    ) throws IOException { // Lo puse por intellij, ni idea
+        orquestadorService.importarFuente(archivo, formato);
+    }
 
 }

@@ -22,7 +22,7 @@ public class HechoController {
         return hechoService.findAll();
     }
 
-    @PostMapping("/{id}")
+    @PutMapping("/{id}")
     public HechoOutputDTO updateHechos(
             @PathVariable UUID id,
             @RequestParam UUID userId,
@@ -47,10 +47,5 @@ public class HechoController {
     @DeleteMapping("/{id}")
     public void eliminarHecho(@PathVariable UUID id) {
         hechoService.eliminarHecho(id);
-    }
-
-    @PutMapping()
-    public HechoOutputDTO crearHecho(@RequestParam HechoInputDTO hecho) {
-        return hechoService.crearHecho(hecho);
     }
 }

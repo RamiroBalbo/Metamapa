@@ -4,11 +4,20 @@ import org.example.orquestador.models.dto.CambioDeEstadoDTO;
 import org.example.orquestador.models.dto.ColeccionDTO;
 import org.example.orquestador.models.dto.HechoDTO;
 import org.example.orquestador.models.dto.SolicitudtDTO;
+import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
+import org.example.orquestador.models.entities.Usuario.Usuario;
+import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.IOrquestadorService;
+import org.example.orquestador.utils.MultipartInputStreamFileResource;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
-
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,11 +27,13 @@ public class OrquestadorService implements IOrquestadorService {
     private final WebClient webClientAgr;
     private final WebClient webClientDin;
     private final WebClient webClientEst;
+    private final UsuarioRepository usuarioRepository;
 
-    public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst) {
+    public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, UsuarioRepository usuarioRepository) {
         this.webClientAgr = webClientAgr.baseUrl("poner url").build(); // TODO: poner el mockeo
         this.webClientDin = webClientDin.baseUrl("poner url").build();
         this.webClientEst = webClientEst.baseUrl("poner url").build();
+        this.usuarioRepository = usuarioRepository;
     }
 
     // TODO: Ver los block, por los temas de asincronismo. Ademas ver lo que dijo rama de los dto con mayus
@@ -52,25 +63,27 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public HechoDTO subirHecho(UUID contribuyenteId,HechoDTO hechoDTO){
-        return webClientDin.put().uri("/hechos/{contribuyenteId}").bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
+    public HechoDTO subirHecho(String username,HechoDTO hechoDTO){
+        Usuario usuario = usuarioRepository.findByNombreDeUsuario(username).orElseThrow(); //TODO: Revisar
+        return webClientDin.post().uri(uriBuilder -> uriBuilder.path("/hechos/{contribuyenteId}").build(usuario.getUsuarioId()))
+                .bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
     }
 
     @Override
     public HechoDTO editarHecho(UUID hechoId, HechoDTO hechoDTO){
-        return webClientAgr.post().uri(uriBuilder -> uriBuilder.
+        return webClientAgr.put().uri(uriBuilder -> uriBuilder.
                 path("/hechos/{id}")
                 .build(hechoId)).bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
     }
 
     @Override
     public ColeccionDTO subirColeccion(ColeccionDTO coleccion) {
-        return webClientAgr.put().uri("/colecciones").bodyValue(coleccion).retrieve().bodyToMono(ColeccionDTO.class).block();
+        return webClientAgr.post().uri("/colecciones").bodyValue(coleccion).retrieve().bodyToMono(ColeccionDTO.class).block();
     }
 
     @Override
     public ColeccionDTO editarColeccion(UUID coleccionId, UUID personalId, ColeccionDTO coleccionDTO) {
-        return webClientAgr.post()
+        return webClientAgr.put()
                 .uri(uriBuilder -> uriBuilder
                         .path("/colecciones/{coleccionId}")
                         .queryParam("personalId", personalId)
@@ -109,6 +122,20 @@ public class OrquestadorService implements IOrquestadorService {
         webClientAgr.post().uri("/estadoSolicitud").bodyValue(cambio).retrieve().bodyToMono(Void.class).block();
     }
 
+    @Override
+    public void importarFuente(MultipartFile archivo, FormatoArchivo formato) throws IOException {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("archivo", new MultipartInputStreamFileResource(archivo));
+        body.add("formato", formato.name());
+
+        webClientEst.put()
+                .uri("/fuenteEstatica")
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(BodyInserters.fromMultipartData(body))
+                .retrieve()
+                .toBodilessEntity()
+                .block();
+    }
 
 }
 

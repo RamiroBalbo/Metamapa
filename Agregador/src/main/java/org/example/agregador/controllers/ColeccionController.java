@@ -2,29 +2,21 @@ package org.example.agregador.controllers;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletRequest;
 import org.example.agregador.models.consenso.TipoConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
-import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioFechaDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioStringDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
-import org.example.agregador.models.entities.Origen;
 import org.example.agregador.models.entities.filtro.*;
 import org.example.agregador.services.IColeccionService;
 import org.example.agregador.strategies.IAlgoritmoConsenso;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.io.IOException;
-import java.time.ZonedDateTime; import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -36,7 +28,7 @@ public class ColeccionController {
     @Autowired
     private IColeccionService coleccionService;
 
-    @PutMapping
+    @PostMapping
     @Tag(name = "private")
     @Operation(summary = "Crear una nueva colección")
     public ColeccionOutputDTO create(@RequestBody ColeccionInputDTO coleccionInputDTO) {
@@ -50,7 +42,7 @@ public class ColeccionController {
         coleccionService.deleteColeccionById(coleccionId);
     }
 
-    @PostMapping("/{coleccionId}")
+    @PutMapping("/{coleccionId}")
     public ResponseEntity<Void> updateColeccion(
             @PathVariable("coleccionId") UUID id,
             @RequestBody ColeccionInputDTO dto) {
@@ -135,7 +127,7 @@ public class ColeccionController {
         return coleccionService.navegacionFiltrada(coleccionId, filtros);
     }
 
-    @PostMapping("/{coleccionId}/algortimo")
+    @PutMapping("/{coleccionId}/algortimo")
     public ColeccionOutputDTO configurarAlgoritmoConsenso(@PathVariable UUID coleccionId, @RequestParam IAlgoritmoConsenso algoritmo){
         return coleccionService.configurarAlgoritmoConsenso(coleccionId,algoritmo);
     }

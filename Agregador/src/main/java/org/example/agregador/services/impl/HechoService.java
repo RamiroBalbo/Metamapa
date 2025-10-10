@@ -19,11 +19,9 @@ import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-
 import java.util.*;
-import java.util.stream.Collectors;
+
 
 @Import(ModelMapperConfig.class)
 
@@ -140,10 +138,4 @@ public class HechoService implements IHechoService {
         });
         hechoRepository.delete(hecho);
     }
-
-    public HechoOutputDTO crearHecho(HechoInputDTO hecho){
-        Hecho hechoN = modelMapper.map(hecho, Hecho.class);
-        hechoRepository.save(hechoN);
-        return modelMapper.map(hechoN, HechoOutputDTO.class);
-    } // TODO: Revisar
 }

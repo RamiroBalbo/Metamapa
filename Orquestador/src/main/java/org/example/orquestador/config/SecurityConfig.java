@@ -23,14 +23,14 @@ public class SecurityConfig {
                 csrf(AbstractHttpConfigurer::disable).
                 sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).
                 authorizeHttpRequests(auth->{
-                    auth.requestMatchers("/api/auth","/api/auth/refresh","api/colecciones/filtrada"
+                    auth.requestMatchers("/api/auth","/api/auth/refresh","api/colecciones/filtradas"
                             ,"/api/colecciones/navegacion").permitAll();// Sin autenticacion requerida
 
-                    auth.requestMatchers(HttpMethod.GET, "/api/hechos","/api/colecciones").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/colecciones","/api/hechos/{hechoId}").permitAll(); // especificamente para el get
 
-                    auth.requestMatchers("/api/hechos/**").hasAnyRole("ADMINISTRADOR","CONTRIBUYENTE");
+                    auth.requestMatchers("/api/hechos","/api/hechos/{hechoId}","/api/hechos/solicitud/{hechoId}").hasAnyRole("ADMINISTRADOR","CONTRIBUYENTE");
 
-                    auth.requestMatchers("/api/colecciones/**","/api/colecciones/solicitudes").hasRole("ADMINISTRADOR");
+                    auth.requestMatchers("/api/colecciones","/api/colecciones/solicitudes","/api/colecciones/{coleccionId}").hasRole("ADMINISTRADOR");
 
                     auth.anyRequest().authenticated();
                 }).
