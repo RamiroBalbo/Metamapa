@@ -22,10 +22,10 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
 
 
     @Procedure("mayor_categoria_por_provincia")
-    List<Object[]> provinciaConMasHechosDeCategoria(@Param("categoria") String categoria);
+    List<Object[]> provinciaConMasHechosDeCategoria();
 
     @Procedure("hora_con_mayor_cantidad_de_hechos_segun_categoria")
-    List<Object[]> horaConMasHechosDeCategoria(@Param("categoria") String categoria);
+    List<Object[]> horaConMasHechosDeCategoria();
 
     @Query(value=" SELECT h.hechoDenunciado, COUNT(h) FROM org.example.agregador.models.entities.Hecho h GROUP BY h.hechoDenunciado")
     List<Object[]> hechosDenunciados();
