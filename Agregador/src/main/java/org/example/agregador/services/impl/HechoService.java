@@ -11,6 +11,8 @@ import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.IUbicacionRepository;
+import org.example.agregador.schedulers.estadisticas.entidades.EstadisticaCalculada;
+import org.example.agregador.schedulers.estadisticas.entidades.TipoDeCampo;
 import org.example.agregador.services.IHechoService;
 import org.example.agregador.services.IUbicacionService;
 import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
@@ -19,9 +21,11 @@ import org.example.utils.ErrorHandler.gloabalExceptions.UnauthorizedException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Import(ModelMapperConfig.class)
@@ -140,7 +144,12 @@ public class HechoService implements IHechoService {
         hechoRepository.delete(hecho);
     }
 
+    @Cacheable("hechosParaMapa")
     public List<HechoMapaDTO> getHechosMapa(){
+        List<Object[]> results = hechoRepository.getHechosMapa();
 
+        return results.stream()
+                .map(r -> new HechoMapaDTO((String) r[0], (String) r[1], (Long) r[3], (Long) r[4]))
+                .collect(Collectors.toList());
     }
 }
