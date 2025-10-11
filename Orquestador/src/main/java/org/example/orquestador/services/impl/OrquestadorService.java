@@ -1,9 +1,6 @@
 package org.example.orquestador.services.impl;
 
-import org.example.orquestador.models.dto.CambioDeEstadoDTO;
-import org.example.orquestador.models.dto.ColeccionDTO;
-import org.example.orquestador.models.dto.HechoDTO;
-import org.example.orquestador.models.dto.SolicitudtDTO;
+import org.example.orquestador.models.dto.*;
 import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
@@ -62,6 +59,11 @@ public class OrquestadorService implements IOrquestadorService {
         return webClientAgr.get().uri(uriBuilder -> uriBuilder
                 .path("/hechos/{hechoId}")
                 .build(hechoId)).retrieve().bodyToMono(HechoDTO.class).block();
+    }
+
+    @Override
+    public List<HechoMapaDTO> obtenerHechosMapa() {
+        return webClientAgr.get().uri("/hechosMapa").retrieve().bodyToFlux(HechoMapaDTO.class).collectList().block();
     }
 
     @Override

@@ -1,6 +1,7 @@
 package org.example.agregador.controllers;
 
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
+import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 
 import org.example.agregador.services.IHechoService;
@@ -47,5 +48,10 @@ public class HechoController {
     @DeleteMapping("/{id}")
     public void eliminarHecho(@PathVariable UUID id) {
         hechoService.eliminarHecho(id);
+    }
+
+    @GetMapping("/hechosMapa")
+    public List<HechoMapaDTO> getHechosMapa(){
+        return hechoService.getHechosMapa();
     }
 }

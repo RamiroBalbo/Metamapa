@@ -23,6 +23,10 @@ import java.util.stream.Collectors;
 public class GeneradorDeEstadisticaService {
     @Autowired
     private EntityManager entityManager;
+    @Autowired
+    private IHechoRepository hechoRepository;
+    @Autowired
+    private IColeccionesRepository coleccionesRepository;
 
     @Scheduled(cron = "0 0 0 * * *")
     public void generarEstadisticas() {
@@ -56,8 +60,7 @@ public class GeneradorDeEstadisticaService {
 
 
     private List<EstadisticaCalculada> categoriaConMasHechos (){
-        StoredProcedureQuery query = entityManager.createStoredProcedureQuery("categoria_con_mas_hechos");
-        List<Object[]> results = query.getResultList();
+        List<Object[]> results = hechoRepository.categoriaConMasHechos();
 
         return results.stream()
                 .map(r -> new EstadisticaCalculada((String) r[0], ((Number) r[1]).longValue(), TipoDeCampo.EstadisticaNumerica))
@@ -66,18 +69,16 @@ public class GeneradorDeEstadisticaService {
 
 
     private List<EstadisticaCalculada> provinciaMasOcurrenteEnCadaColeccion (){
-        StoredProcedureQuery query = entityManager.createStoredProcedureQuery("mayor_provincia_por_coleccion");
-        List<Object[]> results = query.getResultList();
+        List<Object[]> results = coleccionesRepository.contarHechosPorProvincia();
 
         return results.stream()
                 .map(r -> new EstadisticaCalculada((String) r[0], ((String) r[1]), TipoDeCampo.EstadisticaString))
                 .collect(Collectors.toList());
-    } //PRIMERO LLEGA EL TITULO DE LA COLECCION, DESPUES LA CATEGORIA.
+    } //PRIMERO LLEGA EL TITULO DE LA COLECCION, DESPUES LA PROVINCIA.
 
 
     private List<EstadisticaCalculada> mayorCategoriaPorProvincia(){
-        StoredProcedureQuery query = entityManager.createStoredProcedureQuery("mayor_categoria_por_provincia");
-        List<Object[]> results = query.getResultList();
+        List<Object[]> results = hechoRepository.provinciaConMasHechosDeCategoria();
 
         return results.stream()
                 .map(r -> new EstadisticaCalculada((String) r[0], ((String) r[1]), TipoDeCampo.EstadisticaString))
@@ -86,8 +87,7 @@ public class GeneradorDeEstadisticaService {
 
 
     private List<EstadisticaCalculada> horaConMayorCantidadDeHechosSegunCategoria(){
-        StoredProcedureQuery query = entityManager.createStoredProcedureQuery("hora_con_mayor_cantidad_de_hechos_segun_categoria");
-        List<Object[]> results = query.getResultList();
+        List<Object[]> results = hechoRepository.horaConMasHechosDeCategoria();
 
         return results.stream()
                 .map(r -> new EstadisticaCalculada((String) r[0], ((Number) r[1]).longValue(), TipoDeCampo.EstadisticaNumerica))

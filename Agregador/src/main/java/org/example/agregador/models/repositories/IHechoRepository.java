@@ -1,10 +1,12 @@
 package org.example.agregador.models.repositories;
 
+import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.entities.CambioDeEstadoDeSolicitud;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.query.Procedure;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -15,17 +17,15 @@ import java.util.UUID;
 public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
     List<Hecho> findByCategoria(Categoria oldCategoria);
 
-    @Query(value="SELECT h.categoria.nombre, COUNT(h) FROM org.example.agregador.models.entities.Hecho h GROUP BY h.categoria.nombre")
+    @Procedure("categoria_con_mas_hechos")
     List<Object[]> categoriaConMasHechos();
 
 
-    @Query(value="SELECT u.provincia, COUNT(h) FROM org.example.agregador.models.entities.Hecho h " + //revisar
-            "JOIN h.ubicacion u WHERE h.categoria.nombre =:categoria GROUP BY u.provincia")
-    List<Object[]> provinciaConMasHechosDeCategoria(@Param("categoria") String categoria);
+    @Procedure("mayor_categoria_por_provincia")
+    List<Object[]> provinciaConMasHechosDeCategoria();
 
-    @Query(value="SELECT EXTRACT(HOUR FROM h.fechaDelAcontecimiento) as hora, COUNT(*) FROM Hecho h JOIN categoria c " +
-            "ON h.categoria_id=c.id WHERE c.nombre =:categoria GROUP BY hora",nativeQuery = true)
-    List<Object[]> horaConMasHechosDeCategoria(@Param("categoria") String categoria);
+    @Procedure("hora_con_mayor_cantidad_de_hechos_segun_categoria")
+    List<Object[]> horaConMasHechosDeCategoria();
 
     @Query(value=" SELECT h.hechoDenunciado, COUNT(h) FROM org.example.agregador.models.entities.Hecho h GROUP BY h.hechoDenunciado")
     List<Object[]> hechosDenunciados();
@@ -39,4 +39,7 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
     List<Hecho> buscarPorTexto(@Param("texto") String texto);
 
     boolean existsByTitulo(String titulo);
+
+    @Procedure("hechos_para_mapa")
+    List<Object[]> getHechosMapa();
 }

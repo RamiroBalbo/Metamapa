@@ -1,9 +1,6 @@
 package org.example.orquestador.services;
 
-import org.example.orquestador.models.dto.CambioDeEstadoDTO;
-import org.example.orquestador.models.dto.ColeccionDTO;
-import org.example.orquestador.models.dto.HechoDTO;
-import org.example.orquestador.models.dto.SolicitudtDTO;
+import org.example.orquestador.models.dto.*;
 import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
@@ -19,6 +16,7 @@ public interface IOrquestadorService {
     List<ColeccionDTO> obtenerColeccionesFiltradas();
     List<HechoDTO> modoNavegacion(UUID coleccionId, TipoConsenso tipoConsenso);
     HechoDTO obtenerHecho(UUID hechoId);
+    List<HechoMapaDTO> obtenerHechosMapa();
 
     HechoDTO subirHecho(String contribuyente,HechoDTO hechoDTO);
     HechoDTO editarHecho(UUID hechoId,HechoDTO hechoDTO);
