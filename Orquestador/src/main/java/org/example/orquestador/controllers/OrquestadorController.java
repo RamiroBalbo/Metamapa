@@ -109,10 +109,11 @@ public class OrquestadorController {
     //TODO: Configurar los algoritmos
 
     @PutMapping("/api/importar-fuente")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('IMPORTAR_ARCHIVO')")
     public void importarFuente(
             @RequestParam("archivo") MultipartFile archivo,
             @RequestParam("formato") FormatoArchivo formato
-    ) throws IOException { // Lo puse por intellij, ni idea
+    ) throws IOException { // TODO: Rev, lo puse por intellij, ni idea
         orquestadorService.importarFuente(archivo, formato);
     }
 

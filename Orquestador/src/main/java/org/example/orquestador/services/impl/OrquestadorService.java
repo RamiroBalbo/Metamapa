@@ -30,9 +30,9 @@ public class OrquestadorService implements IOrquestadorService {
     private final UsuarioRepository usuarioRepository;
 
     public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, UsuarioRepository usuarioRepository) {
-        this.webClientAgr = webClientAgr.baseUrl("poner url").build(); // TODO: poner el mockeo
-        this.webClientDin = webClientDin.baseUrl("poner url").build();
-        this.webClientEst = webClientEst.baseUrl("poner url").build();
+        this.webClientAgr = webClientAgr.baseUrl("http://localhost:8080").build(); // TODO: poner el mockeo
+        this.webClientDin = webClientDin.baseUrl("http://localhost:8083").build();
+        this.webClientEst = webClientEst.baseUrl("http://localhost:8081").build();
         this.usuarioRepository = usuarioRepository;
     }
 

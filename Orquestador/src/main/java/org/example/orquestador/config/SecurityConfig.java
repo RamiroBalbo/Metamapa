@@ -30,7 +30,8 @@ public class SecurityConfig {
 
                     auth.requestMatchers("/api/hechos","/api/hechos/{hechoId}","/api/hechos/solicitud/{hechoId}").hasAnyRole("ADMINISTRADOR","CONTRIBUYENTE");
 
-                    auth.requestMatchers("/api/colecciones","/api/colecciones/solicitudes","/api/colecciones/{coleccionId}").hasRole("ADMINISTRADOR");
+                    auth.requestMatchers("/api/colecciones","/api/colecciones/solicitudes",
+                            "/api/colecciones/{coleccionId}","/api/importar-fuente").hasRole("ADMINISTRADOR");
 
                     auth.anyRequest().authenticated();
                 }).
