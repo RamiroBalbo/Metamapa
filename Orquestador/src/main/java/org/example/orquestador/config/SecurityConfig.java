@@ -26,7 +26,7 @@ public class SecurityConfig {
                     auth.requestMatchers("/api/auth","/api/auth/refresh","api/colecciones/filtradas"
                             ,"/api/colecciones/navegacion").permitAll();// Sin autenticacion requerida
 
-                    auth.requestMatchers(HttpMethod.GET, "/api/colecciones","/api/hechos/{hechoId}").permitAll(); // especificamente para el get
+                    auth.requestMatchers(HttpMethod.GET,"/api/hechosMapa", "/api/colecciones","/api/hechos/{hechoId}").permitAll(); // especificamente para el get
 
                     auth.requestMatchers("/api/hechos","/api/hechos/{hechoId}","/api/hechos/solicitud/{hechoId}").hasAnyRole("ADMINISTRADOR","CONTRIBUYENTE");
 

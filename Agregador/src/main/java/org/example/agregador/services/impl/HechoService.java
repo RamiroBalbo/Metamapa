@@ -21,8 +21,10 @@ import org.example.utils.ErrorHandler.gloabalExceptions.UnauthorizedException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -151,5 +153,12 @@ public class HechoService implements IHechoService {
         return results.stream()
                 .map(r -> new HechoMapaDTO((String) r[0], (String) r[1], (Long) r[3], (Long) r[4]))
                 .collect(Collectors.toList());
+    }
+
+    //ESTO BORRA EL CACHE (EXPLICO POR LAS DUDAS)
+    @Scheduled(fixedRate = 30 * 60 * 1000)
+    @CacheEvict(value = "hechosParaMapa", allEntries = true)
+    public void limpiarCacheHechosMapa() {
+        System.out.println("Borrado programado del cache 'hechosParaMapa'...");
     }
 }
