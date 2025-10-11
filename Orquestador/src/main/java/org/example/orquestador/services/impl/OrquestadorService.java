@@ -9,7 +9,7 @@ import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.IOrquestadorService;
-import org.example.orquestador.utils.MultipartInputStreamFileResource;
+import org.example.orquestador.utils.MultipartFileResource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
@@ -125,7 +125,7 @@ public class OrquestadorService implements IOrquestadorService {
     @Override
     public void importarFuente(MultipartFile archivo, FormatoArchivo formato) throws IOException {
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-        body.add("archivo", new MultipartInputStreamFileResource(archivo));
+        body.add("archivo", new MultipartFileResource(archivo));
         body.add("formato", formato.name());
 
         webClientEst.put()

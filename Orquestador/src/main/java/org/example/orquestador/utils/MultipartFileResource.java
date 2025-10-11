@@ -5,11 +5,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
-public class MultipartInputStreamFileResource extends InputStreamResource {
+public class MultipartFileResource extends InputStreamResource {
 
     private final String filename;
 
-    public MultipartInputStreamFileResource(MultipartFile multipartFile) throws IOException {
+    public MultipartFileResource(MultipartFile multipartFile) throws IOException {
         super(multipartFile.getInputStream());
         this.filename = multipartFile.getOriginalFilename();
     }
