@@ -139,6 +139,7 @@ public class OrquestadorService implements IOrquestadorService {
     public ResponseEntity<Void> configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo) {
         webClientAgr.put()
                 .uri(uriBuilder -> uriBuilder.path("/colecciones/algoritmo").build(coleccionId))
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(BodyInserters.fromFormData("tipoAlgoritmo", algoritmo.name()))
                 .retrieve()
                 .toBodilessEntity()

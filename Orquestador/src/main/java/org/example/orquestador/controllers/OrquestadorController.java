@@ -118,7 +118,7 @@ public class OrquestadorController {
         return orquestadorService.configurarAlgoritmo(coleccionId,tipoAlgoritmo);
     }
 
-    @PutMapping("/api/importar-fuente")
+    @PutMapping("/api/fuente")
     @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('IMPORTAR_ARCHIVO')")
     public void importarFuente(
             @RequestParam("archivo") MultipartFile archivo,
