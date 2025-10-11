@@ -15,6 +15,7 @@ import org.example.agregador.strategies.AlgoritmoAbsoluto;
 import org.example.agregador.strategies.AlgoritmoMayoriaSimple;
 import org.example.agregador.strategies.AlgoritmoMultiplesMenciones;
 import org.example.agregador.strategies.IAlgoritmoConsenso;
+import org.example.agregador.utils.AlgoritmoInputFactory;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
@@ -196,14 +197,15 @@ public class ColeccionService implements IColeccionService {
 
 
     @Override
-    public ColeccionOutputDTO configurarAlgoritmoConsenso(UUID coleccionId, IAlgoritmoConsenso algoritmoConsenso){
+    public ColeccionOutputDTO configurarAlgoritmoConsenso(UUID coleccionId, AlgoritmoDeConsenso algoritmo){
         Coleccion coleccion = coleccionRepository.findById(coleccionId).
                 orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
 
-        coleccion.setUnAlgoritmo(algoritmoConsenso);
+        IAlgoritmoConsenso algoritmoCons = AlgoritmoInputFactory.obtenerAlgoritmo(algoritmo);
+        coleccion.setUnAlgoritmo(algoritmoCons);
 
         return modelMapper.map(coleccion,ColeccionOutputDTO.class);
-    }
+    } // TODO: Revisar, creo que ahi va
 
     public List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).

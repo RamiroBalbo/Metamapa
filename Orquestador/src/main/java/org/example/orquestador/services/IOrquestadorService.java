@@ -6,6 +6,8 @@ import org.example.orquestador.models.dto.HechoDTO;
 import org.example.orquestador.models.dto.SolicitudtDTO;
 import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
+import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -29,5 +31,6 @@ public interface IOrquestadorService {
     void realizarCambioSobreEstado(CambioDeEstadoDTO cambio);
 
     void importarFuente(MultipartFile archivo, FormatoArchivo formato) throws IOException;
+    ResponseEntity<Void> configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo);
 }
 

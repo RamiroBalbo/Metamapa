@@ -2,6 +2,7 @@ package org.example.agregador.controllers;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.consenso.TipoConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioDTO;
@@ -128,7 +129,7 @@ public class ColeccionController {
     }
 
     @PutMapping("/{coleccionId}/algortimo")
-    public ColeccionOutputDTO configurarAlgoritmoConsenso(@PathVariable UUID coleccionId, @RequestParam IAlgoritmoConsenso algoritmo){
+    public ColeccionOutputDTO configurarAlgoritmoConsenso(@PathVariable UUID coleccionId, @RequestParam AlgoritmoDeConsenso algoritmo){
         return coleccionService.configurarAlgoritmoConsenso(coleccionId,algoritmo);
     }
 }

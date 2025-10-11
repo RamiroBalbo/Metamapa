@@ -7,10 +7,12 @@ import org.example.orquestador.models.dto.SolicitudtDTO;
 import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
+import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
 import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.IOrquestadorService;
 import org.example.orquestador.utils.MultipartFileResource;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -111,12 +113,6 @@ public class OrquestadorService implements IOrquestadorService {
                         .build(coleccionId)).retrieve().bodyToMono(Void.class).block();
     }
 
-    /* TODO: Resolver lo de los temas de algoritmos, porque es strategy del otro lado
-
-    @Override
-    public ColeccionDTO configurarAlgoritmoConsenso(UUID coleccionId, )
-    */
-
     @Override
     public void realizarCambioSobreEstado(CambioDeEstadoDTO cambio){
         webClientAgr.post().uri("/estadoSolicitud").bodyValue(cambio).retrieve().bodyToMono(Void.class).block();
@@ -130,13 +126,24 @@ public class OrquestadorService implements IOrquestadorService {
 
         webClientEst.put()
                 .uri("/fuenteEstatica")
-                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .contentType(MediaType.MULTIPART_FORM_DATA) //TODO: No lo termino de entender, revisar
                 .body(BodyInserters.fromMultipartData(body))
                 .retrieve()
                 .toBodilessEntity()
                 .block();
     }
 
+    @Override
+    public ResponseEntity<Void> configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo) {
+        webClientAgr.put()
+                .uri(uriBuilder -> uriBuilder.path("/colecciones/algoritmo").build(coleccionId))
+                .body(BodyInserters.fromFormData("tipoAlgoritmo", algoritmo.name()))
+                .retrieve()
+                .toBodilessEntity()
+                .block();
+
+        return ResponseEntity.ok().build();
+    }
 }
 
 

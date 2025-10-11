@@ -6,10 +6,12 @@ import org.example.orquestador.models.dto.HechoDTO;
 import org.example.orquestador.models.dto.SolicitudtDTO;
 import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
+import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
 import org.example.orquestador.services.IOrquestadorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -106,7 +108,13 @@ public class OrquestadorController {
         orquestadorService.realizarCambioSobreEstado(cambio);
     }
 
-    //TODO: Configurar los algoritmos
+    @PutMapping("/{coleccionId}/algoritmo")
+    public ResponseEntity<Void> configurarAlgoritmo(
+            @PathVariable UUID coleccionId,
+            @RequestParam AlgoritmoDeConsenso tipoAlgoritmo
+    ) {
+        return orquestadorService.configurarAlgoritmo(coleccionId,tipoAlgoritmo);
+    }
 
     @PutMapping("/api/importar-fuente")
     @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('IMPORTAR_ARCHIVO')")

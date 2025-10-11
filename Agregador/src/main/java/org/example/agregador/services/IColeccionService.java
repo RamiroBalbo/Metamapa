@@ -1,5 +1,6 @@
 package org.example.agregador.services;
 
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
@@ -24,7 +25,7 @@ public interface IColeccionService {
     void update(UUID coleccionId, ColeccionInputDTO dto);
     void deleteColeccionById(UUID id);
 
-    ColeccionOutputDTO configurarAlgoritmoConsenso(UUID coleccionId, IAlgoritmoConsenso algoritmo);
+    ColeccionOutputDTO configurarAlgoritmoConsenso(UUID coleccionId, AlgoritmoDeConsenso algoritmo);
 
     List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId);
     List<HechoOutputDTO> navegacionCurada(UUID coleccionId);
