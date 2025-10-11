@@ -1,9 +1,6 @@
 package org.example.orquestador.controllers;
 
-import org.example.orquestador.models.dto.CambioDeEstadoDTO;
-import org.example.orquestador.models.dto.ColeccionDTO;
-import org.example.orquestador.models.dto.HechoDTO;
-import org.example.orquestador.models.dto.SolicitudtDTO;
+import org.example.orquestador.models.dto.*;
 import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
@@ -55,6 +52,11 @@ public class OrquestadorController {
     @GetMapping("/hechos/{hechoId}")
     public HechoDTO obtenerHecho(@PathVariable UUID hechoId){
         return orquestadorService.obtenerHecho(hechoId);
+    }
+
+    @GetMapping("/hechosMapa")
+    public List<HechoMapaDTO> obtenerHechosMapa(){
+        return orquestadorService.obtenerHechosMapa();
     }
 
     //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----

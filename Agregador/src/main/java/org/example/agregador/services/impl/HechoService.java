@@ -2,6 +2,7 @@ package org.example.agregador.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
+import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Coleccion;
@@ -137,5 +138,9 @@ public class HechoService implements IHechoService {
             coleccionRepository.save(coleccion);
         });
         hechoRepository.delete(hecho);
+    }
+
+    public List<HechoMapaDTO> getHechosMapa(){
+
     }
 }

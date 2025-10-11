@@ -1,6 +1,7 @@
 package org.example.agregador.services;
 
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
+import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import java.util.List;
 import java.util.UUID;
@@ -16,4 +17,5 @@ public interface IHechoService {
 
     void eliminarHecho(UUID id);
 
+    List<HechoMapaDTO> getHechosMapa();
 }

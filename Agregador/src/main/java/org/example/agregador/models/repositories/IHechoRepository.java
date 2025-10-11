@@ -1,5 +1,6 @@
 package org.example.agregador.models.repositories;
 
+import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.entities.CambioDeEstadoDeSolicitud;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
@@ -39,4 +40,7 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
     List<Hecho> buscarPorTexto(@Param("texto") String texto);
 
     boolean existsByTitulo(String titulo);
+
+    //List<HechoMapaDTO> getHechosMapa(){
+    //}
 }
