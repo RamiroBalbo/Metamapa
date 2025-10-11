@@ -3,6 +3,7 @@ package org.example.orquestador.controllers;
 import lombok.RequiredArgsConstructor;
 import org.example.orquestador.models.dto.AuthResponseDTO;
 import org.example.orquestador.exceptions.NotFoundException;
+import org.example.orquestador.models.dto.RegistroDTO;
 import org.example.orquestador.services.ILoginService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,5 +52,10 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }
+    }
+
+    @PostMapping("/registro")
+    public ResponseEntity<String> registroApi(@RequestBody RegistroDTO registroDTO){
+        return loginService.registroApi(registroDTO);
     }
 }
