@@ -16,8 +16,13 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
+
 import java.io.IOException;
+import java.time.ZonedDateTime;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -42,10 +47,29 @@ public class OrquestadorService implements IOrquestadorService {
     public List<ColeccionDTO> obtenerColeccionesDisponibles() {
         return (List<ColeccionDTO>) webClientAgr.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class);//revisar
     }
-
     @Override
-    public List<ColeccionDTO> obtenerColeccionesFiltradas() {
-        return List.of(); // revisar
+    public List<HechoDTO> obtenerColeccionesFiltradas(UUID coleccionId,
+                                                      String titulo,
+                                                      String origen,
+                                                      String categoria,
+                                                      String etiqueta,
+                                                      ZonedDateTime fechaInicio,
+                                                      ZonedDateTime fechaFin) {
+
+        return webClientEst.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/agregador/{coleccionId}/navegacionFiltrada")
+                        .queryParamIfPresent("titulo", Optional.ofNullable(titulo))
+                        .queryParamIfPresent("origen", Optional.ofNullable(origen))
+                        .queryParamIfPresent("categoria", Optional.ofNullable(categoria))
+                        .queryParamIfPresent("etiqueta", Optional.ofNullable(etiqueta))
+                        .queryParamIfPresent("fechaDeInicioDelAcontecimiento", Optional.ofNullable(fechaInicio))
+                        .queryParamIfPresent("fechaDeFinDelAcontecimiento", Optional.ofNullable(fechaFin))
+                        .build(coleccionId))
+                .retrieve()
+                .bodyToFlux(HechoDTO.class)
+                .collectList()
+                .block();
     }
 
     @Override

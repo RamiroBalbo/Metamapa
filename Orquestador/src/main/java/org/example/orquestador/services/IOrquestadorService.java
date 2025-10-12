@@ -8,12 +8,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 
 public interface IOrquestadorService {
     List<ColeccionDTO> obtenerColeccionesDisponibles();
-    List<ColeccionDTO> obtenerColeccionesFiltradas();
+    List<HechoDTO> obtenerColeccionesFiltradas(UUID coleccionId,
+                                                   String titulo,
+                                                   String origen,
+                                                   String categoria,
+                                                   String etiqueta,
+                                                   ZonedDateTime fechaInicio,
+                                                   ZonedDateTime fechaFin);
     List<HechoDTO> modoNavegacion(UUID coleccionId, TipoConsenso tipoConsenso);
     HechoDTO obtenerHecho(UUID hechoId);
     List<HechoMapaDTO> obtenerHechosMapa();

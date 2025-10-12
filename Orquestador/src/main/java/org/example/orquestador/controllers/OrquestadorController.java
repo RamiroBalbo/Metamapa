@@ -8,12 +8,14 @@ import org.example.orquestador.services.IOrquestadorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -39,9 +41,18 @@ public class OrquestadorController {
         return orquestadorService.obtenerColeccionesDisponibles();
     }
 
-    @GetMapping("/colecciones/filtradas") // TODO: faltan los parametros
-    public List<ColeccionDTO> obtenerColeccionesFiltradas(){
-        return orquestadorService.obtenerColeccionesFiltradas();
+    @GetMapping("/colecciones/filtradas")
+    public List<HechoDTO> obtenerColeccionesFiltradas(
+        @RequestParam UUID coleccionId,
+        @RequestParam(required = false) String titulo,
+        @RequestParam(required = false) String origen,
+        @RequestParam(required = false) String categoria,
+        @RequestParam(required = false) String etiqueta,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeInicioDelAcontecimiento,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento) {
+
+        return orquestadorService.obtenerColeccionesFiltradas(
+            coleccionId, titulo, origen, categoria, etiqueta, fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento);
     }
 
     @GetMapping("/colecciones/{coleccionId}/navegacion")
