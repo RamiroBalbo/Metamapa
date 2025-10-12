@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+import static org.example.orquestador.models.entities.Usuario.Rol.CONTRIBUYENTE;
+
 @Service
 public class LoginService implements ILoginService {
 
@@ -41,7 +43,7 @@ public class LoginService implements ILoginService {
 
     @Override
     public String generarAccessToken(String username) {
-        return JwtUtil.generarToken(username);
+        return JwtUtil.generarAccessToken(username);
     }
 
     @Override
@@ -50,8 +52,22 @@ public class LoginService implements ILoginService {
     }
 
     @Override
-    public ResponseEntity<String> registroApi(RegistroDTO registroDTO){
-        //validacion del registro //TODO: Hacer
-        return null;
+    public ResponseEntity<String> registroApi(RegistroDTO registroDTO) {
+        if (usuariosRepository.existsByUsername(registroDTO.getUsername())) {
+            throw new RuntimeException("Usuario ya registrado");
+        }
+
+        String passwordCodificada = bCryptPasswordEncoder.encode(registroDTO.getContrasenia());
+
+        Usuario nuevoUsuario = new Usuario();
+        nuevoUsuario.setUsername(registroDTO.getUsername());
+        nuevoUsuario.setPassword(passwordCodificada);
+        nuevoUsuario.setRol(CONTRIBUYENTE);
+        usuariosRepository.save(nuevoUsuario);
+
+        String token = JwtUtil.generarAccessToken(nuevoUsuario.getUsername());
+
+        return ResponseEntity.ok(token);
     }
+
 }

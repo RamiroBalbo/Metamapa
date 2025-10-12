@@ -15,7 +15,7 @@ public class JwtUtil {
     private static final long ACCESS_TOKEN_VALIDITY = 15*60*1000; //Ver, esto es 15 min
     private static final long REFRESH_TOKEN_VALIDITY = 7*24*60*60*1000; // 7 dias
 
-    public static String generarToken(String username){
+    public static String generarAccessToken(String username){
         return Jwts.builder().
                 setSubject(username).
                 setIssuer("Metamapa").

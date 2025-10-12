@@ -1,10 +1,15 @@
 package org.example.orquestador.controllers;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
 import org.example.orquestador.models.dto.AuthResponseDTO;
 import org.example.orquestador.exceptions.NotFoundException;
+import org.example.orquestador.models.dto.RefreshRequest;
 import org.example.orquestador.models.dto.RegistroDTO;
+import org.example.orquestador.models.dto.TokenResponse;
 import org.example.orquestador.services.ILoginService;
+import org.example.orquestador.utils.JwtUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -13,7 +18,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.util.Map;
 
 @RestController
@@ -50,6 +54,27 @@ public class AuthController {
         }catch(NotFoundException e){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<TokenResponse> refreshApi(@RequestBody RefreshRequest request){
+        try{
+            String username = JwtUtil.validarToken(request.getRefreshToken());
+
+            //Validar que el token sea de tipo refresh
+            Claims claims = Jwts.parserBuilder().
+                    setSigningKey(JwtUtil.getKey()).build().parseClaimsJws(request.getRefreshToken()).getBody();
+
+            if(!"refresh".equals(claims.get("type"))){
+                return ResponseEntity.badRequest().build();
+            }
+
+            String newAccessToken = JwtUtil.generarAccessToken(username);
+            TokenResponse response = new TokenResponse(newAccessToken, request.getRefreshToken());
+            return ResponseEntity.ok(response);
+        }catch(Exception e){
             return ResponseEntity.badRequest().build();
         }
     }
