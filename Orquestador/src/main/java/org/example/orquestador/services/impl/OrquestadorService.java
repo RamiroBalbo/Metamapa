@@ -162,13 +162,14 @@ public class OrquestadorService implements IOrquestadorService {
     @Override
     public ResponseEntity<Void> configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo) {
         webClientAgr.put()
-                .uri(uriBuilder -> uriBuilder.path("/colecciones/algoritmo").build(coleccionId))
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .body(BodyInserters.fromFormData("tipoAlgoritmo", algoritmo.name()))
+                .uri(uriBuilder -> uriBuilder
+                        .path("/colecciones/{id}/algoritmo")
+                        .queryParam("tipoAlgoritmo", algoritmo.name())
+                        .build(coleccionId))
                 .retrieve()
                 .toBodilessEntity()
                 .block();
-
+    
         return ResponseEntity.ok().build();
     }
 }
