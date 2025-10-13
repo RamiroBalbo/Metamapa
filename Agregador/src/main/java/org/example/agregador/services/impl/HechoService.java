@@ -151,7 +151,7 @@ public class HechoService implements IHechoService {
         List<Object[]> results = hechoRepository.getHechosMapa();
 
         return results.stream()
-                .map(r -> new HechoMapaDTO((String) r[0], (String) r[1], (Long) r[3], (Long) r[4]))
+                .map(r -> new HechoMapaDTO((String) r[0], (UUID) r[1], (Long) r[3], (Long) r[4]))
                 .collect(Collectors.toList());
     }
 
