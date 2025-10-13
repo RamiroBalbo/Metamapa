@@ -122,7 +122,7 @@ public class OrquestadorController {
     }
 
     @PutMapping("/{coleccionId}/algoritmo")
-    public ResponseEntity<Void> configurarAlgoritmo(
+    public ColeccionDTO configurarAlgoritmo(
             @PathVariable UUID coleccionId,
             @RequestParam AlgoritmoDeConsenso tipoAlgoritmo
     ) {

@@ -36,6 +36,6 @@ public interface IOrquestadorService {
     void realizarCambioSobreEstado(CambioDeEstadoDTO cambio);
 
     void importarFuente(MultipartFile archivo, FormatoArchivo formato) throws IOException;
-    ResponseEntity<Void> configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo);
+    ColeccionDTO configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo);
 }
 
