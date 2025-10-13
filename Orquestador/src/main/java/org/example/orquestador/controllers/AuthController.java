@@ -96,7 +96,7 @@ public class AuthController {
             return ResponseEntity.ok(response);
 
         } catch (UsuarioAlreadyExistsException e){
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
         } catch (Exception e) {
             logger.error("Error inesperado al registrar el usuario {}", registroDTO.getUsername(), e);
             return ResponseEntity.internalServerError().build();
