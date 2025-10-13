@@ -128,7 +128,7 @@ public class ColeccionController {
         return coleccionService.navegacionFiltrada(coleccionId, filtros);
     }
 
-    @PutMapping("/{coleccionId}/algortimo")
+    @PutMapping("/{coleccionId}/algoritmo")
     public ColeccionOutputDTO configurarAlgoritmoConsenso(@PathVariable UUID coleccionId, @RequestParam AlgoritmoDeConsenso algoritmo){
         return coleccionService.configurarAlgoritmoConsenso(coleccionId,algoritmo);
     }
