@@ -1,6 +1,7 @@
 package org.example.orquestador.services.impl;
 
 import org.example.orquestador.exceptions.NotFoundException;
+import org.example.orquestador.exceptions.UsuarioAlreadyExistsException;
 import org.example.orquestador.models.dto.RegistroDTO;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.repositories.UsuarioRepository;
@@ -52,9 +53,9 @@ public class LoginService implements ILoginService {
     }
 
     @Override
-    public ResponseEntity<String> registroApi(RegistroDTO registroDTO) {
+    public void registroApi(RegistroDTO registroDTO) throws UsuarioAlreadyExistsException{
         if (usuariosRepository.existsByUsername(registroDTO.getUsername())) {
-            throw new RuntimeException("Usuario ya registrado");
+            throw new UsuarioAlreadyExistsException(registroDTO.getUsername());
         }
 
         String passwordCodificada = bCryptPasswordEncoder.encode(registroDTO.getContrasenia());
@@ -71,9 +72,6 @@ public class LoginService implements ILoginService {
         nuevoUsuario.setRol(CONTRIBUYENTE);
         usuariosRepository.save(nuevoUsuario);
 
-        String token = JwtUtil.generarAccessToken(nuevoUsuario.getUsername());
-
-        return ResponseEntity.ok(token);
     }
 
 }

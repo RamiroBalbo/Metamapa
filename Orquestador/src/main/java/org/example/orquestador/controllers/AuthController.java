@@ -3,6 +3,7 @@ package org.example.orquestador.controllers;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
+import org.example.orquestador.exceptions.UsuarioAlreadyExistsException;
 import org.example.orquestador.models.dto.AuthResponseDTO;
 import org.example.orquestador.exceptions.NotFoundException;
 import org.example.orquestador.models.dto.RefreshRequest;
@@ -80,7 +81,27 @@ public class AuthController {
     }
 
     @PostMapping("/registro")
-    public ResponseEntity<String> registroApi(@RequestBody RegistroDTO registroDTO){
-        return loginService.registroApi(registroDTO);
+    public ResponseEntity<AuthResponseDTO> registroApi(@RequestBody RegistroDTO registroDTO){
+
+        try {
+            loginService.registroApi(registroDTO);
+
+            String accessToken = loginService.generarAccessToken(registroDTO.getUsername());
+            String refreshToken = loginService.generarRefreshToken(registroDTO.getUsername());
+
+            AuthResponseDTO response = AuthResponseDTO.builder().accessToken(accessToken).refreshToken(refreshToken).build();
+
+            logger.info("El usuario {} esta registrado. El token generado es: {}", registroDTO.getUsername(), accessToken);
+
+            return ResponseEntity.ok(response);
+
+        } catch (UsuarioAlreadyExistsException e){
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        } catch (Exception e) {
+            logger.error("Error inesperado al registrar el usuario {}", registroDTO.getUsername(), e);
+            return ResponseEntity.internalServerError().build();
+        }
+
+
     }
 }

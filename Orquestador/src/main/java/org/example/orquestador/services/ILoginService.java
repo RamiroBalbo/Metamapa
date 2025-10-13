@@ -8,5 +8,5 @@ public interface ILoginService {
     Usuario autenticarUsuario(String username, String password);
     String generarAccessToken(String username);
     String generarRefreshToken(String username);
-    ResponseEntity<String> registroApi(RegistroDTO registroDTO); //registro dto falta
+    void registroApi(RegistroDTO registroDTO); //registro dto falta
 }
