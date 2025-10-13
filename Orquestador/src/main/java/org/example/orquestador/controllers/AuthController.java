@@ -74,6 +74,9 @@ public class AuthController {
 
             String newAccessToken = JwtUtil.generarAccessToken(username);
             TokenResponse response = new TokenResponse(newAccessToken, request.getRefreshToken());
+
+            logger.info("El usuario {} esta registrado y logueado. El token generado es: {}", username, newAccessToken);
+
             return ResponseEntity.ok(response);
         }catch(Exception e){
             return ResponseEntity.badRequest().build();
