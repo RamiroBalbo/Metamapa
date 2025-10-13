@@ -98,14 +98,14 @@ public class OrquestadorController {
 
 
     @PostMapping("/colecciones")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('SUBIR_HECHO')") // capaz no hace falta el permiso
-    public ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO){ // contribuyente registrado u anonimo y admin
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('SUBIR_HECHO')") // capaz no hace falta el permiso
+    public ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO){
         return orquestadorService.subirColeccion(coleccionDTO);
     }
 
     @PostMapping("/colecciones/{coleccionId}")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE', 'ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
-    public ColeccionDTO editarColeccion(@PathVariable UUID coleccionId,@RequestParam UUID personaId,@RequestParam ColeccionDTO coleccionDTO){ // SOlo contribuyente registrado y admin
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
+    public ColeccionDTO editarColeccion(@PathVariable UUID coleccionId,@RequestParam UUID personaId,@RequestParam ColeccionDTO coleccionDTO){
         return orquestadorService.editarColeccion(coleccionId,personaId,coleccionDTO);
     }
 
