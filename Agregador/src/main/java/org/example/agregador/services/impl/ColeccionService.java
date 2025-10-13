@@ -203,9 +203,10 @@ public class ColeccionService implements IColeccionService {
 
         IAlgoritmoConsenso algoritmoCons = AlgoritmoInputFactory.obtenerAlgoritmo(algoritmo);
         coleccion.setUnAlgoritmo(algoritmoCons);
+        coleccionRepository.save(coleccion);
 
         return modelMapper.map(coleccion,ColeccionOutputDTO.class);
-    } // TODO: Revisar, creo que ahi va
+    }
 
     public List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
