@@ -31,7 +31,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
                 var auth = new UsernamePasswordAuthenticationToken(
                         username,
                         null,
-                        Collections.singletonList(new SimpleGrantedAuthority(usuario.getRol().toString())) // Inyectar repositorio, buscar al usuario e inyectar los roles. O si esta en el token
+                        Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().toString())) // Inyectar repositorio, buscar al usuario e inyectar los roles. O si esta en el token
                 ); // Creo que va asi
                 SecurityContextHolder.getContext().setAuthentication(auth);
             }catch(Exception e){
