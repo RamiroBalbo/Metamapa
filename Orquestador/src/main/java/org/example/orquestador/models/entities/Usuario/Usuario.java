@@ -9,25 +9,33 @@ import java.util.UUID;
 
 @Getter
 @Setter
+@Entity
+@Table(name = "usuario")
 public class Usuario {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     UUID usuarioId;
 
-    @Column(unique = true, nullable = false)
+    @Column(name = "username" ,unique = true, nullable = false)
     String username;
 
-    @Column(nullable = false)
+    @Column(name = "password", nullable = false)
     String password;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable=false)
+    @Column(name = "rol",nullable=false)
     Rol rol;
+
+    @Column()
+    String nombre;
+
+    @Column()
+    String apellido;
 
     @ElementCollection(targetClass = Permiso.class, fetch = FetchType.EAGER)
     @CollectionTable(name = "usuario_permisos", joinColumns = @JoinColumn(name = "usuario_id"))
     @Column(name = "permiso", nullable = false)
-    @Enumerated(EnumType.STRING) //TODO: revisar
+    @Enumerated(EnumType.STRING)
     Collection<Permiso> permisos;
 }

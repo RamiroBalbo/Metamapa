@@ -62,6 +62,12 @@ public class LoginService implements ILoginService {
         Usuario nuevoUsuario = new Usuario();
         nuevoUsuario.setUsername(registroDTO.getUsername());
         nuevoUsuario.setPassword(passwordCodificada);
+        if(registroDTO.getNombre()!=null){
+            nuevoUsuario.setNombre(registroDTO.getNombre());
+        }
+        if(registroDTO.getApellido()!=null){
+            nuevoUsuario.setApellido(registroDTO.getApellido());
+        }
         nuevoUsuario.setRol(CONTRIBUYENTE);
         usuariosRepository.save(nuevoUsuario);
 
