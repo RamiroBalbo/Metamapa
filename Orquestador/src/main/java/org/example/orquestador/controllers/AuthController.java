@@ -13,6 +13,7 @@ import org.example.orquestador.services.ILoginService;
 import org.example.orquestador.utils.JwtUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,7 +27,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AuthController {
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
-    private final ILoginService loginService;
+
+    @Autowired
+    private ILoginService loginService;
 
     @PostMapping
     public ResponseEntity<AuthResponseDTO> loginApi(@RequestBody Map<String, String> credentials){

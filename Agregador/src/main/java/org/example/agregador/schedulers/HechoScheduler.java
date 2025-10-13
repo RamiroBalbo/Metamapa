@@ -28,7 +28,7 @@ public class HechoScheduler {
     private IHechoService hechoService;
 
     // Actualiza HechoRepository
-    @Scheduled(cron = "0 * * * * *")
+    @Scheduled(cron = "0 0 * * * *")
     public void actualizarHechos() {
         List<Hecho> hechosTraidos = importadorDeFuentes.traerHechosDeFuentes();
         List<Hecho> hechosNuevos = new ArrayList<>();

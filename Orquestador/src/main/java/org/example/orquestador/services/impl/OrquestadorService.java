@@ -8,6 +8,7 @@ import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
 import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.IOrquestadorService;
 import org.example.orquestador.utils.MultipartFileResource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -31,7 +32,9 @@ public class OrquestadorService implements IOrquestadorService {
     private final WebClient webClientAgr;
     private final WebClient webClientDin;
     private final WebClient webClientEst;
-    private final UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
     public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, UsuarioRepository usuarioRepository) {
         this.webClientAgr = webClientAgr.baseUrl("http://localhost:8080").build();
@@ -92,7 +95,7 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public HechoDTO subirHecho(String username,HechoDTO hechoDTO){
-        Usuario usuario = usuarioRepository.findByNombreDeUsuario(username).orElseThrow(); //TODO: Revisar
+        Usuario usuario = usuarioRepository.findByUsername(username).orElseThrow(); //TODO: Revisar
         return webClientDin.post().uri(uriBuilder -> uriBuilder.path("/hechos/{contribuyenteId}").build(usuario.getUsuarioId()))
                 .bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
     }

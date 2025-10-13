@@ -8,6 +8,7 @@ import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.ILoginService;
 import org.example.orquestador.utils.JwtUtil;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,9 @@ import static org.example.orquestador.models.entities.Usuario.Rol.CONTRIBUYENTE;
 @Service
 public class LoginService implements ILoginService {
 
-    private final UsuarioRepository usuariosRepository;
+    @Autowired
+    private UsuarioRepository usuariosRepository;
+
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
 
     public LoginService(UsuarioRepository usuariosRepository){
@@ -30,7 +33,7 @@ public class LoginService implements ILoginService {
 
     @Override
     public Usuario autenticarUsuario(String username, String password) {
-        Optional<Usuario> usuarioOptional= usuariosRepository.findByNombreDeUsuario(username);
+        Optional<Usuario> usuarioOptional= usuariosRepository.findByUsername(username);
         if(usuarioOptional.isEmpty()){
             throw new NotFoundException("Usuario",username);
         }
