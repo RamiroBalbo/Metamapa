@@ -3,6 +3,7 @@ package org.example.orquestador.services.impl;
 import org.example.orquestador.exceptions.NotFoundException;
 import org.example.orquestador.exceptions.UsuarioAlreadyExistsException;
 import org.example.orquestador.models.dto.RegistroDTO;
+import org.example.orquestador.models.entities.Usuario.Permiso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.ILoginService;
@@ -11,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.example.orquestador.models.entities.Usuario.Rol.CONTRIBUYENTE;
@@ -63,12 +65,25 @@ public class LoginService implements ILoginService {
         Usuario nuevoUsuario = new Usuario();
         nuevoUsuario.setUsername(registroDTO.getUsername());
         nuevoUsuario.setPassword(passwordCodificada);
-        if(registroDTO.getNombre()!=null){
+
+        boolean esAnonimo = (registroDTO.getNombre() == null || registroDTO.getNombre().isBlank()) &&
+                (registroDTO.getApellido() == null || registroDTO.getApellido().isBlank());
+
+        if (!esAnonimo) {
             nuevoUsuario.setNombre(registroDTO.getNombre());
-        }
-        if(registroDTO.getApellido()!=null){
             nuevoUsuario.setApellido(registroDTO.getApellido());
+            nuevoUsuario.setPermisos(List.of(
+                    Permiso.SUBIR_HECHO,
+                    Permiso.EDITAR_HECHO,
+                    Permiso.SOLICITAR_ELIMINACION
+            ));
+        } else { // es anónimo
+            nuevoUsuario.setPermisos(List.of(
+                    Permiso.SUBIR_HECHO,
+                    Permiso.SOLICITAR_ELIMINACION
+            ));
         }
+
         nuevoUsuario.setRol(CONTRIBUYENTE);
         usuariosRepository.save(nuevoUsuario);
 
