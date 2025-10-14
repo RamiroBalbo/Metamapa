@@ -42,28 +42,31 @@ public class OrquestadorController {
     }
 
     @GetMapping("/colecciones/{coleccionId}")
-    public ColeccionDTO obtenerColeccion(@PathVariable UUID coleccionId){
+    public ColeccionDTO obtenerColeccion(@PathVariable UUID coleccionId) {
         return orquestadorService.obtenerColeccion(coleccionId);
     }
 
-    @GetMapping("/colecciones/filtradas")
+    @GetMapping("/colecciones/filtradas/{coleccionId}")
     public List<HechoDTO> obtenerColeccionesFiltradas(
-        @RequestParam UUID coleccionId,
-        @RequestParam(required = false) String titulo,
+        @PathVariable UUID coleccionId,
+        @RequestParam(required = false) String tipoDeNavegacion,
         @RequestParam(required = false) String origen,
         @RequestParam(required = false) String categoria,
         @RequestParam(required = false) String etiqueta,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeInicioDelAcontecimiento,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento) {
 
-        return orquestadorService.obtenerColeccionesFiltradas(
-            coleccionId, titulo, origen, categoria, etiqueta, fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento);
+        return orquestadorService.obtenerColeccionFiltrada(
+            coleccionId, tipoDeNavegacion, origen, categoria, etiqueta, fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento);
     }
 
+/*
     @GetMapping("/colecciones/{coleccionId}/navegacion")
     public List<HechoDTO> modoNavegacion(@PathVariable UUID coleccionId,@RequestParam TipoConsenso tipoConsenso){ // deberia ser a partir de una coleccion y devuelve hechos
         return orquestadorService.modoNavegacion(coleccionId,tipoConsenso);
     }
+
+ */
 
     @GetMapping("/hechos/{hechoId}")
     public HechoDTO obtenerHecho(@PathVariable UUID hechoId){
