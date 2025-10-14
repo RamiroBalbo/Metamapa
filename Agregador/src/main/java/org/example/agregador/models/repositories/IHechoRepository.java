@@ -17,14 +17,43 @@ import java.util.UUID;
 public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
     List<Hecho> findByCategoria(Categoria oldCategoria);
 
-    @Procedure("categoria_con_mas_hechos")
+    @Query(value = "SELECT c.nombre, COUNT(*) " +
+                    "FROM categoria c " +
+                    "JOIN hechos h ON c.id = h.categoria_id " +
+                    "GROUP BY c.nombre " +
+                    "ORDER BY COUNT(*) DESC " + // Corregido: Ordena de mayor a menor
+                    "LIMIT 1",
+            nativeQuery = true)
     List<Object[]> categoriaConMasHechos();
 
-
-    @Procedure("mayor_categoria_por_provincia")
+    @Query(
+            value = "SELECT p.nombre, (" +
+                    "    SELECT c.nombre " +
+                    "    FROM categoria c " +
+                    "    JOIN hechos h ON c.id = h.categoria_id " +
+                    "    JOIN ubicaciones u ON h.ubicacion_id = u.id " +
+                    "    WHERE u.provincia_id = p.codprovincia " +
+                    "    GROUP BY c.nombre " +
+                    "    ORDER BY COUNT(*) DESC " +
+                    "    LIMIT 1" +
+                    ") " +
+                    "FROM provincia p",
+            nativeQuery = true
+    )
     List<Object[]> provinciaConMasHechosDeCategoria();
 
-    @Procedure("hora_con_mayor_cantidad_de_hechos_segun_categoria")
+    @Query(
+            value = "SELECT c.nombre, (" +
+                    "    SELECT HOUR(h.`fecha acontecimiento`) " +
+                    "    FROM hechos h " +
+                    "    WHERE h.categoria_id = c.id " +
+                    "    GROUP BY HOUR(h.`fecha acontecimiento`) " +
+                    "    ORDER BY COUNT(*) DESC " +
+                    "    LIMIT 1" +
+                    ") " +
+                    "FROM categoria c",
+            nativeQuery = true
+    )
     List<Object[]> horaConMasHechosDeCategoria();
 
     @Query(value=" SELECT h.hechoDenunciado, COUNT(h) FROM org.example.agregador.models.entities.Hecho h GROUP BY h.hechoDenunciado")
@@ -40,6 +69,11 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
 
     boolean existsByTitulo(String titulo);
 
-    @Procedure("hechos_para_mapa")
+    @Query(
+            value = "SELECT h.titulo, h.id, u.latitud, u.longitud " +
+                    "FROM hechos h " +
+                    "JOIN ubicaciones u ON h.ubicacion_id = u.id",
+            nativeQuery = true
+    )
     List<Object[]> getHechosMapa();
 }
