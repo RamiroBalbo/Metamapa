@@ -1,6 +1,7 @@
 package org.example.orquestador.services;
 
 import org.example.orquestador.models.dto.RegistroDTO;
+import org.example.orquestador.models.dto.UserRolesPermissionsDTO;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.springframework.http.ResponseEntity;
 
@@ -9,4 +10,5 @@ public interface ILoginService {
     String generarAccessToken(String username);
     String generarRefreshToken(String username);
     void registroApi(RegistroDTO registroDTO); //registro dto falta
+    UserRolesPermissionsDTO obtenerRolesYPermisosUsuario(String username);
 }

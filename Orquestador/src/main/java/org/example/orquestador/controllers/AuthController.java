@@ -4,11 +4,8 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
 import org.example.orquestador.exceptions.UsuarioAlreadyExistsException;
-import org.example.orquestador.models.dto.AuthResponseDTO;
+import org.example.orquestador.models.dto.*;
 import org.example.orquestador.exceptions.NotFoundException;
-import org.example.orquestador.models.dto.RefreshRequest;
-import org.example.orquestador.models.dto.RegistroDTO;
-import org.example.orquestador.models.dto.TokenResponse;
 import org.example.orquestador.services.ILoginService;
 import org.example.orquestador.utils.JwtUtil;
 import org.slf4j.Logger;
@@ -16,10 +13,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.Map;
 
 @RestController
@@ -31,7 +27,7 @@ public class AuthController {
     @Autowired
     private ILoginService loginService;
 
-    @PostMapping
+    @PostMapping()
     public ResponseEntity<AuthResponseDTO> loginApi(@RequestBody Map<String, String> credentials){
         try{
             String username = credentials.get("username");
@@ -108,7 +104,20 @@ public class AuthController {
             logger.error("Error inesperado al registrar el usuario {}", registroDTO.getUsername(), e);
             return ResponseEntity.internalServerError().build();
         }
+    }
 
-
+    @GetMapping("/user/roles-permisos")
+    public ResponseEntity<UserRolesPermissionsDTO> getUserRolesAndPermissions(Authentication authentication) {
+        try {
+            String username = authentication.getName();
+            UserRolesPermissionsDTO response = loginService.obtenerRolesYPermisosUsuario(username);
+            return ResponseEntity.ok(response);
+        } catch (NotFoundException e) {
+            logger.error("Usuario no encontrado", e);
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            logger.error("Error al obtener roles y permisos del usuario", e);
+            return ResponseEntity.badRequest().build();
+        }
     }
 }

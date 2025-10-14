@@ -37,6 +37,8 @@ public class SecurityConfig {
                     auth.requestMatchers("/api/colecciones","/api/colecciones/solicitudes",
                             "/api/colecciones/{coleccionId}","/api/fuente","/api/{coleccionId}/algoritmo").hasRole("ADMINISTRADOR");
 
+                    auth.requestMatchers("/api/auth/user/roles-permisos").authenticated(); //No se que rol poner
+
                     auth.anyRequest().authenticated();
                 }).
                 addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

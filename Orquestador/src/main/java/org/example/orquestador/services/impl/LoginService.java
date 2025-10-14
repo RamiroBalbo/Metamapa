@@ -3,6 +3,7 @@ package org.example.orquestador.services.impl;
 import org.example.orquestador.exceptions.NotFoundException;
 import org.example.orquestador.exceptions.UsuarioAlreadyExistsException;
 import org.example.orquestador.models.dto.RegistroDTO;
+import org.example.orquestador.models.dto.UserRolesPermissionsDTO;
 import org.example.orquestador.models.entities.Usuario.Permiso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.repositories.UsuarioRepository;
@@ -95,6 +96,22 @@ public class LoginService implements ILoginService {
             throw new RuntimeException("No se pudo crear el usuario");
         }
         System.out.println("Usuario creado: " + usuario.getUsername());
+    }
+
+    public UserRolesPermissionsDTO obtenerRolesYPermisosUsuario(String username) {
+        Optional<Usuario> usuarioOpt = usuariosRepository.findByUsername(username);
+
+        if (usuarioOpt.isEmpty()) {
+            throw new NotFoundException("Usuario", username);
+        }
+
+        Usuario usuario = usuarioOpt.get();
+
+        return UserRolesPermissionsDTO.builder()
+                .username(usuario.getUsername())
+                .rol(usuario.getRol())
+                .permisos((List<Permiso>) usuario.getPermisos())
+                .build();
     }
 
 }
