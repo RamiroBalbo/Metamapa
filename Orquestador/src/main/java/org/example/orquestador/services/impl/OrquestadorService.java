@@ -44,7 +44,8 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public List<ColeccionDTO> obtenerColeccionesDisponibles() {
-        return (List<ColeccionDTO>) webClientAgr.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class);//revisar
+        return webClientAgr.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class).collectList() // convierte Flux en Mono<List<ColeccionDTO>>
+                .block();
     }
 
     @Override
@@ -77,8 +78,9 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public List<HechoDTO> modoNavegacion(UUID coleccionId, TipoConsenso tipoConsenso) {
-        return (List<HechoDTO>) webClientAgr.get().uri(uriBuilder -> uriBuilder.path("/colecciones/{coleccionId}/navegacion").
-                queryParam("navegacion", tipoConsenso).build(coleccionId)).retrieve().bodyToFlux(HechoDTO.class);
+        return webClientAgr.get().uri(uriBuilder -> uriBuilder.path("/colecciones/{coleccionId}/navegacion").
+                queryParam("navegacion", tipoConsenso).build(coleccionId)).retrieve().bodyToFlux(HechoDTO.class).collectList() // convierte Flux en Mono<List<ColeccionDTO>>
+                .block();
     }
 
     @Override
