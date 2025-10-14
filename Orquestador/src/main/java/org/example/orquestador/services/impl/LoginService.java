@@ -63,7 +63,7 @@ public class LoginService implements ILoginService {
             throw new UsuarioAlreadyExistsException(registroDTO.getUsername());
         }
 
-        String passwordCodificada = bCryptPasswordEncoder.encode(registroDTO.getContrasenia());
+        String passwordCodificada = bCryptPasswordEncoder.encode(registroDTO.getPassword());
 
         Usuario nuevoUsuario = new Usuario();
         nuevoUsuario.setUsername(registroDTO.getUsername());
@@ -87,9 +87,14 @@ public class LoginService implements ILoginService {
             ));
         }
 
+        System.out.println("Creando nuevo usuario: " + nuevoUsuario.getUsername());
         nuevoUsuario.setRol(CONTRIBUYENTE);
-        usuariosRepository.save(nuevoUsuario);
-
+        Usuario usuario = usuariosRepository.save(nuevoUsuario);
+        if (usuario == null) {
+            System.out.println("No se pudo crear el usuario");
+            throw new RuntimeException("No se pudo crear el usuario");
+        }
+        System.out.println("Usuario creado: " + usuario.getUsername());
     }
 
 }
