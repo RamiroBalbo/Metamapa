@@ -1,7 +1,6 @@
 package org.example.orquestador.services.impl;
 
 import org.example.orquestador.models.dto.*;
-import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
@@ -10,21 +9,18 @@ import org.example.orquestador.services.IOrquestadorService;
 import org.example.orquestador.utils.MultipartFileResource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.util.UriComponentsBuilder;
+
 
 import java.io.IOException;
 import java.time.ZonedDateTime;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class OrquestadorService implements IOrquestadorService {
@@ -160,10 +156,19 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public void importarFuente(MultipartFile archivo, FormatoArchivo formato) throws IOException {
+    public void importarFuente(ArchivoDTO dto) throws IOException {
+        byte[] bytes = Base64.getDecoder().decode(dto.getContenido());
+
+        MultipartFile archivo = new MockMultipartFile(
+                dto.getNombreArchivo(),
+                dto.getNombreArchivo(),
+                null,
+                bytes) {
+        };
+
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("archivo", new MultipartFileResource(archivo));
-        body.add("formato", formato.name());
+        body.add("formato", dto.getFormato());
 
         webClientEst.put()
                 .uri("/fuenteEstatica")
@@ -186,6 +191,4 @@ public class OrquestadorService implements IOrquestadorService {
                 .block();
     }
 }
-
-
 

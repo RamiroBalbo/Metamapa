@@ -36,7 +36,7 @@ public interface IOrquestadorService {
     void eliminarColeccion(UUID coleccionId);
     void realizarCambioSobreEstado(CambioDeEstadoDTO cambio);
 
-    void importarFuente(MultipartFile archivo, FormatoArchivo formato) throws IOException;
+    void importarFuente(ArchivoDTO archivoDto) throws IOException;
     ColeccionDTO configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo);
 
     List<ColeccionDTO> getColeccionesDestacadas();
