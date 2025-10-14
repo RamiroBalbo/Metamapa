@@ -14,6 +14,7 @@ import java.util.UUID;
 
 public interface IOrquestadorService {
     List<ColeccionDTO> obtenerColeccionesDisponibles();
+    ColeccionDTO obtenerColeccion(UUID coleccionId);
     List<HechoDTO> obtenerColeccionesFiltradas(UUID coleccionId,
                                                    String titulo,
                                                    String origen,

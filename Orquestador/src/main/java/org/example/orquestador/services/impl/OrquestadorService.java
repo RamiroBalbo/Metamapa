@@ -50,6 +50,14 @@ public class OrquestadorService implements IOrquestadorService {
     public List<ColeccionDTO> obtenerColeccionesDisponibles() {
         return (List<ColeccionDTO>) webClientAgr.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class);//revisar
     }
+
+    @Override
+    public ColeccionDTO obtenerColeccion(UUID coleccionId){
+        return webClientAgr.get().uri(uriBuilder -> uriBuilder
+                .path("/colecciones/{coleccionId}")
+                .build(coleccionId)).retrieve().bodyToMono(ColeccionDTO.class).block();
+    }
+
     @Override
     public List<HechoDTO> obtenerColeccionesFiltradas(UUID coleccionId,
                                                       String titulo,

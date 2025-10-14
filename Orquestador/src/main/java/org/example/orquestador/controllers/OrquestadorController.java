@@ -41,6 +41,11 @@ public class OrquestadorController {
         return orquestadorService.obtenerColeccionesDisponibles();
     }
 
+    @GetMapping("/colecciones/{coleccionId}")
+    public ColeccionDTO obtenerColeccion(@PathVariable UUID coleccionId){
+        return orquestadorService.obtenerColeccion(coleccionId);
+    }
+
     @GetMapping("/colecciones/filtradas")
     public List<HechoDTO> obtenerColeccionesFiltradas(
         @RequestParam UUID coleccionId,
