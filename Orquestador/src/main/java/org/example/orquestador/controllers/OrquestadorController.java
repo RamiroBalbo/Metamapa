@@ -70,6 +70,11 @@ public class OrquestadorController {
         return orquestadorService.obtenerHechosMapa();
     }
 
+    @GetMapping("colecciones/destacadas")
+    public List<ColeccionDTO> obtenerDestacadas(){
+        return orquestadorService.getColeccionesDestacadas();
+    }
+
 
     @PostMapping("/hechos/solicitud/{hechoId}")
     public SolicitudtDTO solicitudEliminacion(@PathVariable UUID hechoId,SolicitudtDTO solicitud){ // TODO: Hacer input output en todo

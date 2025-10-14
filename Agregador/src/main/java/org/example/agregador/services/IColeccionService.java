@@ -30,4 +30,6 @@ public interface IColeccionService {
     List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId);
     List<HechoOutputDTO> navegacionCurada(UUID coleccionId);
     List<HechoOutputDTO> navegacionFiltrada(UUID coleccionId, List<Filtro> filtros);
+
+    List<ColeccionOutputDTO> getDestacadas();
 }

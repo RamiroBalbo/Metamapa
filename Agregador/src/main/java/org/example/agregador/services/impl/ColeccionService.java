@@ -249,4 +249,10 @@ public class ColeccionService implements IColeccionService {
                 .collect(Collectors.toList());
 
     }
+
+    public List<ColeccionOutputDTO> getDestacadas(){
+        List<Coleccion> colecciones = coleccionRepository.findTop2ByOrderByIdAsc();
+
+        return colecciones.stream().map(c -> modelMapper.map(c, ColeccionOutputDTO.class)).toList();
+    }
 }

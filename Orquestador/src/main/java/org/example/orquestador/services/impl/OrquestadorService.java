@@ -93,6 +93,10 @@ public class OrquestadorService implements IOrquestadorService {
         return webClientAgr.get().uri("/hechos/hechosMapa").retrieve().bodyToFlux(HechoMapaDTO.class).collectList().block();
     }
 
+    public List<ColeccionDTO> getColeccionesDestacadas(){
+        return webClientAgr.get().uri("/colecciones/destacadas").retrieve().bodyToFlux(ColeccionDTO.class).collectList().block();
+    }
+
     @Override
     public HechoDTO subirHecho(String username,HechoDTO hechoDTO){
         Usuario usuario = usuarioRepository.findByUsername(username).orElseThrow(); //TODO: Revisar

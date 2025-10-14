@@ -16,4 +16,6 @@ public interface IColeccionesRepository extends JpaRepository<Coleccion, UUID> {
 
     @Procedure("mayor_provincia_por_coleccion")
     List<Object[]> contarHechosPorProvincia();
+
+    List<Coleccion> findTop2ByOrderByIdAsc();
 }

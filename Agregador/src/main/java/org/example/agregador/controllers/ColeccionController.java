@@ -132,4 +132,9 @@ public class ColeccionController {
     public ColeccionOutputDTO configurarAlgoritmoConsenso(@PathVariable UUID coleccionId, @RequestParam AlgoritmoDeConsenso algoritmo){
         return coleccionService.configurarAlgoritmoConsenso(coleccionId,algoritmo);
     }
+
+    @GetMapping("/destacadas")
+    public List<ColeccionOutputDTO> getDestacadas(){
+        return coleccionService.getDestacadas();
+    }
 }
