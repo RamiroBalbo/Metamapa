@@ -54,19 +54,14 @@ public class OrquestadorService implements IOrquestadorService {
                 .build(coleccionId)).retrieve().bodyToMono(ColeccionDTO.class).block();
     }
 
-    @Override
-    public List<HechoDTO> obtenerColeccionesFiltradas(UUID coleccionId,
-                                                      String titulo,
-                                                      String origen,
-                                                      String categoria,
-                                                      String etiqueta,
-                                                      ZonedDateTime fechaInicio,
-                                                      ZonedDateTime fechaFin) {
 
-        return webClientEst.get()
+    public List<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
+                                                   String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin) {
+
+        HechoDTO[] hechosArray = webClientAgr.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/agregador/{coleccionId}/navegacionFiltrada")
-                        .queryParamIfPresent("titulo", Optional.ofNullable(titulo))
+                        .path("/colecciones/{coleccionId}/filtrada")
+                        .queryParam("tipoConsenso", tipoDeNavegacion)
                         .queryParamIfPresent("origen", Optional.ofNullable(origen))
                         .queryParamIfPresent("categoria", Optional.ofNullable(categoria))
                         .queryParamIfPresent("etiqueta", Optional.ofNullable(etiqueta))
@@ -74,9 +69,10 @@ public class OrquestadorService implements IOrquestadorService {
                         .queryParamIfPresent("fechaDeFinDelAcontecimiento", Optional.ofNullable(fechaFin))
                         .build(coleccionId))
                 .retrieve()
-                .bodyToFlux(HechoDTO.class)
-                .collectList()
+                .bodyToMono(HechoDTO[].class)
                 .block();
+
+        return (hechosArray != null) ? Arrays.asList(hechosArray) : Collections.emptyList();
     }
 
     @Override

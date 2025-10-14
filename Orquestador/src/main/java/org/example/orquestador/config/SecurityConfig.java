@@ -27,8 +27,8 @@ public class SecurityConfig {
                 csrf(AbstractHttpConfigurer::disable).
                 sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).
                 authorizeHttpRequests(auth->{
-                    auth.requestMatchers("/api/auth","/api/auth/refresh","/api/auth/registro","/api/colecciones/filtradas"
-                            ,"/api/colecciones/navegacion","/api/hechos/solicitud/{hechoId}").permitAll();// Sin autenticacion requerida
+                    auth.requestMatchers("/api/auth","/api/auth/refresh","/api/auth/registro","/api/colecciones/filtradas/{coleccionId}"
+                            ,"/api/colecciones/navegacion","/api/hechos/solicitud/{hechoId}", "/api/colecciones/destacadas").permitAll();// Sin autenticacion requerida
 
                     auth.requestMatchers(HttpMethod.GET,"/api/hechosMapa", "/api/colecciones","/api/hechos/{hechoId}").permitAll(); // especificamente para el get
 
