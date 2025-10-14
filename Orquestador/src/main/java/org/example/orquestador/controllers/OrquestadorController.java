@@ -70,6 +70,12 @@ public class OrquestadorController {
         return orquestadorService.obtenerHechosMapa();
     }
 
+
+    @PostMapping("/hechos/solicitud/{hechoId}")
+    public SolicitudtDTO solicitudEliminacion(@PathVariable UUID hechoId,SolicitudtDTO solicitud){ // TODO: Hacer input output en todo
+        return orquestadorService.solicitarEliminacion(hechoId,solicitud);
+    }
+
     //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----
 
     @PostMapping("/hechos")
@@ -83,12 +89,6 @@ public class OrquestadorController {
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
     public HechoDTO editarHecho(@PathVariable UUID hechoId, @RequestParam HechoDTO hechoDTO){
         return orquestadorService.editarHecho(hechoId,hechoDTO);
-    }
-
-    @PostMapping("/hechos/solicitud/{hechoId}")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('SOLICITAR_ELIMINACION')")
-    public SolicitudtDTO solicitudEliminacion(@PathVariable UUID hechoId,SolicitudtDTO solicitud){ // TODO: Hacer input output en todo
-        return orquestadorService.solicitarEliminacion(hechoId,solicitud);
     }
 
 
@@ -129,7 +129,7 @@ public class OrquestadorController {
         return orquestadorService.configurarAlgoritmo(coleccionId,tipoAlgoritmo);
     }
 
-    @PutMapping("/api/fuente")
+    @PutMapping("/fuente")
     @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('IMPORTAR_ARCHIVO')")
     public void importarFuente(
             @RequestParam("archivo") MultipartFile archivo,
