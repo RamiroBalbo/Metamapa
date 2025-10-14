@@ -108,6 +108,7 @@ public class AuthController {
 
     @GetMapping("/user/roles-permisos")
     public ResponseEntity<UserRolesPermissionsDTO> getUserRolesAndPermissions(Authentication authentication) {
+        System.out.println("Llego request para obtener roles y permisos: " + authentication);
         try {
             String username = authentication.getName();
             UserRolesPermissionsDTO response = loginService.obtenerRolesYPermisosUsuario(username);
