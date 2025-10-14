@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class RegistroDTO {
     String username; //unico
-    String contrasenia;
+    String password;
     String nombre;
     String apellido;
 }

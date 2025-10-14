@@ -90,7 +90,7 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public List<HechoMapaDTO> obtenerHechosMapa() {
-        return webClientAgr.get().uri("/hechosMapa").retrieve().bodyToFlux(HechoMapaDTO.class).collectList().block();
+        return webClientAgr.get().uri("/hechos/hechosMapa").retrieve().bodyToFlux(HechoMapaDTO.class).collectList().block();
     }
 
     @Override

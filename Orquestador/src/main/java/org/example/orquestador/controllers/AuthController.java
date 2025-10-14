@@ -84,7 +84,7 @@ public class AuthController {
 
     @PostMapping("/registro")
     public ResponseEntity<AuthResponseDTO> registroApi(@RequestBody RegistroDTO registroDTO){
-
+        System.out.println("Llegó request para registrarse: " + registroDTO);
         try {
             loginService.registroApi(registroDTO);
 
@@ -98,6 +98,7 @@ public class AuthController {
             return ResponseEntity.ok(response);
 
         } catch (UsuarioAlreadyExistsException e){
+            logger.error("El usuario {} ya existe", registroDTO.getUsername());
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         } catch (Exception e) {
             logger.error("Error inesperado al registrar el usuario {}", registroDTO.getUsername(), e);
@@ -107,6 +108,7 @@ public class AuthController {
 
     @GetMapping("/user/roles-permisos")
     public ResponseEntity<UserRolesPermissionsDTO> getUserRolesAndPermissions(Authentication authentication) {
+        System.out.println("Llego request para obtener roles y permisos: " + authentication);
         try {
             String username = authentication.getName();
             UserRolesPermissionsDTO response = loginService.obtenerRolesYPermisosUsuario(username);
