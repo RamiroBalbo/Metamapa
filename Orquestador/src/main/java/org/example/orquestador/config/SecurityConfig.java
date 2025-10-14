@@ -28,7 +28,7 @@ public class SecurityConfig {
                 sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).
                 authorizeHttpRequests(auth->{
                     auth.requestMatchers("/api/auth","/api/auth/refresh","/api/auth/registro","/api/colecciones/filtradas"
-                            ,"/api/colecciones/navegacion","/api/auth/user/roles-permisos").permitAll();// Sin autenticacion requerida
+                            ,"/api/colecciones/navegacion").permitAll();// Sin autenticacion requerida
 
                     auth.requestMatchers(HttpMethod.GET,"/api/hechosMapa", "/api/colecciones","/api/hechos/{hechoId}").permitAll(); // especificamente para el get
 
@@ -37,7 +37,7 @@ public class SecurityConfig {
                     auth.requestMatchers("/api/colecciones","/api/colecciones/solicitudes",
                             "/api/colecciones/{coleccionId}","/api/fuente","/api/{coleccionId}/algoritmo").hasRole("ADMINISTRADOR");
 
-                    //auth.requestMatchers("/api/auth/user/roles-permisos").authenticated();
+                    auth.requestMatchers("/api/auth/user/roles-permisos").authenticated();
 
                     auth.anyRequest().authenticated();
                 }).
