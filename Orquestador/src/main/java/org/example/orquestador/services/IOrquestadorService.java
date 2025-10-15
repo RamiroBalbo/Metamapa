@@ -14,13 +14,6 @@ import java.util.UUID;
 
 public interface IOrquestadorService {
     List<ColeccionDTO> obtenerColeccionesDisponibles();
-    List<HechoDTO> obtenerColeccionesFiltradas(UUID coleccionId,
-                                                   String titulo,
-                                                   String origen,
-                                                   String categoria,
-                                                   String etiqueta,
-                                                   ZonedDateTime fechaInicio,
-                                                   ZonedDateTime fechaFin);
     List<HechoDTO> modoNavegacion(UUID coleccionId, TipoConsenso tipoConsenso);
     HechoDTO obtenerHecho(UUID hechoId);
     List<HechoMapaDTO> obtenerHechosMapa();
@@ -35,8 +28,18 @@ public interface IOrquestadorService {
     void eliminarColeccion(UUID coleccionId);
     void realizarCambioSobreEstado(CambioDeEstadoDTO cambio);
 
-    void importarFuente(MultipartFile archivo, FormatoArchivo formato) throws IOException;
+    void importarFuente(ArchivoDTO archivoDto) throws IOException;
     ColeccionDTO configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo);
+
+    List<ColeccionDTO> getColeccionesDestacadas();
+
+    ColeccionDTO obtenerColeccion(UUID coleccionId);
+
+    List<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
+                                            String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin);
+    List<SolicitudtDTO> obtenerSolicitudesPendientes();
+
+    void realizarCambioSobreHecho(CambioDeHechoDTO dto);
 
     void eliminarHecho(UUID hechoId);
 }

@@ -14,6 +14,22 @@ import java.util.UUID;
 public interface IColeccionesRepository extends JpaRepository<Coleccion, UUID> {
     List<Coleccion> findAll();
 
-    @Procedure("mayor_provincia_por_coleccion")
+    @Query(
+            value = "SELECT c.titulo, (" +
+                    "    SELECT p.nombre " +
+                    "    FROM hechos h " +
+                    "    JOIN coleccion_hechos ch ON h.id = ch.hecho_id " +
+                    "    JOIN ubicaciones u ON u.id = h.ubicacion_id " +
+                    "    JOIN provincia p ON p.codprovincia = u.provincia_id " +
+                    "    WHERE ch.coleccion_id = c.id " +
+                    "    GROUP BY p.nombre " +
+                    "    ORDER BY COUNT(*) DESC " +
+                    "    LIMIT 1" +
+                    ") " +
+                    "FROM colecciones c",
+            nativeQuery = true
+    )
     List<Object[]> contarHechosPorProvincia();
+
+    List<Coleccion> findTop2ByOrderByIdAsc();
 }

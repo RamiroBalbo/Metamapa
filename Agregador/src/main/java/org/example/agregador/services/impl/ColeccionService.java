@@ -207,6 +207,7 @@ public class ColeccionService implements IColeccionService {
 
         return modelMapper.map(coleccion,ColeccionOutputDTO.class);
     }
+    /*
 
     public List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId){
         Coleccion unaColeccion = coleccionRepository.findById(coleccionId).
@@ -232,21 +233,58 @@ public class ColeccionService implements IColeccionService {
                 .map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
     }
 
-    public List<HechoOutputDTO> navegacionFiltrada(UUID coleccionId, List<Filtro> filtros){
-        Coleccion coleccion = coleccionRepository.findById(coleccionId)
-                .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
+     */
 
-        List<Hecho> hechosFiltrados = new ArrayList<>(coleccion.getHechos());
 
-        if (filtros != null) {
-            for (Filtro filtro : filtros) {
-                hechosFiltrados = filtro.aplicarFiltro(hechosFiltrados);
-            }
+    public List<HechoOutputDTO> navegacionUnificada(UUID coleccionId, String tipoConsenso, List<Filtro> filtros) {
+
+        List<Hecho> listaBaseDeHechos;
+        switch (tipoConsenso) {
+            case "Curada":
+                Coleccion coleccionCurada = coleccionRepository.findById(coleccionId)
+                        .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
+
+                if(coleccionCurada.getUnAlgoritmo() != null) {
+                    coleccionCurada.actuarSegunAlgoritmo();
+                    AlgoritmoDeConsenso algoritmoAusar = coleccionCurada.getUnAlgoritmo().getTipoAlgoritmo();
+                    listaBaseDeHechos = coleccionCurada.getHechos().stream()
+                            .filter(hecho -> hecho.getAlgoritmosDeConsenso().contains(algoritmoAusar))
+                            .collect(Collectors.toList());
+                } else {
+                    listaBaseDeHechos = new ArrayList<>(coleccionCurada.getHechos());
+                }
+                break;
+
+            case "Irrestricta":
+            default:
+                Coleccion coleccionIrrestricta = coleccionRepository.findById(coleccionId)
+                        .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
+                listaBaseDeHechos = new ArrayList<>(coleccionIrrestricta.getHechos());
+                break;
         }
+
+        List<Hecho> hechosFiltrados = aplicarFiltrosAdicionales(listaBaseDeHechos, filtros);
 
         return hechosFiltrados.stream()
                 .map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
                 .collect(Collectors.toList());
+    }
 
+    private List<Hecho> aplicarFiltrosAdicionales(List<Hecho> hechos, List<Filtro> filtros) {
+        if (filtros == null || filtros.isEmpty()) {
+            return hechos;
+        }
+
+        List<Hecho> hechosFiltrados = new ArrayList<>(hechos);
+        for (Filtro filtro : filtros) {
+            hechosFiltrados = filtro.aplicarFiltro(hechosFiltrados);
+        }
+        return hechosFiltrados;
+    }
+
+    public List<ColeccionOutputDTO> getDestacadas(){
+        List<Coleccion> colecciones = coleccionRepository.findTop2ByOrderByIdAsc();
+
+        return colecciones.stream().map(c -> modelMapper.map(c, ColeccionOutputDTO.class)).toList();
     }
 }

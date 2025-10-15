@@ -2,12 +2,15 @@ package org.example.agregador.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import org.example.agregador.models.dtos.CambioDeHechoDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Coleccion;
+import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.proyeccion.HechoMapaProjection;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
@@ -147,15 +150,26 @@ public class HechoService implements IHechoService {
         hechoRepository.delete(hecho);
     }
 
+    @Override
+    public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
+        Hecho hecho = hechoRepository.findById(dto.getHechoId()).
+                orElseThrow(() -> new NotFoundException("No se encontró el hecho"));
+        Estado estado= dto.getEstado();
+        hecho.setEstado(estado);
+    }
+
     @Transactional
     @Cacheable("hechosParaMapa")
-    public List<HechoMapaDTO> getHechosMapa(){
-        List<Object[]> results = hechoRepository.getHechosMapa();
+    public List<HechoMapaDTO> getHechosMapa() {
+        // El repositorio ahora devuelve una lista de proyecciones, con los tipos ya correctos
+        List<HechoMapaProjection> results = hechoRepository.getHechosMapa();
 
+        // El mapeo es directo y seguro, sin castings
         return results.stream()
-                .map(r -> new HechoMapaDTO((String) r[0], (UUID) r[1], (Long) r[3], (Long) r[4]))
+                .map(p -> new HechoMapaDTO(p.getTitulo(), p.getId(), p.getLatitud(), p.getLongitud()))
                 .collect(Collectors.toList());
     }
+
 
     //ESTO BORRA EL CACHE (EXPLICO POR LAS DUDAS)
     @Scheduled(fixedRate = 30 * 60 * 1000)

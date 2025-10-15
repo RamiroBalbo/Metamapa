@@ -27,7 +27,7 @@ public interface IColeccionService {
 
     ColeccionOutputDTO configurarAlgoritmoConsenso(UUID coleccionId, AlgoritmoDeConsenso algoritmo);
 
-    List<HechoOutputDTO> navegacionIrrestricta(UUID coleccionId);
-    List<HechoOutputDTO> navegacionCurada(UUID coleccionId);
-    List<HechoOutputDTO> navegacionFiltrada(UUID coleccionId, List<Filtro> filtros);
+    List<ColeccionOutputDTO> getDestacadas();
+
+    List<HechoOutputDTO> navegacionUnificada(UUID coleccionId, String tipoConsenso, List<Filtro> filtros);
 }

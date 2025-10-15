@@ -1,7 +1,6 @@
 package org.example.orquestador.services.impl;
 
 import org.example.orquestador.models.dto.*;
-import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
@@ -10,21 +9,18 @@ import org.example.orquestador.services.IOrquestadorService;
 import org.example.orquestador.utils.MultipartFileResource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.util.UriComponentsBuilder;
+
 
 import java.io.IOException;
 import java.time.ZonedDateTime;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class OrquestadorService implements IOrquestadorService {
@@ -44,25 +40,28 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     // TODO: Ver los block, por los temas de asincronismo. Ademas ver lo que dijo rama de los dto con mayus
-    //TODO: Ver si hacen falta inputs, outputs :c
 
     @Override
     public List<ColeccionDTO> obtenerColeccionesDisponibles() {
-        return (List<ColeccionDTO>) webClientAgr.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class);//revisar
+        return webClientAgr.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class).collectList() // convierte Flux en Mono<List<ColeccionDTO>>
+                .block();
     }
-    @Override
-    public List<HechoDTO> obtenerColeccionesFiltradas(UUID coleccionId,
-                                                      String titulo,
-                                                      String origen,
-                                                      String categoria,
-                                                      String etiqueta,
-                                                      ZonedDateTime fechaInicio,
-                                                      ZonedDateTime fechaFin) {
 
-        return webClientEst.get()
+    @Override
+    public ColeccionDTO obtenerColeccion(UUID coleccionId){
+        return webClientAgr.get().uri(uriBuilder -> uriBuilder
+                .path("/colecciones/{coleccionId}")
+                .build(coleccionId)).retrieve().bodyToMono(ColeccionDTO.class).block();
+    }
+
+
+    public List<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
+                                                   String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin) {
+
+        HechoDTO[] hechosArray = webClientAgr.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/agregador/{coleccionId}/navegacionFiltrada")
-                        .queryParamIfPresent("titulo", Optional.ofNullable(titulo))
+                        .path("/colecciones/{coleccionId}/filtrada")
+                        .queryParam("tipoConsenso", tipoDeNavegacion)
                         .queryParamIfPresent("origen", Optional.ofNullable(origen))
                         .queryParamIfPresent("categoria", Optional.ofNullable(categoria))
                         .queryParamIfPresent("etiqueta", Optional.ofNullable(etiqueta))
@@ -70,15 +69,17 @@ public class OrquestadorService implements IOrquestadorService {
                         .queryParamIfPresent("fechaDeFinDelAcontecimiento", Optional.ofNullable(fechaFin))
                         .build(coleccionId))
                 .retrieve()
-                .bodyToFlux(HechoDTO.class)
-                .collectList()
+                .bodyToMono(HechoDTO[].class)
                 .block();
+
+        return (hechosArray != null) ? Arrays.asList(hechosArray) : Collections.emptyList();
     }
 
     @Override
     public List<HechoDTO> modoNavegacion(UUID coleccionId, TipoConsenso tipoConsenso) {
-        return (List<HechoDTO>) webClientAgr.get().uri(uriBuilder -> uriBuilder.path("/colecciones/{coleccionId}/navegacion").
-                queryParam("navegacion", tipoConsenso).build(coleccionId)).retrieve().bodyToFlux(HechoDTO.class);
+        return webClientAgr.get().uri(uriBuilder -> uriBuilder.path("/colecciones/{coleccionId}/navegacion").
+                queryParam("navegacion", tipoConsenso).build(coleccionId)).retrieve().bodyToFlux(HechoDTO.class).collectList() // convierte Flux en Mono<List<ColeccionDTO>>
+                .block();
     }
 
     @Override
@@ -91,6 +92,10 @@ public class OrquestadorService implements IOrquestadorService {
     @Override
     public List<HechoMapaDTO> obtenerHechosMapa() {
         return webClientAgr.get().uri("/hechos/hechosMapa").retrieve().bodyToFlux(HechoMapaDTO.class).collectList().block();
+    }
+
+    public List<ColeccionDTO> getColeccionesDestacadas(){
+        return webClientAgr.get().uri("/colecciones/destacadas").retrieve().bodyToFlux(ColeccionDTO.class).collectList().block();
     }
 
     @Override
@@ -155,10 +160,19 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public void importarFuente(MultipartFile archivo, FormatoArchivo formato) throws IOException {
+    public void importarFuente(ArchivoDTO dto) throws IOException {
+        byte[] bytes = Base64.getDecoder().decode(dto.getContenido());
+
+        MultipartFile archivo = new MockMultipartFile(
+                dto.getNombreArchivo(),
+                dto.getNombreArchivo(),
+                null,
+                bytes) {
+        };
+
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("archivo", new MultipartFileResource(archivo));
-        body.add("formato", formato.name());
+        body.add("formato", dto.getFormato());
 
         webClientEst.put()
                 .uri("/fuenteEstatica")
@@ -180,7 +194,15 @@ public class OrquestadorService implements IOrquestadorService {
                 .bodyToMono(ColeccionDTO.class)
                 .block();
     }
+
+    @Override
+    public List<SolicitudtDTO> obtenerSolicitudesPendientes(){
+        return webClientAgr.get().uri("/solicitudes/pendientes").retrieve().bodyToFlux(SolicitudtDTO.class).collectList().block();
+    }
+
+    @Override
+    public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
+        webClientAgr.put().uri("/hechos/realizarCambio").bodyValue(dto).retrieve().bodyToMono(Void.class).block();
+    }
 }
-
-
 

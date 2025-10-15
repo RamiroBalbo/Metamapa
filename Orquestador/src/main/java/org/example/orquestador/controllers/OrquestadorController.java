@@ -41,24 +41,32 @@ public class OrquestadorController {
         return orquestadorService.obtenerColeccionesDisponibles();
     }
 
-    @GetMapping("/colecciones/filtradas")
+    @GetMapping("/colecciones/{coleccionId}")
+    public ColeccionDTO obtenerColeccion(@PathVariable UUID coleccionId) {
+        return orquestadorService.obtenerColeccion(coleccionId);
+    }
+
+    @GetMapping("/colecciones/filtradas/{coleccionId}")
     public List<HechoDTO> obtenerColeccionesFiltradas(
-        @RequestParam UUID coleccionId,
-        @RequestParam(required = false) String titulo,
+        @PathVariable UUID coleccionId,
+        @RequestParam(required = false) String tipoDeNavegacion,
         @RequestParam(required = false) String origen,
         @RequestParam(required = false) String categoria,
         @RequestParam(required = false) String etiqueta,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeInicioDelAcontecimiento,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento) {
 
-        return orquestadorService.obtenerColeccionesFiltradas(
-            coleccionId, titulo, origen, categoria, etiqueta, fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento);
+        return orquestadorService.obtenerColeccionFiltrada(
+            coleccionId, tipoDeNavegacion, origen, categoria, etiqueta, fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento);
     }
 
+/*
     @GetMapping("/colecciones/{coleccionId}/navegacion")
     public List<HechoDTO> modoNavegacion(@PathVariable UUID coleccionId,@RequestParam TipoConsenso tipoConsenso){ // deberia ser a partir de una coleccion y devuelve hechos
         return orquestadorService.modoNavegacion(coleccionId,tipoConsenso);
     }
+
+ */
 
     @GetMapping("/hechos/{hechoId}")
     public HechoDTO obtenerHecho(@PathVariable UUID hechoId){
@@ -68,6 +76,17 @@ public class OrquestadorController {
     @GetMapping("/hechosMapa")
     public List<HechoMapaDTO> obtenerHechosMapa(){
         return orquestadorService.obtenerHechosMapa();
+    }
+
+    @GetMapping("colecciones/destacadas")
+    public List<ColeccionDTO> obtenerDestacadas(){
+        return orquestadorService.getColeccionesDestacadas();
+    }
+
+
+    @PostMapping("/hechos/solicitud/{hechoId}")
+    public SolicitudtDTO solicitudEliminacion(@PathVariable UUID hechoId,SolicitudtDTO solicitud){ // TODO: Hacer input output en todo
+        return orquestadorService.solicitarEliminacion(hechoId,solicitud);
     }
 
     //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----
@@ -83,12 +102,6 @@ public class OrquestadorController {
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
     public HechoDTO editarHecho(@PathVariable UUID hechoId, @RequestParam HechoDTO hechoDTO){
         return orquestadorService.editarHecho(hechoId,hechoDTO);
-    }
-
-    @PostMapping("/hechos/solicitud/{hechoId}")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('SOLICITAR_ELIMINACION')")
-    public SolicitudtDTO solicitudEliminacion(@PathVariable UUID hechoId,SolicitudtDTO solicitud){ // TODO: Hacer input output en todo
-        return orquestadorService.solicitarEliminacion(hechoId,solicitud);
     }
 
 
@@ -131,13 +144,22 @@ public class OrquestadorController {
         return orquestadorService.configurarAlgoritmo(coleccionId,tipoAlgoritmo);
     }
 
-    @PutMapping("/api/fuente")
+    @PutMapping("/fuente")
     @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('IMPORTAR_ARCHIVO')")
-    public void importarFuente(
-            @RequestParam("archivo") MultipartFile archivo,
-            @RequestParam("formato") FormatoArchivo formato
-    ) throws IOException { // TODO: Rev, lo puse por intellij, ni idea
-        orquestadorService.importarFuente(archivo, formato);
+    public void importarFuente(@RequestBody ArchivoDTO archivoDto) throws IOException { // TODO: Rev, lo puse por intellij, ni idea
+        orquestadorService.importarFuente(archivoDto);
+    }
+
+    @GetMapping("/solicitudes/pendientes")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public List<SolicitudtDTO> obtenerSolicitudesPendientes(){
+        return orquestadorService.obtenerSolicitudesPendientes();
+    }
+
+    @PutMapping("/colecciones/hechos/modificacion")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('CAMBIAR_HECHO')")
+    public void realizarCambioSolicitud(@RequestBody CambioDeHechoDTO cambio){
+        orquestadorService.realizarCambioSobreHecho(cambio);
     }
 
 }

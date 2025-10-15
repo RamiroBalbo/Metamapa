@@ -11,4 +11,5 @@ import java.util.UUID;
 
 public interface ISolicitudRepository extends JpaRepository<Solicitud, UUID> {
     List<Solicitud> getSolicitudBySolicitudId(UUID solicitudId);
+    List<Solicitud> findAllByEstado(Estado estado);
 }

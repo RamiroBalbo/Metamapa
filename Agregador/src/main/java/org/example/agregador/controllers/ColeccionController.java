@@ -52,12 +52,13 @@ public class ColeccionController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/colecciones")
+    @GetMapping()
     @Tag(name = "public")
     @Operation(summary = "Obtener todas las colecciones disponibles")
     public List<ColeccionOutputDTO> getAllColecciones() {
         return coleccionService.findAll();
     }
+
 
     @GetMapping("/{coleccionId}")
     @Tag(name = "public")
@@ -65,6 +66,7 @@ public class ColeccionController {
     public ColeccionOutputDTO getColeccionById(@PathVariable UUID coleccionId) {
         return coleccionService.findById(coleccionId);
     }
+
 
     @PostMapping("/{coleccionId}/{hechoId}")
     @Tag(name = "public")
@@ -94,42 +96,41 @@ public class ColeccionController {
         return ResponseEntity.status(204).build();
     }
 
-    @GetMapping("/{coleccionId}/hechosFiltrados")
-    @Tag (name="public")
-    @Operation(summary="Obtener los hechos ,consensuados o no, segun lo que se elija")
-    public List<HechoOutputDTO> navegacion(@PathVariable UUID coleccionId,@RequestParam TipoConsenso tipoConsenso){
-        return switch (tipoConsenso) {
-            case Curada -> coleccionService.navegacionCurada(coleccionId);
-            case Irrestricta -> coleccionService.navegacionIrrestricta(coleccionId);
-            default -> throw new RuntimeException("Argumento invalido");
-        };
-    }
 
-    @GetMapping("/{coleccionId}/navegacionFiltrada")
+    @GetMapping("/{coleccionId}/filtrada")
     @Tag(name = "public")
-    @Operation(summary = "Obtener hechos filtrados de una colección")
-    public List<HechoOutputDTO> navegacionFiltrada(@PathVariable UUID coleccionId,
-                                                   @RequestParam(required = false) String titulo,
-                                                   @RequestParam(required = false) String origen,
-                                                   @RequestParam(required = false) String categoria,
-                                                   @RequestParam(required = false) String etiqueta,
-                                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeInicioDelAcontecimiento,
-                                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento
+    @Operation(summary = "Navega una colección, aplicando opcionalmente filtros sobre una base curada o irrestricta.")
+    public List<HechoOutputDTO> navegacionUnificada(
+            @PathVariable UUID coleccionId,
+            @RequestParam(defaultValue = "Irrestricta") String tipoConsenso,
 
+            @RequestParam(required = false) String titulo,
+            @RequestParam(required = false) String origen,
+            @RequestParam(required = false) String categoria,
+            @RequestParam(required = false) String etiqueta,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeInicioDelAcontecimiento,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento
     ) {
+
         List<Filtro> filtros = Stream.of(
-                FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_TITULO, new CriterioStringDTO(titulo)),
-                FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ORIGEN, new CriterioStringDTO(origen)),
-                FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, new CriterioStringDTO(categoria)),
-                FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ETIQUETA, new CriterioStringDTO(etiqueta)),
-                FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHA, new CriterioFechaDTO(fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento))
-        ).filter(Objects::nonNull) // filtra los null
+                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_TITULO, new CriterioStringDTO(titulo)),
+                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ORIGEN, new CriterioStringDTO(origen)),
+                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, new CriterioStringDTO(categoria)),
+                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ETIQUETA, new CriterioStringDTO(etiqueta)),
+                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHA, new CriterioFechaDTO(fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento))
+                ).filter(Objects::nonNull)
                 .collect(Collectors.toList());
-        return coleccionService.navegacionFiltrada(coleccionId, filtros);
+
+        return coleccionService.navegacionUnificada(coleccionId, tipoConsenso, filtros);
     }
 
     @PutMapping("/{coleccionId}/algoritmo")
     public ColeccionOutputDTO configurarAlgoritmoConsenso(@PathVariable UUID coleccionId, @RequestParam AlgoritmoDeConsenso algoritmo){
         return coleccionService.configurarAlgoritmoConsenso(coleccionId,algoritmo);
+    }
+
+    @GetMapping("/destacadas")
+    public List<ColeccionOutputDTO> getDestacadas(){
+        return coleccionService.getDestacadas();
     }
 }
