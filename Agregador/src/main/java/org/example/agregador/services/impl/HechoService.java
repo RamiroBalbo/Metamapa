@@ -10,6 +10,7 @@ import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.proyeccion.HechoMapaProjection;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
@@ -159,11 +160,13 @@ public class HechoService implements IHechoService {
 
     @Transactional
     @Cacheable("hechosParaMapa")
-    public List<HechoMapaDTO> getHechosMapa(){
-        List<Object[]> results = hechoRepository.getHechosMapa();
+    public List<HechoMapaDTO> getHechosMapa() {
+        // El repositorio ahora devuelve una lista de proyecciones, con los tipos ya correctos
+        List<HechoMapaProjection> results = hechoRepository.getHechosMapa();
 
+        // El mapeo es directo y seguro, sin castings
         return results.stream()
-                .map(r -> new HechoMapaDTO((String) r[0], (UUID) r[1], (Long) r[3], (Long) r[4]))
+                .map(p -> new HechoMapaDTO(p.getTitulo(), p.getId(), p.getLatitud(), p.getLongitud()))
                 .collect(Collectors.toList());
     }
 
