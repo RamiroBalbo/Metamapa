@@ -8,6 +8,7 @@ import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.IOrquestadorService;
 import org.example.orquestador.utils.MultipartFileResource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.stereotype.Service;
@@ -204,5 +205,12 @@ public class OrquestadorService implements IOrquestadorService {
     public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
         webClientAgr.put().uri("/hechos/realizarCambio").bodyValue(dto).retrieve().bodyToMono(Void.class).block();
     }
+
+    @Override
+    public PageResponseDTO<HechoDTO> obtenerHechosPaginados(int page,int size){
+        return webClientAgr.get().uri("/hechos/paginados?page=" +page+"&size="+size).retrieve().
+                bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoDTO>>() {}).block();
+    }
+
 }
 

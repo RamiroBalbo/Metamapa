@@ -60,13 +60,19 @@ public class OrquestadorController {
             coleccionId, tipoDeNavegacion, origen, categoria, etiqueta, fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento);
     }
 
-/*
+    @GetMapping("/hechos/paginados")
+    public ResponseEntity<PageResponseDTO<HechoDTO>> obtenerHechosPaginados(@RequestParam(defaultValue = "0") int page,
+                                                                            @RequestParam(defaultValue = "10") int size){
+        PageResponseDTO<HechoDTO> resultado = orquestadorService.obtenerHechosPaginados(page,size);
+        return ResponseEntity.ok(resultado);
+    }
+
+
     @GetMapping("/colecciones/{coleccionId}/navegacion")
     public List<HechoDTO> modoNavegacion(@PathVariable UUID coleccionId,@RequestParam TipoConsenso tipoConsenso){ // deberia ser a partir de una coleccion y devuelve hechos
         return orquestadorService.modoNavegacion(coleccionId,tipoConsenso);
     }
 
- */
 
     @GetMapping("/hechos/{hechoId}")
     public HechoDTO obtenerHecho(@PathVariable UUID hechoId){

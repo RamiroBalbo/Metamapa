@@ -1,6 +1,5 @@
 package org.example.agregador.models.dtos;
 
-import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
