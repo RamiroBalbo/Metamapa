@@ -48,8 +48,9 @@ public class OrquestadorService implements IOrquestadorService {
                 .block();
     }
 
+    @Override
     public List<CategoriaDTO> getAllCategorias(){
-        return webClientAgr.get().uri("/categorias").retrieve().bodyToFlux(String.class).collectList().block();
+        return webClientAgr.get().uri("/categorias").retrieve().bodyToFlux(CategoriaDTO.class).collectList().block();
     }
 
     @Override
