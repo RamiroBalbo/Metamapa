@@ -30,7 +30,7 @@ public class SolicitudController {
     }
 
     @GetMapping("/pendientes")
-    public List<SolicitudOutputDTO> getPendientes(@RequestParam UUID denunciaID){
+    public List<SolicitudOutputDTO> getPendientes(){
         return solicitudService.solicitudesPendientes();
     }
 
