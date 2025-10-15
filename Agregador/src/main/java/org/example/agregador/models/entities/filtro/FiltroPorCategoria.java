@@ -12,7 +12,7 @@ import org.example.agregador.models.entities.Hecho;
 @DiscriminatorValue("FILTRO_POR_CATEGORIA")
 public class FiltroPorCategoria extends Filtro {
 
-    @Column(name = "categoria", nullable = false)
+    @Column(name = "categoria")
     private String categoria;
 
     public FiltroPorCategoria(String categoria) {

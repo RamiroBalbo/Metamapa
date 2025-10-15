@@ -29,8 +29,11 @@ public class ColeccionController {
     @Autowired
     private IColeccionService coleccionService;
 
+    @Autowired
+    private FactoryFiltro factoryFiltro;
+
     @PostMapping
-    @Tag(name = "private")
+    @Tag(name = "public")
     @Operation(summary = "Crear una nueva colección")
     public ColeccionOutputDTO create(@RequestBody ColeccionInputDTO coleccionInputDTO) {
         return coleccionService.create(coleccionInputDTO);
@@ -81,7 +84,7 @@ public class ColeccionController {
     public void addCriterioCriterioDePertenencia(@PathVariable UUID coleccionId,
                                                  @RequestBody CriterioDTO criterioDTO)
     {
-        coleccionService.addFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(criterioDTO.getTipoFiltro(), criterioDTO));
+        coleccionService.addFiltroAndReload(coleccionId, factoryFiltro.crearFiltro(criterioDTO.getTipoFiltro(), criterioDTO));
     }
 
     //TODO: Endpoint que devuelve Filtros disponibles
@@ -92,7 +95,7 @@ public class ColeccionController {
     public ResponseEntity<Void> deleteCriterioDePertenencia(@PathVariable UUID coleccionId,
                                                             @RequestBody CriterioDTO criterioDTO)
     {
-        coleccionService.deleteFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(criterioDTO.getTipoFiltro(), criterioDTO));
+        coleccionService.deleteFiltroAndReload(coleccionId, factoryFiltro.crearFiltro(criterioDTO.getTipoFiltro(), criterioDTO));
         return ResponseEntity.status(204).build();
     }
 
@@ -113,11 +116,11 @@ public class ColeccionController {
     ) {
 
         List<Filtro> filtros = Stream.of(
-                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_TITULO, new CriterioStringDTO(titulo)),
-                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ORIGEN, new CriterioStringDTO(origen)),
-                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, new CriterioStringDTO(categoria)),
-                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ETIQUETA, new CriterioStringDTO(etiqueta)),
-                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHA, new CriterioFechaDTO(fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento))
+                        factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_TITULO, new CriterioStringDTO(titulo)),
+                        factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ORIGEN, new CriterioStringDTO(origen)),
+                        factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, new CriterioStringDTO(categoria)),
+                        factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ETIQUETA, new CriterioStringDTO(etiqueta)),
+                        factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHA, new CriterioFechaDTO(fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento))
                 ).filter(Objects::nonNull)
                 .collect(Collectors.toList());
 

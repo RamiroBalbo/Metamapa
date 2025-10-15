@@ -9,6 +9,7 @@ import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.repositories.IColeccionesRepository;
+import org.example.agregador.models.repositories.IFiltroRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
 import org.example.agregador.strategies.AlgoritmoAbsoluto;
@@ -41,6 +42,8 @@ public class ColeccionService implements IColeccionService {
     private IHechoRepository hechoRepository;
     @Autowired
     private ModelMapper modelMapper;
+    @Autowired
+    private IFiltroRepository filtroRepository;
 
 
     public ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO) {
@@ -134,7 +137,9 @@ public class ColeccionService implements IColeccionService {
         Coleccion coleccion = coleccionRepository.findById(coleccionID)
                 .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionID));
 
-        coleccion.getCriteriosDePertenencia().add(filtro);
+        Filtro filtroGuardado = filtroRepository.save(filtro);
+
+        coleccion.getCriteriosDePertenencia().add(filtroGuardado);
 
         coleccionRepository.save(coleccion);
         reload(coleccionID);
@@ -153,11 +158,15 @@ public class ColeccionService implements IColeccionService {
 
     //TODO: Por alguna razon que desconozco es privado el metodo
     private void addHechosToColeccion(Coleccion coleccion, List<Hecho> hechos) {
-        List<Hecho> hechosNuevos = new ArrayList<>(hechos);
+        List<Hecho> hechosFiltrados = new ArrayList<>(hechos);
 
-        coleccion.getCriteriosDePertenencia().forEach(filtro -> filtro.aplicarFiltro(hechosNuevos));
+        for (Filtro filtro : coleccion.getCriteriosDePertenencia()) {
+            hechosFiltrados = filtro.aplicarFiltro(hechosFiltrados);
+        }
 
-        for (Hecho hecho : hechosNuevos) {
+        coleccion.getHechos().clear();
+
+        for (Hecho hecho : hechosFiltrados) {
             Hecho managedHecho = hechoRepository.findById(hecho.getId()).orElse(hecho);
             coleccion.getHechos().add(managedHecho);
         }
