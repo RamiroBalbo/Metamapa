@@ -37,16 +37,14 @@ public class HechoScheduler {
 
         for (Hecho h : hechosTraidos) {
             String titulo = h.getTitulo();
-            if (titulo == null || titulo.isBlank()) continue; // ignorar sin título
+            if (titulo == null || titulo.isBlank()) continue;
 
-            // si ya existe en la BD (por título), lo saltamos
             if (hechoRepository.existsByTitulo(titulo)) continue;
 
-            Hecho guardado = hechoRepository.save(h); // devuelve la entidad persistida
+            Hecho guardado = hechoRepository.save(h);
             hechosNuevos.add(guardado);
         }
-
-        // llamás al otro método con la lista real de hechos guardados
+        
         coleccionService.actualizarHechosDeColecciones(hechosNuevos);
     }
 
