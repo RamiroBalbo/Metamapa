@@ -2,6 +2,7 @@ package org.example.agregador.services.impl;
 
 import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
+import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Personas.Persona;
 import org.example.agregador.models.entities.Solicitud;
@@ -61,7 +62,7 @@ public class SolicitudService implements ISolicitudService {
     }
 
     public List<SolicitudOutputDTO> solicitudesPendientes(){
-        List<Solicitud> solicitudes = solicitudRepository.findAllByEstado_Pendiente();
+        List<Solicitud> solicitudes = solicitudRepository.findAllByEstado(Estado.Pendiente);
         return solicitudes.stream()
                 .map(solicitud -> modelMapper.map(solicitud, SolicitudOutputDTO.class))
                 .collect(Collectors.toList());
