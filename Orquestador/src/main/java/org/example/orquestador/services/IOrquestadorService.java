@@ -44,5 +44,7 @@ public interface IOrquestadorService {
     void eliminarHecho(UUID hechoId);
 
     PageResponseDTO<HechoDTO> obtenerHechosPaginados(int page, int size);
+
+    List<CategoriaDTO> getAllCategorias();
 }
 

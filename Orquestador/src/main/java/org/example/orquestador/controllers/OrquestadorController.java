@@ -95,6 +95,11 @@ public class OrquestadorController {
         return orquestadorService.solicitarEliminacion(hechoId,solicitud);
     }
 
+    @GetMapping("/categorias")
+    public List<CategoriaDTO> obtenerCategorias(){
+        return orquestadorService.getAllCategorias();
+    }
+
     //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----
 
     @PostMapping("/hechos")

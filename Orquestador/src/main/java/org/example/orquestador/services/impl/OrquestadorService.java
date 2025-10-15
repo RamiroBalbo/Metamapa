@@ -44,8 +44,12 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public List<ColeccionDTO> obtenerColeccionesDisponibles() {
-        return webClientAgr.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class).collectList() // convierte Flux en Mono<List<ColeccionDTO>>
+        return webClientAgr.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class).collectList()
                 .block();
+    }
+
+    public List<CategoriaDTO> getAllCategorias(){
+        return webClientAgr.get().uri("/categorias").retrieve().bodyToFlux(String.class).collectList().block();
     }
 
     @Override
