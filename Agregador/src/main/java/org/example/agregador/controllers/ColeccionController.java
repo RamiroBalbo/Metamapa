@@ -115,14 +115,25 @@ public class ColeccionController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento
     ) {
 
-        List<Filtro> filtros = Stream.of(
-                        factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_TITULO, new CriterioStringDTO(titulo)),
-                        factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ORIGEN, new CriterioStringDTO(origen)),
-                        factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, new CriterioStringDTO(categoria)),
-                        factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ETIQUETA, new CriterioStringDTO(etiqueta)),
-                        factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHAS_DE_ACONTECIMIENTO, new CriterioFechaDTO(fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento))
-                ).filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        List<Filtro> filtros = new ArrayList<>();
+
+        if (titulo != null && !titulo.isBlank()) {
+            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_TITULO, new CriterioStringDTO(titulo)));
+        }
+        if (origen != null && !origen.isBlank()) {
+            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ORIGEN, new CriterioStringDTO(origen)));
+        }
+        if (categoria != null && !categoria.isBlank()) {
+            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, new CriterioStringDTO(categoria)));
+        }
+        if (etiqueta != null && !etiqueta.isBlank()) {
+            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ETIQUETA, new CriterioStringDTO(etiqueta)));
+        }
+
+        if (fechaDeInicioDelAcontecimiento != null || fechaDeFinDelAcontecimiento != null) {
+            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHAS_DE_ACONTECIMIENTO, new CriterioFechaDTO(fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento)));
+        }
+
 
         return coleccionService.navegacionUnificada(coleccionId, tipoConsenso, filtros);
     }
