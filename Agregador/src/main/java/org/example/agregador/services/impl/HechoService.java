@@ -2,11 +2,13 @@ package org.example.agregador.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import org.example.agregador.models.dtos.CambioDeHechoDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Coleccion;
+import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.IColeccionesRepository;
@@ -147,6 +149,14 @@ public class HechoService implements IHechoService {
         hechoRepository.delete(hecho);
     }
 
+    @Override
+    public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
+        Hecho hecho = hechoRepository.findById(dto.getHechoId()).
+                orElseThrow(() -> new NotFoundException("No se encontró el hecho"));
+        Estado estado= dto.getEstado();
+        hecho.setEstado(estado);
+    }
+
     @Transactional
     @Cacheable("hechosParaMapa")
     public List<HechoMapaDTO> getHechosMapa(){
@@ -156,6 +166,7 @@ public class HechoService implements IHechoService {
                 .map(r -> new HechoMapaDTO((String) r[0], (UUID) r[1], (Long) r[3], (Long) r[4]))
                 .collect(Collectors.toList());
     }
+
 
     //ESTO BORRA EL CACHE (EXPLICO POR LAS DUDAS)
     @Scheduled(fixedRate = 30 * 60 * 1000)

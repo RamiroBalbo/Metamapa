@@ -1,5 +1,6 @@
 package org.example.agregador.controllers;
 
+import org.example.agregador.models.dtos.CambioDeHechoDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
@@ -53,5 +54,10 @@ public class HechoController {
     @GetMapping("/hechosMapa")
     public List<HechoMapaDTO> getHechosMapa(){
         return hechoService.getHechosMapa();
+    }
+
+    @PutMapping("/realizarCambio")
+    public void realizarCambioSobreHecho(CambioDeHechoDTO cambio){
+        hechoService.realizarCambioSobreHecho(cambio);
     }
 }

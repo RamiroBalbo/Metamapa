@@ -192,5 +192,10 @@ public class OrquestadorService implements IOrquestadorService {
     public List<SolicitudtDTO> obtenerSolicitudesPendientes(){
         return webClientAgr.get().uri("/solicitudes/pendientes").retrieve().bodyToFlux(SolicitudtDTO.class).collectList().block();
     }
+
+    @Override
+    public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
+        webClientAgr.put().uri("/hechos/realizarCambio").bodyValue(dto).retrieve().bodyToMono(Void.class).block();
+    }
 }
 
