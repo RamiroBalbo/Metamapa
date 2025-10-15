@@ -1,5 +1,6 @@
 package org.example.agregador.schedulers;
 
+import jakarta.annotation.PostConstruct;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.IColeccionesRepository;
@@ -29,6 +30,7 @@ public class HechoScheduler {
 
     // Actualiza HechoRepository
     @Scheduled(cron = "0 0 * * * *")
+    @PostConstruct
     public void actualizarHechos() {
         List<Hecho> hechosTraidos = importadorDeFuentes.traerHechosDeFuentes();
         List<Hecho> hechosNuevos = new ArrayList<>();

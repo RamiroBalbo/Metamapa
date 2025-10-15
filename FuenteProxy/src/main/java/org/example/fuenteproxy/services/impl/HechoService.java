@@ -40,7 +40,6 @@ public class HechoService implements IHechoService {
 
 
 
-    @Scheduled(cron = "0 0 1 * * *")
     public void obtenerMasHechosDeApis() {
         List<Hecho> listaHechos = new ArrayList<>(desastresService.getAllDesastresPaginados());
         listaHechos.forEach(hecho -> hecho.setConsultado(true));

@@ -2,19 +2,18 @@ package org.example.agregador.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import org.example.agregador.config.converters.BytesToUUIDConverter;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
-import org.example.agregador.models.entities.proyeccion.HechoMapaProjection;
+import org.example.agregador.config.converters.HechoMapaProjection;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.IUbicacionRepository;
-import org.example.agregador.schedulers.estadisticas.entidades.EstadisticaCalculada;
-import org.example.agregador.schedulers.estadisticas.entidades.TipoDeCampo;
 import org.example.agregador.services.IHechoService;
 import org.example.agregador.services.IUbicacionService;
 import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
@@ -148,15 +147,22 @@ public class HechoService implements IHechoService {
         hechoRepository.delete(hecho);
     }
 
+    @Autowired
+    private BytesToUUIDConverter bytesToUUIDConverter;
+
     @Transactional
     @Cacheable("hechosParaMapa")
     public List<HechoMapaDTO> getHechosMapa() {
         // El repositorio ahora devuelve una lista de proyecciones, con los tipos ya correctos
         List<HechoMapaProjection> results = hechoRepository.getHechosMapa();
 
-        // El mapeo es directo y seguro, sin castings
+        // Convertimos manualmente el byte[] a UUID usando nuestro converter
         return results.stream()
-                .map(p -> new HechoMapaDTO(p.getTitulo(), p.getId(), p.getLatitud(), p.getLongitud()))
+                .map(p -> new HechoMapaDTO(
+                    p.getTitulo(), 
+                    bytesToUUIDConverter.convert(p.getId()), 
+                    p.getLatitud(), 
+                    p.getLongitud()))
                 .collect(Collectors.toList());
     }
 
