@@ -4,14 +4,11 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.example.agregador.models.dtos.CambioDeHechoDTO;
 import org.example.agregador.config.converters.BytesToUUIDConverter;
-import org.example.agregador.config.converters.BytesToUUIDConverter;
-import org.example.agregador.models.dtos.CambioDeHechoDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Coleccion;
-import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.config.converters.HechoMapaProjection;
@@ -30,6 +27,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import java.util.*;
@@ -67,6 +67,13 @@ public class HechoService implements IHechoService {
     public List<HechoOutputDTO> findAll() {
         List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
         return hechos.stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
+    }
+
+    @Override
+    public Page<HechoOutputDTO> obtenerHechosPaginados(int page, int size){
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Hecho> pageEntities= hechoRepository.findAll(pageable);
+        return pageEntities.map(HechoOutputDTO::fromEntity);
     }
 
     @Override

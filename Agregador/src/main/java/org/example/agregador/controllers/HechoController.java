@@ -1,11 +1,13 @@
 package org.example.agregador.controllers;
 
 import org.example.agregador.models.dtos.CambioDeHechoDTO;
+import org.example.agregador.models.dtos.PageResponseDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 
 import org.example.agregador.services.IHechoService;
+import org.springframework.data.domain.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -59,5 +61,12 @@ public class HechoController {
     @PutMapping("/realizarCambio")
     public void realizarCambioSobreHecho(CambioDeHechoDTO cambio){
         hechoService.realizarCambioSobreHecho(cambio);
+    }
+
+    @GetMapping("/paginados")
+    public PageResponseDTO<HechoOutputDTO> hechosPaginados(@RequestParam(defaultValue = "0") int page,
+                                                           @RequestParam(defaultValue = "10") int size){
+        Page<HechoOutputDTO> resultado = hechoService.obtenerHechosPaginados(page,size);
+        return PageResponseDTO.fromPage(resultado);
     }
 }
