@@ -40,7 +40,6 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     // TODO: Ver los block, por los temas de asincronismo. Ademas ver lo que dijo rama de los dto con mayus
-    //TODO: Ver si hacen falta inputs, outputs :c
 
     @Override
     public List<ColeccionDTO> obtenerColeccionesDisponibles() {
@@ -187,6 +186,11 @@ public class OrquestadorService implements IOrquestadorService {
                 .retrieve()
                 .bodyToMono(ColeccionDTO.class)
                 .block();
+    }
+
+    @Override
+    public List<SolicitudtDTO> obtenerSolicitudesPendientes(){
+        return webClientAgr.get().uri("/solicitudes/pendientes").retrieve().bodyToFlux(SolicitudtDTO.class).collectList().block();
     }
 }
 

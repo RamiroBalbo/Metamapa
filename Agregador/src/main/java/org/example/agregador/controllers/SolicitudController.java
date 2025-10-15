@@ -7,6 +7,7 @@ import org.example.agregador.services.ISolicitudService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -26,6 +27,11 @@ public class SolicitudController {
     @Tag(name = "public")
     public SolicitudOutputDTO getSolicitud(@PathVariable UUID solicitudId){
         return solicitudService.getSolicitud(solicitudId);
+    }
+
+    @GetMapping("/pendientes")
+    public List<SolicitudOutputDTO> getPendientes(@RequestParam UUID denunciaID){
+        return solicitudService.solicitudesPendientes();
     }
 
 }

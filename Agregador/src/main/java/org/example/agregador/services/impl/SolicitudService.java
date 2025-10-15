@@ -17,7 +17,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Import(ModelMapperConfig.class)
 
@@ -56,6 +58,13 @@ public class SolicitudService implements ISolicitudService {
                 .orElseThrow(() -> new NotFoundException("No se encontró la solicitud con ID: " + denunciaID));
 
         return modelMapper.map(solicitud, SolicitudOutputDTO.class);
+    }
+
+    public List<SolicitudOutputDTO> solicitudesPendientes(){
+        List<Solicitud> solicitudes = solicitudRepository.findAllByEstado_Pendiente();
+        return solicitudes.stream()
+                .map(solicitud -> modelMapper.map(solicitud, SolicitudOutputDTO.class))
+                .collect(Collectors.toList());
     }
 
 }

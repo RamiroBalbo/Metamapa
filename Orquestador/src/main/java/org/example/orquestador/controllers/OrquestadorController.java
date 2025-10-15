@@ -148,4 +148,10 @@ public class OrquestadorController {
         orquestadorService.importarFuente(archivoDto);
     }
 
+    @GetMapping("/solicitudes/pendientes")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public List<SolicitudtDTO> obtenerSolicitudesPendientes(){
+        return orquestadorService.obtenerSolicitudesPendientes();
+    }
+
 }
