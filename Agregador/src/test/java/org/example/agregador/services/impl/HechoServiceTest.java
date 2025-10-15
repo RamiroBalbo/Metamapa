@@ -159,9 +159,9 @@ class HechoServiceTest {
         desastreDTO.setTitulo("Titulo1");
         desastreDTO.setDescripcion("Descripcion1");
         desastreDTO.setCategoria("Categoria1");
-        desastreDTO.setLatitud(10.0);
-        desastreDTO.setLongitud(10.0);
-        desastreDTO.setFecha_hecho(ZonedDateTime.of(2025, 5, 28, 0, 0, 0, 0, ZoneId.of("UTC")));
+        desastreDTO.setLat(10.0);
+        desastreDTO.setLon(10.0);
+        desastreDTO.setFechaDeAcontecimiento(ZonedDateTime.of(2025, 5, 28, 0, 0, 0, 0, ZoneId.of("UTC")));
         Hecho hechoProxy = modelMapper.map(desastreDTO, Hecho.class);
         hechoProxy.setOrigen(Origen.proxy);
         List<Hecho> desastres = List.of(hechoProxy);

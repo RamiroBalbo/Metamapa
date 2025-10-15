@@ -4,7 +4,6 @@ import org.example.agregador.models.dtos.inputDTOs.HechoProxyDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoDinamicoInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.UbicacionInputDTO;
-import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
 import org.example.agregador.services.ICategoriaService;
@@ -77,7 +76,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setDescripcion(hechoEstaticoInputDTO.getDescripcion());
         hecho.setCategoria(categoriaService.create(hechoEstaticoInputDTO.getCategoria()));
 
-        UbicacionInputDTO ubicacionDTO = new UbicacionInputDTO(hechoEstaticoInputDTO.getLatitud(), hechoEstaticoInputDTO.getLongitud());
+        UbicacionInputDTO ubicacionDTO = new UbicacionInputDTO(hechoEstaticoInputDTO.getLat(), hechoEstaticoInputDTO.getLon());
         hecho.setUbicacion(ubicacionService.create(ubicacionDTO));
 
         hecho.setFechaDelAcontecimiento(hechoEstaticoInputDTO.getFecha());
@@ -94,13 +93,13 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setDescripcion(desastre.getDescripcion());
         hecho.setCategoria(categoriaService.create(desastre.getCategoria()));
 
-        UbicacionInputDTO ubicacionDTO = new UbicacionInputDTO(desastre.getLatitud(), desastre.getLongitud());
-        ubicacionDTO.setLatitud(desastre.getLatitud());
-        ubicacionDTO.setLongitud(desastre.getLongitud());
+        UbicacionInputDTO ubicacionDTO = new UbicacionInputDTO(desastre.getLat(), desastre.getLon());
+        ubicacionDTO.setLatitud(desastre.getLat());
+        ubicacionDTO.setLongitud(desastre.getLon());
 
         hecho.setUbicacion(ubicacionService.create(ubicacionDTO));
 
-        hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
+        hecho.setFechaDelAcontecimiento(desastre.getFechaDeAcontecimiento());
         hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
         hecho.setHechoDenunciado(false);
         hecho.setOrigen(Origen.proxy);

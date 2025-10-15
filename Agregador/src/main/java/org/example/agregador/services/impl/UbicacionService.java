@@ -124,6 +124,7 @@ public class UbicacionService implements IUbicacionService {
     @Override
     public Ubicacion create(UbicacionInputDTO dto) {
 
+        System.out.println("Creando ubicacion con datos: " + dto.getLatitud() + ", " + dto.getLongitud());
             
         if (dto == null) {
             throw new IllegalArgumentException("El DTO de ubicación no puede ser nulo");

@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Repository
@@ -70,8 +71,12 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
     @Query(
             value = "SELECT h.titulo AS titulo, h.id AS id, u.latitud AS latitud, u.longitud AS longitud " +
                     "FROM hechos h " +
-                    "JOIN ubicaciones u ON h.ubicacion_id = u.id",
+                    "JOIN ubicaciones u ON h.ubicacion_id = u.id " +
+                    "LIMIT 40",
             nativeQuery = true
     )
-    List<HechoMapaProjection> getHechosMapa(); // Cambia el tipo de retorno
+    List<HechoMapaProjection> getHechosMapa();
+
+    @Query("SELECT h.titulo FROM Hecho h WHERE h.titulo IN :titulos")
+    Set<String> findTitulosExistentes(@Param("titulos") List<String> titulos);
 }

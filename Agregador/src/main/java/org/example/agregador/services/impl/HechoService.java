@@ -166,10 +166,8 @@ public class HechoService implements IHechoService {
     @Transactional
     @Cacheable("hechosParaMapa")
     public List<HechoMapaDTO> getHechosMapa() {
-        // El repositorio ahora devuelve una lista de proyecciones, con los tipos ya correctos
         List<HechoMapaProjection> results = hechoRepository.getHechosMapa();
 
-        // Convertimos manualmente el byte[] a UUID usando nuestro converter
         return results.stream()
                 .map(p -> new HechoMapaDTO(
                     p.getTitulo(),
