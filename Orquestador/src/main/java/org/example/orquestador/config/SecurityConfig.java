@@ -20,28 +20,45 @@ public class SecurityConfig {
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
-        System.out.println("---Configurando Security---");
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> {
+                    // --- ENDPOINTS PÚBLICOS (NO REQUIEREN AUTENTICACIÓN) ---
+                    auth.requestMatchers("/api/auth/**").permitAll();
 
-        http.
-                csrf(AbstractHttpConfigurer::disable).
-                sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).
-                authorizeHttpRequests(auth->{
-                    auth.requestMatchers("/api/auth","/api/auth/refresh","/api/auth/registro","/api/colecciones/filtradas/{coleccionId}"
-                            ,"/api/colecciones/navegacion","/api/hechos/solicitud/{hechoId}", "/api/colecciones/destacadas").permitAll();// Sin autenticacion requerida
+                    auth.requestMatchers(HttpMethod.GET,
+                            "/api/colecciones/**",
+                            "/api/hechos/{hechoId}",
+                            "/api/hechosMapa"
+                    ).permitAll();
 
-                    auth.requestMatchers(HttpMethod.GET,"/api/hechosMapa", "/api/colecciones","/api/hechos/{hechoId}").permitAll(); // especificamente para el get
+                    // Permite a CUALQUIERA enviar una solicitud de eliminación
+                    auth.requestMatchers(HttpMethod.POST, "/api/hechos/solicitud/{hechoId}").permitAll();
 
-                    auth.requestMatchers("/api/hechos","/api/hechos/{hechoId}").hasAnyRole("ADMINISTRADOR","CONTRIBUYENTE");
+                    // --- ENDPOINTS PROTEGIDOS ---
 
-                    auth.requestMatchers("/api/colecciones","/api/colecciones/solicitudes",
-                            "/api/colecciones/{coleccionId}","/api/fuente","/api/{coleccionId}/algoritmo").hasRole("ADMINISTRADOR");
-
+                    // Requiere estar autenticado para ver roles/permisos
                     auth.requestMatchers("/api/auth/user/roles-permisos").authenticated();
 
+                    // Permite a CONTRIBUYENTE o ADMIN subir/editar hechos
+                    auth.requestMatchers(HttpMethod.POST, "/api/hechos").hasAnyRole("CONTRIBUYENTE", "ADMINISTRADOR");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/hechos/{hechoId}").hasAnyRole("CONTRIBUYENTE", "ADMINISTRADOR");
+
+                    // Permite SOLO a ADMIN borrar hechos y modificar colecciones (POST, PUT, DELETE)
+                    auth.requestMatchers("/api/hechos/{hechoId}").hasRole("ADMINISTRADOR"); // DELETE
+                    auth.requestMatchers("/api/colecciones/**").hasRole("ADMINISTRADOR"); // POST, PUT, DELETE, etc.
+                    auth.requestMatchers(
+                            "/api/fuente",
+                            "/api/{coleccionId}/algoritmo",
+                            "/api/solicitudes/pendientes"
+                    ).hasRole("ADMINISTRADOR");
+
+                    // Cualquier otra petición no definida arriba debe estar autenticada
                     auth.anyRequest().authenticated();
-                }).
-                addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                })
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
