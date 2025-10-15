@@ -107,7 +107,7 @@ public class AuthController {
     }
 
     @PostMapping("/registroAdmin")
-    public ResponseEntity<AuthResponseDTO> registroApi(@RequestBody RegistroAdminDTO registroDTO){
+    public ResponseEntity<AuthResponseDTO> registroAdminApi(@RequestBody RegistroAdminDTO registroDTO){
         System.out.println("Llegó request para registrarse: " + registroDTO);
         try {
             loginService.registroAdminApi(registroDTO);

@@ -19,6 +19,4 @@ public class RegistroAdminDTO {
     String nombre;
     String apellido;
     //id del admin que lo creo (para despues)
-    Rol rol;
-    List<Permiso> permisos;
 }
