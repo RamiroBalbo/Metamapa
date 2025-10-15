@@ -93,7 +93,11 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hecho.setTitulo(desastre.getTitulo());
         hecho.setDescripcion(desastre.getDescripcion());
         hecho.setCategoria(categoriaService.create(desastre.getCategoria()));
+
         UbicacionInputDTO ubicacionDTO = new UbicacionInputDTO(desastre.getLatitud(), desastre.getLongitud());
+        ubicacionDTO.setLatitud(desastre.getLatitud());
+        ubicacionDTO.setLongitud(desastre.getLongitud());
+
         hecho.setUbicacion(ubicacionService.create(ubicacionDTO));
 
         hecho.setFechaDelAcontecimiento(desastre.getFecha_hecho());
