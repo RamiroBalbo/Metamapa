@@ -38,5 +38,9 @@ public interface IOrquestadorService {
     List<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
                                             String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin);
     List<SolicitudtDTO> obtenerSolicitudesPendientes();
+
+    void realizarCambioSobreHecho(CambioDeHechoDTO dto);
+
+    void eliminarHecho(UUID hechoId);
 }
 

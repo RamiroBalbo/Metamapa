@@ -113,6 +113,13 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
+    public void eliminarHecho(UUID hechoId){
+        webClientAgr.delete().uri(uriBuilder -> uriBuilder
+                .path("/hechos/{hechoId}")
+                .build(hechoId)).retrieve().bodyToMono(Void.class).block();
+    }
+
+    @Override
     public ColeccionDTO subirColeccion(ColeccionDTO coleccion) {
         return webClientAgr.post().uri("/colecciones").bodyValue(coleccion).retrieve().bodyToMono(ColeccionDTO.class).block();
     }
@@ -191,6 +198,11 @@ public class OrquestadorService implements IOrquestadorService {
     @Override
     public List<SolicitudtDTO> obtenerSolicitudesPendientes(){
         return webClientAgr.get().uri("/solicitudes/pendientes").retrieve().bodyToFlux(SolicitudtDTO.class).collectList().block();
+    }
+
+    @Override
+    public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
+        webClientAgr.put().uri("/hechos/realizarCambio").bodyValue(dto).retrieve().bodyToMono(Void.class).block();
     }
 }
 

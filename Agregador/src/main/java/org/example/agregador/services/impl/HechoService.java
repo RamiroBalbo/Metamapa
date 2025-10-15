@@ -2,12 +2,17 @@ package org.example.agregador.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import org.example.agregador.models.dtos.CambioDeHechoDTO;
 import org.example.agregador.config.converters.BytesToUUIDConverter;
+import org.example.agregador.config.converters.BytesToUUIDConverter;
+import org.example.agregador.models.dtos.CambioDeHechoDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Coleccion;
+import org.example.agregador.models.entities.Estado;
+import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.config.converters.HechoMapaProjection;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
@@ -147,6 +152,14 @@ public class HechoService implements IHechoService {
         hechoRepository.delete(hecho);
     }
 
+    @Override
+    public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
+        Hecho hecho = hechoRepository.findById(dto.getHechoId()).
+                orElseThrow(() -> new NotFoundException("No se encontró el hecho"));
+        Estado estado= dto.getEstado();
+        hecho.setEstado(estado);
+    }
+
     @Autowired
     private BytesToUUIDConverter bytesToUUIDConverter;
 
@@ -159,12 +172,13 @@ public class HechoService implements IHechoService {
         // Convertimos manualmente el byte[] a UUID usando nuestro converter
         return results.stream()
                 .map(p -> new HechoMapaDTO(
-                    p.getTitulo(), 
-                    bytesToUUIDConverter.convert(p.getId()), 
-                    p.getLatitud(), 
+                    p.getTitulo(),
+                    bytesToUUIDConverter.convert(p.getId()),
+                    p.getLatitud(),
                     p.getLongitud()))
                 .collect(Collectors.toList());
     }
+
 
     //ESTO BORRA EL CACHE (EXPLICO POR LAS DUDAS)
     @Scheduled(fixedRate = 30 * 60 * 1000)

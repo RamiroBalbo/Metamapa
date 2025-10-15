@@ -1,5 +1,6 @@
 package org.example.agregador.services;
 
+import org.example.agregador.models.dtos.CambioDeHechoDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
@@ -18,4 +19,6 @@ public interface IHechoService {
     void eliminarHecho(UUID id);
 
     List<HechoMapaDTO> getHechosMapa();
+
+    void realizarCambioSobreHecho(CambioDeHechoDTO dto);
 }

@@ -109,6 +109,8 @@ public class OrquestadorController {
 
     // TODO: Panel de control
 
+    @DeleteMapping("/hechos/{hechoId}")
+    public void deleteHecho(@PathVariable UUID hechoId) {orquestadorService.eliminarHecho(hechoId);}
 
     @PostMapping("/colecciones")
     @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('SUBIR_HECHO')") // capaz no hace falta el permiso
@@ -152,6 +154,12 @@ public class OrquestadorController {
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public List<SolicitudtDTO> obtenerSolicitudesPendientes(){
         return orquestadorService.obtenerSolicitudesPendientes();
+    }
+
+    @PutMapping("/colecciones/hechos/modificacion")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('CAMBIAR_HECHO')")
+    public void realizarCambioSolicitud(@RequestBody CambioDeHechoDTO cambio){
+        orquestadorService.realizarCambioSobreHecho(cambio);
     }
 
 }
