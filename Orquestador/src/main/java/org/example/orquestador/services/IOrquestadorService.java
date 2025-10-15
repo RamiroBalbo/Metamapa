@@ -37,5 +37,7 @@ public interface IOrquestadorService {
 
     void importarFuente(MultipartFile archivo, FormatoArchivo formato) throws IOException;
     ColeccionDTO configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo);
+
+    void eliminarHecho(UUID hechoId);
 }
 

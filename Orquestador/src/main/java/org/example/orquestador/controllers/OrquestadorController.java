@@ -96,6 +96,8 @@ public class OrquestadorController {
 
     // TODO: Panel de control
 
+    @DeleteMapping("/hechos/{hechoId}")
+    public void deleteHecho(@PathVariable UUID hechoId) {orquestadorService.deleteHecho(hechoId);}
 
     @PostMapping("/colecciones")
     @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('SUBIR_HECHO')") // capaz no hace falta el permiso

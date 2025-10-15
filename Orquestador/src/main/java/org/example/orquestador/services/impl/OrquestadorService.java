@@ -108,6 +108,13 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
+    public void eliminarHecho(UUID hechoId){
+        webClientAgr.delete().uri(uriBuilder -> uriBuilder
+                .path("/hechos/{hechoId}")
+                .build(hechoId)).retrieve().bodyToMono(Void.class).block();
+    }
+
+    @Override
     public ColeccionDTO subirColeccion(ColeccionDTO coleccion) {
         return webClientAgr.post().uri("/colecciones").bodyValue(coleccion).retrieve().bodyToMono(ColeccionDTO.class).block();
     }
