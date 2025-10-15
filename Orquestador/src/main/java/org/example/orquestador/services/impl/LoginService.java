@@ -2,6 +2,7 @@ package org.example.orquestador.services.impl;
 
 import org.example.orquestador.exceptions.NotFoundException;
 import org.example.orquestador.exceptions.UsuarioAlreadyExistsException;
+import org.example.orquestador.models.dto.RegistroAdminDTO;
 import org.example.orquestador.models.dto.RegistroDTO;
 import org.example.orquestador.models.dto.UserRolesPermissionsDTO;
 import org.example.orquestador.models.entities.Usuario.Permiso;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+import static org.example.orquestador.models.entities.Usuario.Rol.ADMINISTRADOR;
 import static org.example.orquestador.models.entities.Usuario.Rol.CONTRIBUYENTE;
 
 @Service
@@ -90,6 +92,39 @@ public class LoginService implements ILoginService {
 
         System.out.println("Creando nuevo usuario: " + nuevoUsuario.getUsername());
         nuevoUsuario.setRol(CONTRIBUYENTE);
+        Usuario usuario = usuariosRepository.save(nuevoUsuario);
+        if (usuario == null) {
+            System.out.println("No se pudo crear el usuario");
+            throw new RuntimeException("No se pudo crear el usuario");
+        }
+        System.out.println("Usuario creado: " + usuario.getUsername());
+    }
+
+    @Override
+    public void registroAdminApi(RegistroAdminDTO registroDTO) throws UsuarioAlreadyExistsException{
+        if (usuariosRepository.existsByUsername(registroDTO.getUsername())) {
+            throw new UsuarioAlreadyExistsException(registroDTO.getUsername());
+        }
+
+        String passwordCodificada = bCryptPasswordEncoder.encode(registroDTO.getPassword());
+
+        Usuario nuevoUsuario = new Usuario();
+        nuevoUsuario.setUsername(registroDTO.getUsername());
+        nuevoUsuario.setPassword(passwordCodificada);
+
+        nuevoUsuario.setNombre(registroDTO.getNombre());
+        nuevoUsuario.setApellido(registroDTO.getApellido());
+        nuevoUsuario.setPermisos(List.of(
+                    Permiso.SUBIR_HECHO,
+                    Permiso.EDITAR_HECHO,
+                    Permiso.SOLICITAR_ELIMINACION,
+                    Permiso.ELIMINAR_HECHO,
+                    Permiso.CAMBIAR_SOLICITUD,
+                    Permiso.IMPORTAR_ARCHIVO
+            ));
+
+        System.out.println("Creando nuevo usuario: " + nuevoUsuario.getUsername());
+        nuevoUsuario.setRol(ADMINISTRADOR);
         Usuario usuario = usuariosRepository.save(nuevoUsuario);
         if (usuario == null) {
             System.out.println("No se pudo crear el usuario");

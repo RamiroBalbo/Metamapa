@@ -106,6 +106,30 @@ public class AuthController {
         }
     }
 
+    @PostMapping("/registroAdmin")
+    public ResponseEntity<AuthResponseDTO> registroApi(@RequestBody RegistroAdminDTO registroDTO){
+        System.out.println("Llegó request para registrarse: " + registroDTO);
+        try {
+            loginService.registroAdminApi(registroDTO);
+
+            String accessToken = loginService.generarAccessToken(registroDTO.getUsername());
+            String refreshToken = loginService.generarRefreshToken(registroDTO.getUsername());
+
+            AuthResponseDTO response = AuthResponseDTO.builder().accessToken(accessToken).refreshToken(refreshToken).build();
+
+            logger.info("El usuario {} esta registrado. El token generado es: {}", registroDTO.getUsername(), accessToken);
+
+            return ResponseEntity.ok(response);
+
+        } catch (UsuarioAlreadyExistsException e){
+            logger.error("El usuario {} ya existe", registroDTO.getUsername());
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        } catch (Exception e) {
+            logger.error("Error inesperado al registrar el usuario {}", registroDTO.getUsername(), e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
     @GetMapping("/user/roles-permisos")
     public ResponseEntity<UserRolesPermissionsDTO> getUserRolesAndPermissions(Authentication authentication) {
         System.out.println("Llego request para obtener roles y permisos: " + authentication);
