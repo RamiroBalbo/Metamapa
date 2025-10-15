@@ -154,7 +154,7 @@ public class OrquestadorController {
         return orquestadorService.obtenerSolicitudesPendientes();
     }
 
-    @PostMapping("/colecciones/hechos/modificacion")
+    @PutMapping("/colecciones/hechos/modificacion")
     @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('CAMBIAR_HECHO')")
     public void realizarCambioSolicitud(@RequestBody CambioDeHechoDTO cambio){
         orquestadorService.realizarCambioSobreHecho(cambio);
