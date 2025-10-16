@@ -30,9 +30,15 @@ public class SolicitudController {
         return solicitudService.getSolicitud(solicitudId);
     }
 
-    @GetMapping("/pendientes")
+    @GetMapping
+    public List<SolicitudOutputDTO> getSolicitudes(){
+        return solicitudService.getAllSolicitudes();
+    }
+
+
+    @GetMapping("/porEstado")
     public List<SolicitudOutputDTO> getPendientes(@RequestParam Estado estado){
-        return solicitudService.solicitudesPendientes(estado);
+        return solicitudService.solicitudesEstado(estado);
     }
 
 }

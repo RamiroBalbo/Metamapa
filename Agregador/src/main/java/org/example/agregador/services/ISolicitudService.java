@@ -10,5 +10,7 @@ import java.util.UUID;
 public interface ISolicitudService {
     void cargarDenuncia (SolicitudInputDTO solicitud) throws Exception;
     SolicitudOutputDTO getSolicitud(UUID denunciaID);
-    List<SolicitudOutputDTO> solicitudesPendientes(Estado estado);
+    List<SolicitudOutputDTO> solicitudesEstado(Estado estado);
+
+    List<SolicitudOutputDTO> getAllSolicitudes();
 }
