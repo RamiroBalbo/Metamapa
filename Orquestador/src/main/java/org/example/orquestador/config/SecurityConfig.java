@@ -29,9 +29,11 @@ public class SecurityConfig {
                     auth.requestMatchers("/api/auth/**").permitAll();
 
                     auth.requestMatchers(HttpMethod.GET,
+                            "/api/colecciones/destacadas",
                             "/api/colecciones/**",
                             "/api/hechos/{hechoId}",
-                            "/api/hechosMapa"
+                            "/api/hechosMapa",
+                            "/api/categorias"
                     ).permitAll();
 
                     // Permite a CUALQUIERA enviar una solicitud de eliminación
