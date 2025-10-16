@@ -1,8 +1,10 @@
 package org.example.orquestador.models.dto;
+import lombok.Data;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
 
+@Data
 public class PageResponseDTO<T> {
     private List<T> content;
     private Integer totalPages;

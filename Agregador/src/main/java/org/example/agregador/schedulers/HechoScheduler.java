@@ -31,7 +31,7 @@ public class HechoScheduler {
 
 
     @Scheduled(cron = "0 0 * * * *")
-    @PostConstruct
+    //@PostConstruct
     public void actualizarHechos() {
         List<Hecho> hechosTraidos = importadorDeFuentes.traerHechosDeFuentes();
         if (hechosTraidos == null || hechosTraidos.isEmpty()) {

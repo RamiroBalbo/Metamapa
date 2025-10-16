@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -81,7 +82,7 @@ public class OrquestadorController {
         return orquestadorService.obtenerHecho(hechoId);
     }
 
-    @GetMapping("/hechosMapa")
+    @GetMapping(value = "/hechosMapa", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PageResponseDTO<HechoMapaDTO>> obtenerHechosMapaPaginados(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
