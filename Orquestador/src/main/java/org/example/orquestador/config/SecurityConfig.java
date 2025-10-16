@@ -11,6 +11,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 
 @EnableMethodSecurity(prePostEnabled = true)
 @Configuration
@@ -27,7 +28,7 @@ public class SecurityConfig {
                 csrf(AbstractHttpConfigurer::disable).
                 sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).
                 authorizeHttpRequests(auth->{
-                    auth.requestMatchers("/api/auth","/api/auth/refresh","/api/auth/registro","/api/colecciones/filtradas/{coleccionId}"
+                    auth.requestMatchers("/api/oauth2/login", "/api/oauth2/refresh", "/api/auth","/api/auth/refresh","/api/auth/registro","/api/colecciones/filtradas/{coleccionId}"
                             ,"/api/colecciones/navegacion","/api/hechos/solicitud/{hechoId}", "/api/colecciones/destacadas").permitAll();// Sin autenticacion requerida
 
                     auth.requestMatchers(HttpMethod.GET,"/api/hechosMapa", "/api/colecciones","/api/hechos/{hechoId}").permitAll(); // especificamente para el get
