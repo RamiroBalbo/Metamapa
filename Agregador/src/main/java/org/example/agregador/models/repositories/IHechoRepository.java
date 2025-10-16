@@ -73,12 +73,9 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
     @Query(
             value = "SELECT h.titulo AS titulo, h.id AS id, u.latitud AS latitud, u.longitud AS longitud " +
                     "FROM hechos h " +
-                    "JOIN ubicaciones u ON h.ubicacion_id = u.id", // <<< ¡QUITAR EL LIMIT 40!
-
-            // Spring usa esta consulta para contar el número total de registros
-            countQuery = "SELECT COUNT(*) FROM hechos h JOIN ubicaciones u ON h.ubicacion_id = u.id",
-
-            nativeQuery = true
+                    "JOIN ubicaciones u ON h.ubicacion_id = u.id",
+                    countQuery = "SELECT COUNT(*) FROM hechos h JOIN ubicaciones u ON h.ubicacion_id = u.id",
+                    nativeQuery = true
     )
     Page<HechoMapaProjection> getHechosMapa(Pageable pageable);
 
