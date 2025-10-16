@@ -1,6 +1,7 @@
 package org.example.orquestador.services;
 
 import org.example.orquestador.models.dto.*;
+import org.example.orquestador.models.entities.Estado;
 import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
@@ -37,7 +38,7 @@ public interface IOrquestadorService {
 
     List<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
                                             String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin);
-    List<SolicitudtDTO> obtenerSolicitudesPendientes();
+    List<SolicitudtDTO> obtenerSolicitudesPendientes(Estado estado);
 
     void realizarCambioSobreHecho(CambioDeHechoDTO dto);
 

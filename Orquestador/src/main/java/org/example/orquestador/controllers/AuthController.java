@@ -107,25 +107,25 @@ public class AuthController {
     }
 
     @PostMapping("/registroAdmin")
-    public ResponseEntity<AuthResponseDTO> registroAdminApi(@RequestBody RegistroAdminDTO registroDTO){
-        System.out.println("Llegó request para registrarse: " + registroDTO);
+    public ResponseEntity<AuthResponseDTO> registroAdminApi(@RequestBody RegistroAdminDTO registroAdminDTO){
+        System.out.println("Llegó request para registrarse: " + registroAdminDTO);
         try {
-            loginService.registroAdminApi(registroDTO);
+            loginService.registroAdminApi(registroAdminDTO);
 
-            String accessToken = loginService.generarAccessToken(registroDTO.getUsername());
-            String refreshToken = loginService.generarRefreshToken(registroDTO.getUsername());
+            String accessToken = loginService.generarAccessToken(registroAdminDTO.getUsername());
+            String refreshToken = loginService.generarRefreshToken(registroAdminDTO.getUsername());
 
             AuthResponseDTO response = AuthResponseDTO.builder().accessToken(accessToken).refreshToken(refreshToken).build();
 
-            logger.info("El usuario {} esta registrado. El token generado es: {}", registroDTO.getUsername(), accessToken);
+            logger.info("El usuario {} esta registrado como admin. El token generado es: {}", registroAdminDTO.getUsername(), accessToken);
 
             return ResponseEntity.ok(response);
 
         } catch (UsuarioAlreadyExistsException e){
-            logger.error("El usuario {} ya existe", registroDTO.getUsername());
+            logger.error("El usuario {} ya existe como admin", registroAdminDTO.getUsername());
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         } catch (Exception e) {
-            logger.error("Error inesperado al registrar el usuario {}", registroDTO.getUsername(), e);
+            logger.error("Error inesperado al registrar el usuario {}", registroAdminDTO.getUsername(), e);
             return ResponseEntity.internalServerError().build();
         }
     }

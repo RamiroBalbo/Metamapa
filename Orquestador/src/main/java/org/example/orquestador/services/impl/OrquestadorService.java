@@ -1,6 +1,7 @@
 package org.example.orquestador.services.impl;
 
 import org.example.orquestador.models.dto.*;
+import org.example.orquestador.models.entities.Estado;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
@@ -202,8 +203,17 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public List<SolicitudtDTO> obtenerSolicitudesPendientes(){
-        return webClientAgr.get().uri("/solicitudes/pendientes").retrieve().bodyToFlux(SolicitudtDTO.class).collectList().block();
+    public List<SolicitudtDTO> obtenerSolicitudesPendientes(Estado estado){
+        return webClientAgr.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/solicitudes/pendientes")
+                        .queryParam("estado", estado.name())
+                        .build())
+                .retrieve()
+                .bodyToFlux(SolicitudtDTO.class)
+                .collectList()
+                .block();
+
     }
 
     @Override

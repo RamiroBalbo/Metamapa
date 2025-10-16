@@ -3,6 +3,7 @@ package org.example.agregador.controllers;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
+import org.example.agregador.models.entities.Estado;
 import org.example.agregador.services.ISolicitudService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -30,8 +31,8 @@ public class SolicitudController {
     }
 
     @GetMapping("/pendientes")
-    public List<SolicitudOutputDTO> getPendientes(){
-        return solicitudService.solicitudesPendientes();
+    public List<SolicitudOutputDTO> getPendientes(@RequestParam Estado estado){
+        return solicitudService.solicitudesPendientes(estado);
     }
 
 }

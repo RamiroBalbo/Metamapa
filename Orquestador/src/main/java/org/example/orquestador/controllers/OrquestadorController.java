@@ -1,6 +1,7 @@
 package org.example.orquestador.controllers;
 
 import org.example.orquestador.models.dto.*;
+import org.example.orquestador.models.entities.Estado;
 import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
@@ -163,8 +164,8 @@ public class OrquestadorController {
 
     @GetMapping("/solicitudes/pendientes")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public List<SolicitudtDTO> obtenerSolicitudesPendientes(){
-        return orquestadorService.obtenerSolicitudesPendientes();
+    public List<SolicitudtDTO> obtenerSolicitudesPendientes(@RequestParam Estado estado){
+        return orquestadorService.obtenerSolicitudesPendientes(estado);
     }
 
     @PutMapping("/colecciones/hechos/modificacion")

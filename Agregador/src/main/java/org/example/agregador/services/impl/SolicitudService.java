@@ -61,8 +61,8 @@ public class SolicitudService implements ISolicitudService {
         return modelMapper.map(solicitud, SolicitudOutputDTO.class);
     }
 
-    public List<SolicitudOutputDTO> solicitudesPendientes(){
-        List<Solicitud> solicitudes = solicitudRepository.findAllByEstado(Estado.Pendiente);
+    public List<SolicitudOutputDTO> solicitudesPendientes(Estado estado){
+        List<Solicitud> solicitudes = solicitudRepository.findAllByEstado(estado);
         return solicitudes.stream()
                 .map(solicitud -> modelMapper.map(solicitud, SolicitudOutputDTO.class))
                 .collect(Collectors.toList());
