@@ -5,22 +5,25 @@ import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioFechaDT
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioStringDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioUbicacionDTO;
 import org.modelmapper.ModelMapper;
+import org.springframework.stereotype.Component;
 
+@Component
 public class FactoryFiltro {
+
 
     public static class FiltroCreationException extends RuntimeException {
         private FiltroCreationException(String message, Throwable cause) {
             super(message, cause);
         }
     }
-    public static class FiltroInvalidoException extends FiltroCreationException {
+    public class FiltroInvalidoException extends FiltroCreationException {
         public FiltroInvalidoException(String message) {
             super(message, null);
         }
     }
 
     //TODO: Actualizar diagrama de clases
-    public static Filtro crearFiltro(TipoFiltro tipoFiltro, Object dto) throws FiltroCreationException {
+    public Filtro crearFiltro(TipoFiltro tipoFiltro, Object dto) throws FiltroCreationException {
         try {
             ModelMapper modelMapper = new ModelMapper();
             if (dto == null) {

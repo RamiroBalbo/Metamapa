@@ -1,10 +1,10 @@
-package org.example.agregador.models.entities.proyeccion;
+package org.example.agregador.config.converters;
 
 import java.util.UUID;
 
 public interface HechoMapaProjection {
     String getTitulo();
-    UUID getId(); // Spring Data sabrá cómo convertir el byte[] a UUID aquí
+    byte[] getId(); // Cambiado de UUID a byte[] para evitar la conversión automática
     Long getLatitud();
     Long getLongitud();
 }

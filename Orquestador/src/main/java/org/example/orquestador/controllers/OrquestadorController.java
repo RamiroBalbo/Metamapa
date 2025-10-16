@@ -1,6 +1,7 @@
 package org.example.orquestador.controllers;
 
 import org.example.orquestador.models.dto.*;
+import org.example.orquestador.models.entities.Estado;
 import org.example.orquestador.models.entities.FormatoArchivo;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
@@ -8,7 +9,9 @@ import org.example.orquestador.services.IOrquestadorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -60,22 +63,31 @@ public class OrquestadorController {
             coleccionId, tipoDeNavegacion, origen, categoria, etiqueta, fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento);
     }
 
-/*
+    @GetMapping("/hechos/paginados")
+    public ResponseEntity<PageResponseDTO<HechoDTO>> obtenerHechosPaginados(@RequestParam(defaultValue = "0") int page,
+                                                                            @RequestParam(defaultValue = "10") int size){
+        PageResponseDTO<HechoDTO> resultado = orquestadorService.obtenerHechosPaginados(page,size);
+        return ResponseEntity.ok(resultado);
+    }
+
+
     @GetMapping("/colecciones/{coleccionId}/navegacion")
     public List<HechoDTO> modoNavegacion(@PathVariable UUID coleccionId,@RequestParam TipoConsenso tipoConsenso){ // deberia ser a partir de una coleccion y devuelve hechos
         return orquestadorService.modoNavegacion(coleccionId,tipoConsenso);
     }
 
- */
 
     @GetMapping("/hechos/{hechoId}")
     public HechoDTO obtenerHecho(@PathVariable UUID hechoId){
         return orquestadorService.obtenerHecho(hechoId);
     }
 
-    @GetMapping("/hechosMapa")
-    public List<HechoMapaDTO> obtenerHechosMapa(){
-        return orquestadorService.obtenerHechosMapa();
+    @GetMapping(value = "/hechosMapa", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<PageResponseDTO<HechoMapaDTO>> obtenerHechosMapaPaginados(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        PageResponseDTO<HechoMapaDTO> resultado = orquestadorService.obtenerHechosMapa(page, size);
+        return ResponseEntity.ok(resultado);
     }
 
     @GetMapping("colecciones/destacadas")
@@ -87,6 +99,11 @@ public class OrquestadorController {
     @PostMapping("/hechos/solicitud/{hechoId}")
     public SolicitudtDTO solicitudEliminacion(@PathVariable UUID hechoId,SolicitudtDTO solicitud){ // TODO: Hacer input output en todo
         return orquestadorService.solicitarEliminacion(hechoId,solicitud);
+    }
+
+    @GetMapping("/categorias")
+    public List<CategoriaDTO> obtenerCategorias(){
+        return orquestadorService.getAllCategorias();
     }
 
     //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----
@@ -109,6 +126,8 @@ public class OrquestadorController {
 
     // TODO: Panel de control
 
+    @DeleteMapping("/hechos/{hechoId}")
+    public void deleteHecho(@PathVariable UUID hechoId) {orquestadorService.eliminarHecho(hechoId);}
 
     @PostMapping("/colecciones")
     @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('SUBIR_HECHO')") // capaz no hace falta el permiso
@@ -150,8 +169,14 @@ public class OrquestadorController {
 
     @GetMapping("/solicitudes/pendientes")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public List<SolicitudtDTO> obtenerSolicitudesPendientes(){
-        return orquestadorService.obtenerSolicitudesPendientes();
+    public List<SolicitudtDTO> obtenerSolicitudesPendientes(@RequestParam Estado estado){
+        return orquestadorService.obtenerSolicitudesPendientes(estado);
+    }
+
+    @PutMapping("/colecciones/hechos/modificacion")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('CAMBIAR_HECHO')")
+    public void realizarCambioSolicitud(@RequestBody CambioDeHechoDTO cambio){
+        orquestadorService.realizarCambioSobreHecho(cambio);
     }
 
 }

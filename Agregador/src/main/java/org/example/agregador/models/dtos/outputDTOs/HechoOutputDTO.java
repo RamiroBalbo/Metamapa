@@ -1,7 +1,7 @@
 package org.example.agregador.models.dtos.outputDTOs;
 
-import lombok.Data;
-import lombok.Setter;
+import lombok.*;
+import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
 
 import java.time.ZonedDateTime; import java.time.ZoneId;
@@ -9,6 +9,9 @@ import java.util.UUID;
 
 @Data
 @Setter
+@AllArgsConstructor
+@Builder
+@NoArgsConstructor
 public class HechoOutputDTO {
     private UUID id;
     private String titulo;
@@ -20,5 +23,13 @@ public class HechoOutputDTO {
     private Double lon;
     private Origen origen;
     private String filePath;
+
+    public static HechoOutputDTO fromEntity(Hecho hecho) {
+        HechoOutputDTO dto = new HechoOutputDTO();
+        dto.id = hecho.getId();
+        dto.descripcion = hecho.getDescripcion();
+        return dto;
+    }
+
 
 }

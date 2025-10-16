@@ -2,19 +2,21 @@ package org.example.agregador.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import org.example.agregador.models.dtos.CambioDeHechoDTO;
+import org.example.agregador.config.converters.BytesToUUIDConverter;
+import org.example.agregador.models.dtos.PageResponseDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Coleccion;
+import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
-import org.example.agregador.models.entities.proyeccion.HechoMapaProjection;
+import org.example.agregador.config.converters.HechoMapaProjection;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.IUbicacionRepository;
-import org.example.agregador.schedulers.estadisticas.entidades.EstadisticaCalculada;
-import org.example.agregador.schedulers.estadisticas.entidades.TipoDeCampo;
 import org.example.agregador.services.IHechoService;
 import org.example.agregador.services.IUbicacionService;
 import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
@@ -26,6 +28,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import java.util.*;
@@ -63,6 +68,13 @@ public class HechoService implements IHechoService {
     public List<HechoOutputDTO> findAll() {
         List<Hecho> hechos = (List<Hecho>) hechoRepository.findAll();
         return hechos.stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
+    }
+
+    @Override
+    public Page<HechoOutputDTO> obtenerHechosPaginados(int page, int size){
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Hecho> pageEntities= hechoRepository.findAll(pageable);
+        return pageEntities.map(HechoOutputDTO::fromEntity);
     }
 
     @Override
@@ -148,17 +160,35 @@ public class HechoService implements IHechoService {
         hechoRepository.delete(hecho);
     }
 
+    @Override
+    public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
+        Hecho hecho = hechoRepository.findById(dto.getHechoId()).
+                orElseThrow(() -> new NotFoundException("No se encontró el hecho"));
+        Estado estado= dto.getEstado();
+        hecho.setEstado(estado);
+    }
+
+    @Autowired
+    private BytesToUUIDConverter bytesToUUIDConverter;
+
     @Transactional
     @Cacheable("hechosParaMapa")
-    public List<HechoMapaDTO> getHechosMapa() {
-        // El repositorio ahora devuelve una lista de proyecciones, con los tipos ya correctos
-        List<HechoMapaProjection> results = hechoRepository.getHechosMapa();
+    public PageResponseDTO<HechoMapaDTO> getHechosMapaPaginados(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
 
-        // El mapeo es directo y seguro, sin castings
-        return results.stream()
-                .map(p -> new HechoMapaDTO(p.getTitulo(), p.getId(), p.getLatitud(), p.getLongitud()))
-                .collect(Collectors.toList());
+        Page<HechoMapaProjection> pageResults = hechoRepository.getHechosMapa(pageable);
+
+        // 1. Almacenar el resultado del mapeo Page -> Page<HechoMapaDTO>
+        Page<HechoMapaDTO> hechosMapeados = pageResults.map(p -> new HechoMapaDTO(
+                p.getTitulo(),
+                bytesToUUIDConverter.convert(p.getId()),
+                p.getLatitud(),
+                p.getLongitud()));
+
+        // 2. Aplicar la conversión a PageResponseDTO y RETORNAR
+        return PageResponseDTO.fromPage(hechosMapeados);
     }
+
 
     //ESTO BORRA EL CACHE (EXPLICO POR LAS DUDAS)
     @Scheduled(fixedRate = 30 * 60 * 1000)

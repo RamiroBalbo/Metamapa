@@ -1,5 +1,6 @@
 package org.example.orquestador.services;
 
+import org.example.orquestador.models.dto.RegistroAdminDTO;
 import org.example.orquestador.models.dto.RegistroDTO;
 import org.example.orquestador.models.dto.UserRolesPermissionsDTO;
 import org.example.orquestador.models.entities.Usuario.Usuario;
@@ -11,4 +12,6 @@ public interface ILoginService {
     String generarRefreshToken(String username);
     void registroApi(RegistroDTO registroDTO); //registro dto falta
     UserRolesPermissionsDTO obtenerRolesYPermisosUsuario(String username);
+
+    void registroAdminApi(RegistroAdminDTO registroDTO);
 }

@@ -1,17 +1,17 @@
 package org.example.agregador.models.repositories;
 
-import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
-import org.example.agregador.models.entities.CambioDeEstadoDeSolicitud;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
-import org.example.agregador.models.entities.proyeccion.HechoMapaProjection;
+import org.example.agregador.config.converters.HechoMapaProjection;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.jpa.repository.query.Procedure;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Repository
@@ -74,7 +74,11 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
             value = "SELECT h.titulo AS titulo, h.id AS id, u.latitud AS latitud, u.longitud AS longitud " +
                     "FROM hechos h " +
                     "JOIN ubicaciones u ON h.ubicacion_id = u.id",
-            nativeQuery = true
+                    countQuery = "SELECT COUNT(*) FROM hechos h JOIN ubicaciones u ON h.ubicacion_id = u.id",
+                    nativeQuery = true
     )
-    List<HechoMapaProjection> getHechosMapa(); // Cambia el tipo de retorno
+    Page<HechoMapaProjection> getHechosMapa(Pageable pageable);
+
+    @Query("SELECT h.titulo FROM Hecho h WHERE h.titulo IN :titulos")
+    Set<String> findTitulosExistentes(@Param("titulos") List<String> titulos);
 }

@@ -67,6 +67,8 @@ public class Hecho {
     @Column(name = "Denunciado", nullable = true)
     private Boolean hechoDenunciado;
 
+    private Estado estado;
+
     @ElementCollection
     @CollectionTable(name = "hecho_algoritmos", joinColumns = @JoinColumn(name = "hecho_id"))
     @Column(name = "algoritmo")

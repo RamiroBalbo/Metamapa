@@ -1,6 +1,7 @@
 package org.example.agregador.services.impl;
 
 import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
+import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
 import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -61,11 +63,19 @@ public class SolicitudService implements ISolicitudService {
         return modelMapper.map(solicitud, SolicitudOutputDTO.class);
     }
 
-    public List<SolicitudOutputDTO> solicitudesPendientes(){
-        List<Solicitud> solicitudes = solicitudRepository.findAllByEstado(Estado.Pendiente);
+    public List<SolicitudOutputDTO> solicitudesEstado(Estado estado){
+        List<Solicitud> solicitudes = solicitudRepository.findAllByEstado(estado);
         return solicitudes.stream()
                 .map(solicitud -> modelMapper.map(solicitud, SolicitudOutputDTO.class))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<SolicitudOutputDTO> getAllSolicitudes(){
+        List<Solicitud> solicitudes = solicitudRepository.findAll();
+        List<SolicitudOutputDTO> aDevolver = new ArrayList<>();
+        solicitudes.forEach(solicitud -> aDevolver.add(modelMapper.map(solicitud, SolicitudOutputDTO.class)));
+        return aDevolver;
     }
 
 }

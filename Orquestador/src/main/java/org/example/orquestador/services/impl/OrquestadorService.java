@@ -1,6 +1,7 @@
 package org.example.orquestador.services.impl;
 
 import org.example.orquestador.models.dto.*;
+import org.example.orquestador.models.entities.Estado;
 import org.example.orquestador.models.entities.TipoConsenso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
@@ -8,6 +9,7 @@ import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.IOrquestadorService;
 import org.example.orquestador.utils.MultipartFileResource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 
 import java.io.IOException;
@@ -43,8 +46,13 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public List<ColeccionDTO> obtenerColeccionesDisponibles() {
-        return webClientAgr.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class).collectList() // convierte Flux en Mono<List<ColeccionDTO>>
+        return webClientAgr.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class).collectList()
                 .block();
+    }
+
+    @Override
+    public List<CategoriaDTO> getAllCategorias(){
+        return webClientAgr.get().uri("/categorias").retrieve().bodyToFlux(CategoriaDTO.class).collectList().block();
     }
 
     @Override
@@ -90,8 +98,18 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public List<HechoMapaDTO> obtenerHechosMapa() {
-        return webClientAgr.get().uri("/hechos/hechosMapa").retrieve().bodyToFlux(HechoMapaDTO.class).collectList().block();
+    public PageResponseDTO<HechoMapaDTO> obtenerHechosMapa(int page, int size) {
+        String uri = UriComponentsBuilder.fromPath("/hechos/hechosMapa")
+                .queryParam("page", page) // Se pasa el número de página
+                .queryParam("size", size) // Se pasa el tamaño de página
+                .toUriString();
+
+        return webClientAgr.get()
+                .uri(uri) // Usar la URI con los parámetros
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoMapaDTO>>() {
+                })
+                .block();
     }
 
     public List<ColeccionDTO> getColeccionesDestacadas(){
@@ -110,6 +128,13 @@ public class OrquestadorService implements IOrquestadorService {
         return webClientAgr.put().uri(uriBuilder -> uriBuilder.
                 path("/hechos/{id}")
                 .build(hechoId)).bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
+    }
+
+    @Override
+    public void eliminarHecho(UUID hechoId){
+        webClientAgr.delete().uri(uriBuilder -> uriBuilder
+                .path("/hechos/{hechoId}")
+                .build(hechoId)).retrieve().bodyToMono(Void.class).block();
     }
 
     @Override
@@ -189,8 +214,33 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public List<SolicitudtDTO> obtenerSolicitudesPendientes(){
-        return webClientAgr.get().uri("/solicitudes/pendientes").retrieve().bodyToFlux(SolicitudtDTO.class).collectList().block();
+    public List<SolicitudtDTO> obtenerSolicitudesPendientes(Estado estado){
+        if(estado==Estado.Todas){
+            return webClientAgr.get().uri("/solicitudes").retrieve().bodyToFlux(SolicitudtDTO.class).collectList().block();
+        }
+
+        return webClientAgr.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/solicitudes/pendientes")
+                        .queryParam("estado", estado.name())
+                        .build())
+                .retrieve()
+                .bodyToFlux(SolicitudtDTO.class)
+                .collectList()
+                .block();
+
     }
+
+    @Override
+    public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
+        webClientAgr.put().uri("/hechos/realizarCambio").bodyValue(dto).retrieve().bodyToMono(Void.class).block();
+    }
+
+    @Override
+    public PageResponseDTO<HechoDTO> obtenerHechosPaginados(int page,int size){
+        return webClientAgr.get().uri("/hechos/paginados?page=" +page+"&size="+size).retrieve().
+                bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoDTO>>() {}).block();
+    }
+
 }
 

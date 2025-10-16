@@ -29,8 +29,11 @@ public class ColeccionController {
     @Autowired
     private IColeccionService coleccionService;
 
+    @Autowired
+    private FactoryFiltro factoryFiltro;
+
     @PostMapping
-    @Tag(name = "private")
+    @Tag(name = "public")
     @Operation(summary = "Crear una nueva colección")
     public ColeccionOutputDTO create(@RequestBody ColeccionInputDTO coleccionInputDTO) {
         return coleccionService.create(coleccionInputDTO);
@@ -81,7 +84,7 @@ public class ColeccionController {
     public void addCriterioCriterioDePertenencia(@PathVariable UUID coleccionId,
                                                  @RequestBody CriterioDTO criterioDTO)
     {
-        coleccionService.addFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(criterioDTO.getTipoFiltro(), criterioDTO));
+        coleccionService.addFiltroAndReload(coleccionId, factoryFiltro.crearFiltro(criterioDTO.getTipoFiltro(), criterioDTO));
     }
 
     //TODO: Endpoint que devuelve Filtros disponibles
@@ -92,7 +95,7 @@ public class ColeccionController {
     public ResponseEntity<Void> deleteCriterioDePertenencia(@PathVariable UUID coleccionId,
                                                             @RequestBody CriterioDTO criterioDTO)
     {
-        coleccionService.deleteFiltroAndReload(coleccionId, FactoryFiltro.crearFiltro(criterioDTO.getTipoFiltro(), criterioDTO));
+        coleccionService.deleteFiltroAndReload(coleccionId, factoryFiltro.crearFiltro(criterioDTO.getTipoFiltro(), criterioDTO));
         return ResponseEntity.status(204).build();
     }
 
@@ -112,14 +115,25 @@ public class ColeccionController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento
     ) {
 
-        List<Filtro> filtros = Stream.of(
-                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_TITULO, new CriterioStringDTO(titulo)),
-                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ORIGEN, new CriterioStringDTO(origen)),
-                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, new CriterioStringDTO(categoria)),
-                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ETIQUETA, new CriterioStringDTO(etiqueta)),
-                        FactoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHA, new CriterioFechaDTO(fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento))
-                ).filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        List<Filtro> filtros = new ArrayList<>();
+
+        if (titulo != null && !titulo.isBlank()) {
+            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_TITULO, new CriterioStringDTO(titulo)));
+        }
+        if (origen != null && !origen.isBlank()) {
+            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ORIGEN, new CriterioStringDTO(origen)));
+        }
+        if (categoria != null && !categoria.isBlank()) {
+            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, new CriterioStringDTO(categoria)));
+        }
+        if (etiqueta != null && !etiqueta.isBlank()) {
+            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ETIQUETA, new CriterioStringDTO(etiqueta)));
+        }
+
+        if (fechaDeInicioDelAcontecimiento != null || fechaDeFinDelAcontecimiento != null) {
+            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHAS_DE_ACONTECIMIENTO, new CriterioFechaDTO(fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento)));
+        }
+
 
         return coleccionService.navegacionUnificada(coleccionId, tipoConsenso, filtros);
     }

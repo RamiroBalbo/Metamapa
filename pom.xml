@@ -12,10 +12,6 @@
 
     <name>ejercicio</name>
   <url>https://github.com/dds-utn</url>
-    <modules>
-        <module>Orquestador</module>
-        <module>Orquestador</module>
-    </modules>
 
     <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
