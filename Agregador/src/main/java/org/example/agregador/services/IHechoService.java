@@ -23,7 +23,7 @@ public interface IHechoService {
 
     void eliminarHecho(UUID id);
 
-    List<HechoMapaDTO> getHechosMapa();
+    Page<HechoMapaDTO> getHechosMapaPaginados(int page, int size);
 
     void realizarCambioSobreHecho(CambioDeHechoDTO dto);
 }

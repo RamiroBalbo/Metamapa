@@ -3,6 +3,8 @@ package org.example.agregador.models.repositories;
 import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.config.converters.HechoMapaProjection;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -71,11 +73,14 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
     @Query(
             value = "SELECT h.titulo AS titulo, h.id AS id, u.latitud AS latitud, u.longitud AS longitud " +
                     "FROM hechos h " +
-                    "JOIN ubicaciones u ON h.ubicacion_id = u.id " +
-                    "LIMIT 40",
+                    "JOIN ubicaciones u ON h.ubicacion_id = u.id", // <<< ¡QUITAR EL LIMIT 40!
+
+            // Spring usa esta consulta para contar el número total de registros
+            countQuery = "SELECT COUNT(*) FROM hechos h JOIN ubicaciones u ON h.ubicacion_id = u.id",
+
             nativeQuery = true
     )
-    List<HechoMapaProjection> getHechosMapa();
+    Page<HechoMapaProjection> getHechosMapa(Pageable pageable);
 
     @Query("SELECT h.titulo FROM Hecho h WHERE h.titulo IN :titulos")
     Set<String> findTitulosExistentes(@Param("titulos") List<String> titulos);

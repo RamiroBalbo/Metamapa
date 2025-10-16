@@ -9,6 +9,7 @@ import org.example.orquestador.services.IOrquestadorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -81,8 +82,11 @@ public class OrquestadorController {
     }
 
     @GetMapping("/hechosMapa")
-    public List<HechoMapaDTO> obtenerHechosMapa(){
-        return orquestadorService.obtenerHechosMapa();
+    public ResponseEntity<PageResponseDTO<HechoMapaDTO>> obtenerHechosMapaPaginados(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        PageResponseDTO<HechoMapaDTO> resultado = orquestadorService.obtenerHechosMapa(page, size);
+        return ResponseEntity.ok(resultado);
     }
 
     @GetMapping("colecciones/destacadas")

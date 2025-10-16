@@ -18,6 +18,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 
 import java.io.IOException;
@@ -97,8 +98,18 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public List<HechoMapaDTO> obtenerHechosMapa() {
-        return webClientAgr.get().uri("/hechos/hechosMapa").retrieve().bodyToFlux(HechoMapaDTO.class).collectList().block();
+    public PageResponseDTO<HechoMapaDTO> obtenerHechosMapa(int page, int size) {
+        String uri = UriComponentsBuilder.fromPath("/hechos/hechosMapa")
+                .queryParam("page", page) // Se pasa el número de página
+                .queryParam("size", size) // Se pasa el tamaño de página
+                .toUriString();
+
+        return webClientAgr.get()
+                .uri(uri) // Usar la URI con los parámetros
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoMapaDTO>>() {
+                })
+                .block();
     }
 
     public List<ColeccionDTO> getColeccionesDestacadas(){

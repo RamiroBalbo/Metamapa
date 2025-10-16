@@ -17,7 +17,7 @@ public interface IOrquestadorService {
     List<ColeccionDTO> obtenerColeccionesDisponibles();
     List<HechoDTO> modoNavegacion(UUID coleccionId, TipoConsenso tipoConsenso);
     HechoDTO obtenerHecho(UUID hechoId);
-    List<HechoMapaDTO> obtenerHechosMapa();
+    PageResponseDTO<HechoMapaDTO> obtenerHechosMapa(int page, int size);
 
     HechoDTO subirHecho(String contribuyente,HechoDTO hechoDTO);
     HechoDTO editarHecho(UUID hechoId,HechoDTO hechoDTO);

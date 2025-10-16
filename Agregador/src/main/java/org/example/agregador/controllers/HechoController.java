@@ -54,8 +54,11 @@ public class HechoController {
     }
 
     @GetMapping("/hechosMapa")
-    public List<HechoMapaDTO> getHechosMapa(){
-        return hechoService.getHechosMapa();
+    public PageResponseDTO<HechoMapaDTO> getHechosMapaPaginados(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<HechoMapaDTO> resultado = hechoService.getHechosMapaPaginados(page, size);
+        return PageResponseDTO.fromPage(resultado);
     }
 
     @PutMapping("/realizarCambio")

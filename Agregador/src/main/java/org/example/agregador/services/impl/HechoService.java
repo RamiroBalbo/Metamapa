@@ -172,16 +172,16 @@ public class HechoService implements IHechoService {
 
     @Transactional
     @Cacheable("hechosParaMapa")
-    public List<HechoMapaDTO> getHechosMapa() {
-        List<HechoMapaProjection> results = hechoRepository.getHechosMapa();
+    public Page<HechoMapaDTO> getHechosMapaPaginados(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
 
-        return results.stream()
-                .map(p -> new HechoMapaDTO(
-                    p.getTitulo(),
-                    bytesToUUIDConverter.convert(p.getId()),
-                    p.getLatitud(),
-                    p.getLongitud()))
-                .collect(Collectors.toList());
+        Page<HechoMapaProjection> pageResults = hechoRepository.getHechosMapa(pageable);
+
+        return pageResults.map(p -> new HechoMapaDTO(
+                p.getTitulo(),
+                bytesToUUIDConverter.convert(p.getId()),
+                p.getLatitud(),
+                p.getLongitud()));
     }
 
 
