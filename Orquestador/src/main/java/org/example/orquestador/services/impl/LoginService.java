@@ -120,7 +120,10 @@ public class LoginService implements ILoginService {
                     Permiso.SOLICITAR_ELIMINACION,
                     Permiso.ELIMINAR_HECHO,
                     Permiso.CAMBIAR_SOLICITUD,
-                    Permiso.IMPORTAR_ARCHIVO
+                    Permiso.IMPORTAR_ARCHIVO,
+                    Permiso.SUBIR_COLECCION,
+                    Permiso.ELIMINAR_COLECCION,
+                    Permiso.SUBIR_COLECCION
             ));
 
         System.out.println("Creando nuevo usuario: " + nuevoUsuario.getUsername());
