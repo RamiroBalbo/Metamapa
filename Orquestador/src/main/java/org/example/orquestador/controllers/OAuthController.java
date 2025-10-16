@@ -53,7 +53,7 @@ public class OAuthController {
             return ResponseEntity.badRequest().build();
         }
 
-        Optional<Usuario> existingUser = usuarioRepository.findByUsername(username);
+        Optional<Usuario> existingUser = usuarioRepository.findByAuthProviderAndUsername(provider, username);
         Usuario user;
 
         if (existingUser.isEmpty()) {
