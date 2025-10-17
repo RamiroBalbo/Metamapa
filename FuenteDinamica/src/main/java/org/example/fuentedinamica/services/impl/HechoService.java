@@ -9,7 +9,6 @@ import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
 import org.example.fuentedinamica.models.repositories.*;
 import org.example.fuentedinamica.services.IHechoService;
 import org.example.fuentedinamica.services.IUbicacionService;
-import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
@@ -19,7 +18,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Import(ModelMapperConfig.class)
@@ -102,29 +100,32 @@ public class HechoService implements IHechoService {
 
         // Mapear cada Hecho a HechoOutputDTO
         return hechos.stream()
-                .map(hecho -> {
-                    HechoOutputDTO dto = modelDTO.map(hecho, HechoOutputDTO.class);
-
-                    // Si el hecho tiene contribuyente, establecer su ID
-                    if (hecho.getContribuyente() != null) {
-                        dto.setIdContribuyente(hecho.getContribuyente().getId());
-                    }
-
-                    // Si el hecho tiene categoría, establecer su título
-                    if (hecho.getCategoria() != null) {
-                        dto.setCategoria(hecho.getCategoria().getNombre());
-                    }
-
-                    // Si el hecho tiene ubicación, mapearla manualmente a UbicacionOutputDTO
-                    if (hecho.getUbicacion() != null) {
-                        UbicacionOutputDTO ubicacionDTO = getUbicacionOutputDTO(hecho);
-
-                        dto.setUbicacionDTO(ubicacionDTO);
-                    }
-    
-                    return dto;
-                })
+                .map(this::convertirAHechoOutputDTO) // Uso de referencia a método
                 .toList();
+    }
+
+    @Override
+    public List<HechoOutputDTO> getMisHechos(UUID contribuyenteId){
+        List<Hecho> hechos = hechoRepository.findHechosByContribuyenteId(contribuyenteId);
+        return hechos.stream()
+                .map(this::convertirAHechoOutputDTO) // Uso de referencia a método
+                .toList();
+    }
+
+    private HechoOutputDTO convertirAHechoOutputDTO(Hecho hecho) {
+        HechoOutputDTO dto = modelDTO.map(hecho, HechoOutputDTO.class);
+
+        if (hecho.getContribuyente() != null) {
+            dto.setIdContribuyente(hecho.getContribuyente().getId());
+        }
+        if (hecho.getCategoria() != null) {
+            dto.setCategoria(hecho.getCategoria().getNombre());
+        }
+        if (hecho.getUbicacion() != null) {
+            UbicacionOutputDTO ubicacionDTO = getUbicacionOutputDTO(hecho);
+            dto.setUbicacionDTO(ubicacionDTO);
+        }
+        return dto;
     }
 
     private static UbicacionOutputDTO getUbicacionOutputDTO(Hecho hecho) {
@@ -153,4 +154,6 @@ public class HechoService implements IHechoService {
         }
         return ubicacionDTO;
     }
+
+
 }

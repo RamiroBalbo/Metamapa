@@ -47,5 +47,7 @@ public interface IOrquestadorService {
     PageResponseDTO<HechoDTO> obtenerHechosPaginados(int page, int size);
 
     List<CategoriaDTO> getAllCategorias();
+
+    List<HechoDTO> getMisHechos(String nombre);
 }
 
