@@ -147,7 +147,7 @@ public class OrquestadorController {
     @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
     public ColeccionDTO editarColeccion(@PathVariable UUID coleccionId,@RequestParam UUID personaId,@RequestParam ColeccionDTO coleccionDTO){
         return orquestadorService.editarColeccion(coleccionId,personaId,coleccionDTO);
-    }
+    } //TODO: Ver lo de persona id
 
     @DeleteMapping("/colecciones/{coleccionId}")
     @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('ELIMINAR_HECHO')")
@@ -186,5 +186,12 @@ public class OrquestadorController {
     public void realizarCambioSolicitud(@RequestBody CambioDeHechoDTO cambio){
         orquestadorService.realizarCambioSobreHecho(cambio);
     }
+
+    @GetMapping("/hechosContribuyentes")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public List<HechoDTO> obtenerHechosContribuyentes(){
+        return orquestadorService.obtenerHechosContribuyentes();
+    }
+
 
 }

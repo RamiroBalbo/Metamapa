@@ -50,5 +50,7 @@ public interface IOrquestadorService {
     List<CategoriaDTO> getAllCategorias();
 
     List<HechoDTO> getMisHechos(String nombre);
+
+    List<HechoDTO> obtenerHechosContribuyentes();
 }
 

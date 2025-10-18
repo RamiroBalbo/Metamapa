@@ -265,5 +265,10 @@ public class OrquestadorService implements IOrquestadorService {
                 bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoDTO>>() {}).block();
     }
 
+    @Override
+    public List<HechoDTO> obtenerHechosContribuyentes(){
+        return webClientDin.get().uri("/hechos").retrieve().bodyToFlux(HechoDTO.class).collectList().block();
+    }
+
 }
 
