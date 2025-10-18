@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface IOrquestadorService {
-    List<ColeccionDTO> obtenerColeccionesDisponibles();
+    PageResponseDTO<ColeccionDTO> obtenerColeccionesDisponibles(int page, int size);
     List<HechoDTO> modoNavegacion(UUID coleccionId, TipoConsenso tipoConsenso);
     HechoDTO obtenerHecho(UUID hechoId);
     PageResponseDTO<HechoMapaDTO> obtenerHechosMapa(int page, int size);
@@ -36,8 +36,9 @@ public interface IOrquestadorService {
 
     ColeccionDTO obtenerColeccion(UUID coleccionId);
 
-    List<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
-                                            String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin);
+    PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
+                                                       String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin,int page,
+                                                       int size);
     List<SolicitudtDTO> obtenerSolicitudesPendientes(Estado estado);
 
     void realizarCambioSobreHecho(CambioDeHechoDTO dto);

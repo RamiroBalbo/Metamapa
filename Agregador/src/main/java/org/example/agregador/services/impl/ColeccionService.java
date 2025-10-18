@@ -3,6 +3,7 @@ package org.example.agregador.services.impl;
 import lombok.extern.slf4j.Slf4j;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
+import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
@@ -23,6 +24,10 @@ import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
@@ -97,11 +102,10 @@ public class ColeccionService implements IColeccionService {
                 .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + id));
     }
 
-    public List<ColeccionOutputDTO> findAll(){
-        Iterable<Coleccion> iterable = coleccionRepository.findAll();
-        List<ColeccionOutputDTO> aDevolver = new ArrayList<>();
-        iterable.forEach(coleccion -> aDevolver.add(modelMapper.map(coleccion, ColeccionOutputDTO.class)));
-        return aDevolver;
+    public Page<ColeccionOutputDTO> findAll(int page, int size){
+        Pageable pageable= PageRequest.of(page,size);
+        Page<Coleccion> colecciones = coleccionRepository.findAll(pageable);
+        return colecciones.map(ColeccionOutputDTO::fromEntity);
     }
 
     public void actualizarHechosDeColecciones(List<Hecho> hechos){
@@ -245,8 +249,9 @@ public class ColeccionService implements IColeccionService {
      */
 
 
-    public List<HechoOutputDTO> navegacionUnificada(UUID coleccionId, String tipoConsenso, List<Filtro> filtros) {
+    public Page<HechoOutputDTO> navegacionUnificada(UUID coleccionId, String tipoConsenso, List<Filtro> filtros, int page, int size) {
 
+        Pageable pageable = PageRequest.of(page, size);
         List<Hecho> listaBaseDeHechos;
         switch (tipoConsenso) {
             case "Curada":
@@ -274,9 +279,15 @@ public class ColeccionService implements IColeccionService {
 
         List<Hecho> hechosFiltrados = aplicarFiltrosAdicionales(listaBaseDeHechos, filtros);
 
-        return hechosFiltrados.stream()
+        int totalElements = hechosFiltrados.size();
+        int fromIndex = Math.min(page * size, totalElements);
+        int toIndex = Math.min(fromIndex + size, totalElements);
+        List<Hecho> hechosPaginados = hechosFiltrados.subList(fromIndex, toIndex);
+        List<HechoOutputDTO> contenido = hechosPaginados.stream()
                 .map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
                 .collect(Collectors.toList());
+
+        return new PageImpl<>(contenido, pageable, totalElements);
     }
 
     private List<Hecho> aplicarFiltrosAdicionales(List<Hecho> hechos, List<Filtro> filtros) {

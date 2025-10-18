@@ -45,8 +45,16 @@ public class OrquestadorService implements IOrquestadorService {
     // TODO: Ver los block, por los temas de asincronismo. Ademas ver lo que dijo rama de los dto con mayus
 
     @Override
-    public List<ColeccionDTO> obtenerColeccionesDisponibles() {
-        return webClientAgr.get().uri("/colecciones").retrieve().bodyToFlux(ColeccionDTO.class).collectList()
+    public PageResponseDTO<ColeccionDTO> obtenerColeccionesDisponibles(int page, int size) {
+        String uri = UriComponentsBuilder.fromPath("/colecciones")
+                .queryParam("page", page)
+                .queryParam("size", size)
+                .toUriString();
+        return webClientAgr.get()
+                .uri(uri)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<ColeccionDTO>>() {
+                })
                 .block();
     }
 
@@ -63,10 +71,11 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
 
-    public List<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
-                                                   String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin) {
+    public PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
+                                                   String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin,int page,
+                                                   int size) {
 
-        HechoDTO[] hechosArray = webClientAgr.get()
+        return webClientAgr.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/colecciones/{coleccionId}/filtrada")
                         .queryParam("tipoConsenso", tipoDeNavegacion)
@@ -75,12 +84,12 @@ public class OrquestadorService implements IOrquestadorService {
                         .queryParamIfPresent("etiqueta", Optional.ofNullable(etiqueta))
                         .queryParamIfPresent("fechaDeInicioDelAcontecimiento", Optional.ofNullable(fechaInicio))
                         .queryParamIfPresent("fechaDeFinDelAcontecimiento", Optional.ofNullable(fechaFin))
+                        .queryParam("page", page)
+                        .queryParam("size", size)
                         .build(coleccionId))
                 .retrieve()
-                .bodyToMono(HechoDTO[].class)
+                .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoDTO>>() {})
                 .block();
-
-        return (hechosArray != null) ? Arrays.asList(hechosArray) : Collections.emptyList();
     }
 
     @Override
@@ -105,7 +114,7 @@ public class OrquestadorService implements IOrquestadorService {
                 .toUriString();
 
         return webClientAgr.get()
-                .uri(uri) // Usar la URI con los parámetros
+                .uri(uri)
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoMapaDTO>>() {
                 })

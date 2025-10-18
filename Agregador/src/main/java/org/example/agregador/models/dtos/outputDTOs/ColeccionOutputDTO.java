@@ -2,6 +2,7 @@ package org.example.agregador.models.dtos.outputDTOs;
 
 import lombok.Data;
 import lombok.Setter;
+import org.example.agregador.models.entities.Coleccion;
 
 import java.util.List;
 import java.util.UUID;
@@ -13,4 +14,21 @@ public class ColeccionOutputDTO {
     private String TituloColeccion;
     private String DescripcionColeccion;
     private List<HechoOutputDTO> Hechos;
+
+    public static ColeccionOutputDTO fromEntity(Coleccion coleccion) {
+        if (coleccion == null) {
+            return null;
+        }
+
+        ColeccionOutputDTO dto = new ColeccionOutputDTO();
+        dto.setIdColeccion(coleccion.getId());
+        dto.setTituloColeccion(coleccion.getTitulo());
+
+        if (coleccion.getDescripcion() != null && coleccion.getDescripcion().length() > 50) {
+            dto.setDescripcionColeccion(coleccion.getDescripcion().substring(0, 47) + "...");
+        } else {
+            dto.setDescripcionColeccion(coleccion.getDescripcion());
+        }
+        return dto;
+    }
 }

@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.consenso.TipoConsenso;
+import org.example.agregador.models.dtos.PageResponseDTO;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioFechaDTO;
@@ -14,6 +15,7 @@ import org.example.agregador.models.entities.filtro.*;
 import org.example.agregador.services.IColeccionService;
 import org.example.agregador.strategies.IAlgoritmoConsenso;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -58,8 +60,10 @@ public class ColeccionController {
     @GetMapping()
     @Tag(name = "public")
     @Operation(summary = "Obtener todas las colecciones disponibles")
-    public List<ColeccionOutputDTO> getAllColecciones() {
-        return coleccionService.findAll();
+    public PageResponseDTO<ColeccionOutputDTO> getAllColecciones(@RequestParam(defaultValue = "0") int page,
+                                                                 @RequestParam(defaultValue = "10") int size) {
+        Page<ColeccionOutputDTO> colecciones  = coleccionService.findAll(page,size);
+        return PageResponseDTO.fromPage(colecciones);
     }
 
 
@@ -103,7 +107,7 @@ public class ColeccionController {
     @GetMapping("/{coleccionId}/filtrada")
     @Tag(name = "public")
     @Operation(summary = "Navega una colección, aplicando opcionalmente filtros sobre una base curada o irrestricta.")
-    public List<HechoOutputDTO> navegacionUnificada(
+    public PageResponseDTO<HechoOutputDTO> navegacionUnificada(
             @PathVariable UUID coleccionId,
             @RequestParam(defaultValue = "Irrestricta") String tipoConsenso,
 
@@ -112,7 +116,9 @@ public class ColeccionController {
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String etiqueta,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeInicioDelAcontecimiento,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
 
         List<Filtro> filtros = new ArrayList<>();
@@ -134,8 +140,8 @@ public class ColeccionController {
             filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHAS_DE_ACONTECIMIENTO, new CriterioFechaDTO(fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento)));
         }
 
-
-        return coleccionService.navegacionUnificada(coleccionId, tipoConsenso, filtros);
+        Page<HechoOutputDTO> hechos = coleccionService.navegacionUnificada(coleccionId, tipoConsenso, filtros, page, size);
+        return PageResponseDTO.fromPage(hechos);
     }
 
     @PutMapping("/{coleccionId}/algoritmo")

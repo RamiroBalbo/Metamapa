@@ -39,8 +39,10 @@ public class OrquestadorController {
     //-----ACCESO PUBLICO-----
 
     @GetMapping("/colecciones")
-    public List<ColeccionDTO> obtenerColeccionesDisponibles(){
-        return orquestadorService.obtenerColeccionesDisponibles();
+    public ResponseEntity<PageResponseDTO<ColeccionDTO>> obtenerColeccionesDisponibles(@RequestParam(defaultValue = "0") int page,
+                                                                                       @RequestParam(defaultValue = "10") int size){
+        PageResponseDTO<ColeccionDTO> resultado = orquestadorService.obtenerColeccionesDisponibles(page,size);
+        return ResponseEntity.ok(resultado);
     }
 
     @GetMapping("/colecciones/{coleccionId}")
@@ -49,17 +51,20 @@ public class OrquestadorController {
     }
 
     @GetMapping("/colecciones/filtradas/{coleccionId}")
-    public List<HechoDTO> obtenerColeccionesFiltradas(
+    public ResponseEntity<PageResponseDTO<HechoDTO>> obtenerColeccionesFiltradas(
         @PathVariable UUID coleccionId,
         @RequestParam(required = false) String tipoDeNavegacion,
         @RequestParam(required = false) String origen,
         @RequestParam(required = false) String categoria,
         @RequestParam(required = false) String etiqueta,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeInicioDelAcontecimiento,
-        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento) {
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size ) {
 
-        return orquestadorService.obtenerColeccionFiltrada(
-            coleccionId, tipoDeNavegacion, origen, categoria, etiqueta, fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento);
+        PageResponseDTO<HechoDTO> hechos = orquestadorService.obtenerColeccionFiltrada(
+            coleccionId, tipoDeNavegacion, origen, categoria, etiqueta, fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento,page,size);
+        return ResponseEntity.ok(hechos);
     }
 
     @GetMapping("/hechos/paginados")

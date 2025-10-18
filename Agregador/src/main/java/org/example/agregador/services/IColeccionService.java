@@ -7,6 +7,7 @@ import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.strategies.IAlgoritmoConsenso;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 import java.util.UUID;
@@ -14,7 +15,7 @@ import java.util.UUID;
 public interface IColeccionService {
     ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO);
     ColeccionOutputDTO findById(UUID id);
-    List<ColeccionOutputDTO> findAll();
+    Page<ColeccionOutputDTO> findAll(int page, int size);
     void actualizarHechosDeColecciones(List<Hecho> hechos);
     void addHechoToColeccionById(UUID hechoId, UUID coleccionId);
     void reload(UUID coleccionId);
@@ -29,5 +30,5 @@ public interface IColeccionService {
 
     List<ColeccionOutputDTO> getDestacadas();
 
-    List<HechoOutputDTO> navegacionUnificada(UUID coleccionId, String tipoConsenso, List<Filtro> filtros);
+    Page<HechoOutputDTO> navegacionUnificada(UUID coleccionId, String tipoConsenso, List<Filtro> filtros, int page, int size);
 }
