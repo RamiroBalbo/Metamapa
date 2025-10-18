@@ -147,6 +147,20 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
+    public List<HechoDTO> getMisHechos(String nombre){
+        Optional<Usuario> user = usuarioRepository.findByUsername(nombre);
+        UUID id = user.get().getUsuarioId();
+        return webClientDin.get()
+                .uri(uriBuilder -> uriBuilder
+                .path("/{contribuyenteId}")
+                .build(id))
+                .retrieve()
+                .bodyToFlux(HechoDTO.class)
+                .collectList()
+                .block();
+    }
+
+    @Override
     public ColeccionDTO subirColeccion(ColeccionDTO coleccion) {
         return webClientAgr.post().uri("/colecciones").bodyValue(coleccion).retrieve().bodyToMono(ColeccionDTO.class).block();
     }

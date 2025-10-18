@@ -4,6 +4,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.example.agregador.models.dtos.CambioDeHechoDTO;
 import org.example.agregador.config.converters.BytesToUUIDConverter;
+import org.example.agregador.models.dtos.PageResponseDTO;
 import org.example.agregador.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoMapaDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
@@ -172,16 +173,20 @@ public class HechoService implements IHechoService {
 
     @Transactional
     @Cacheable("hechosParaMapa")
-    public Page<HechoMapaDTO> getHechosMapaPaginados(int page, int size) {
+    public PageResponseDTO<HechoMapaDTO> getHechosMapaPaginados(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
 
         Page<HechoMapaProjection> pageResults = hechoRepository.getHechosMapa(pageable);
 
-        return pageResults.map(p -> new HechoMapaDTO(
+        // 1. Almacenar el resultado del mapeo Page -> Page<HechoMapaDTO>
+        Page<HechoMapaDTO> hechosMapeados = pageResults.map(p -> new HechoMapaDTO(
                 p.getTitulo(),
                 bytesToUUIDConverter.convert(p.getId()),
                 p.getLatitud(),
                 p.getLongitud()));
+
+        // 2. Aplicar la conversión a PageResponseDTO y RETORNAR
+        return PageResponseDTO.fromPage(hechosMapeados);
     }
 
 

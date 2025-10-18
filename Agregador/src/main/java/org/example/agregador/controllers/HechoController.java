@@ -9,6 +9,7 @@ import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.services.IHechoService;
 import org.springframework.data.domain.Page;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -53,12 +54,14 @@ public class HechoController {
         hechoService.eliminarHecho(id);
     }
 
-    @GetMapping("/hechosMapa")
-    public PageResponseDTO<HechoMapaDTO> getHechosMapaPaginados(
+    @GetMapping(value = "/hechosMapa", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<PageResponseDTO<HechoMapaDTO>> getHechosMapaPaginados(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        Page<HechoMapaDTO> resultado = hechoService.getHechosMapaPaginados(page, size);
-        return PageResponseDTO.fromPage(resultado);
+        PageResponseDTO<HechoMapaDTO> result = hechoService.getHechosMapaPaginados(page, size);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(result);
     }
 
     @PutMapping("/realizarCambio")

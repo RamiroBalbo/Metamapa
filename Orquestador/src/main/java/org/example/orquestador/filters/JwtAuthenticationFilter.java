@@ -49,4 +49,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
 
         filterChain.doFilter(request, response);
     }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+        String path = request.getRequestURI();
+        // No filtrar las rutas de login/autenticación
+        return path.startsWith("/api/oauth2");
+    }
 }

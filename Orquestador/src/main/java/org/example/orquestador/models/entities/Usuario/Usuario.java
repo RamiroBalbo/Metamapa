@@ -17,10 +17,14 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.AUTO)
     UUID usuarioId;
 
+    @Column(name = "auth_provider")
+    @Enumerated(EnumType.STRING)
+    AuthProvider authProvider;
+
     @Column(name = "username" ,unique = true, nullable = false)
     String username;
 
-    @Column(name = "password", nullable = false)
+    @Column(name = "password")
     String password;
 
     @Enumerated(EnumType.STRING)

@@ -5,6 +5,7 @@ import org.example.orquestador.exceptions.UsuarioAlreadyExistsException;
 import org.example.orquestador.models.dto.RegistroAdminDTO;
 import org.example.orquestador.models.dto.RegistroDTO;
 import org.example.orquestador.models.dto.UserRolesPermissionsDTO;
+import org.example.orquestador.models.entities.Usuario.AuthProvider;
 import org.example.orquestador.models.entities.Usuario.Permiso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.repositories.UsuarioRepository;
@@ -83,6 +84,7 @@ public class LoginService implements ILoginService {
                     Permiso.EDITAR_HECHO,
                     Permiso.SOLICITAR_ELIMINACION
             ));
+            nuevoUsuario.setAuthProvider(AuthProvider.local);
         } else { // es anónimo
             nuevoUsuario.setPermisos(List.of(
                     Permiso.SUBIR_HECHO,
