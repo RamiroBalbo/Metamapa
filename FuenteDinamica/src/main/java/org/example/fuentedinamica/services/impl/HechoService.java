@@ -57,7 +57,8 @@ public class HechoService implements IHechoService {
         hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
 
         hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
-        hecho.setMultimediaPaths(dto.getMultimediaPaths());
+        hecho.setMultimediaPaths(dto.getMultimediaPaths() != null ? dto.getMultimediaPaths() : List.of());
+
 
         // TODO: Hay que ver mejor como es el tema de la validación de los usuarios
         /* if (contribuyenteId != null) {
