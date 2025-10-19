@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.orquestador.exceptions.UsuarioAlreadyExistsException;
 import org.example.orquestador.models.dto.*;
 import org.example.orquestador.exceptions.NotFoundException;
+import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.services.ILoginService;
 import org.example.orquestador.utils.JwtUtil;
 import org.slf4j.Logger;
@@ -39,7 +40,11 @@ public class AuthController {
                return ResponseEntity.badRequest().build();
             }
 
-            loginService.autenticarUsuario(username, password);
+            Usuario usuario = loginService.autenticarUsuario(username, password);
+
+            if (usuario.isDebeCambiarPassword()) {
+                throw new DebeCambiarPasswordException("Debe cambiar su contraseña antes de continuar");
+            }
 
             // Generar tokens
 
@@ -110,8 +115,6 @@ public class AuthController {
     public ResponseEntity<AuthResponseDTO> registroAdminApi(@RequestBody RegistroAdminDTO registroAdminDTO){
         System.out.println("Llegó request para registrarse: " + registroAdminDTO);
         try {
-            loginService.registroAdminApi(registroAdminDTO);
-
             String accessToken = loginService.generarAccessToken(registroAdminDTO.getUsername());
             String refreshToken = loginService.generarRefreshToken(registroAdminDTO.getUsername());
 
@@ -144,5 +147,24 @@ public class AuthController {
             logger.error("Error al obtener roles y permisos del usuario", e);
             return ResponseEntity.badRequest().build();
         }
+    }
+
+    @PostMapping("/auth/cambiar-password")
+    public ResponseEntity<?> cambiarPassword(@RequestBody CambioPasswordDTO dto) {
+        loginService.cambiarPassword(dto);
+        return ResponseEntity.ok("Contraseña actualizada correctamente");
+    }
+
+
+    public static class DebeCambiarPasswordException extends RuntimeException {
+        public DebeCambiarPasswordException(String mensaje) {
+            super(mensaje);
+        }
+    }
+
+    @ExceptionHandler(DebeCambiarPasswordException.class)
+    public ResponseEntity<Map<String, String>> handleDebeCambiarPassword(DebeCambiarPasswordException e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("mensaje", e.getMessage()));
     }
 }

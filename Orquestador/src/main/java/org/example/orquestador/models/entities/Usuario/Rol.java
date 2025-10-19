@@ -1,7 +1,7 @@
 package org.example.orquestador.models.entities.Usuario;
 
 public enum Rol {
-    VISUALIZADOR,
-    CONTRIBUYENTE,
+    CONTRIBUYENTE_REGISTRADO,
+    CONTRIBUYENTE_ANONIMO,
     ADMINISTRADOR
 }

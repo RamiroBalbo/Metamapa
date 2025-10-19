@@ -12,4 +12,5 @@ import lombok.NoArgsConstructor;
 public class AuthResponseDTO {
     public String accessToken;
     String refreshToken;
+    String mensaje;
 }

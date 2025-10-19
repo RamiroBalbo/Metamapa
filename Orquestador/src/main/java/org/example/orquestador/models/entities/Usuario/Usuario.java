@@ -37,6 +37,8 @@ public class Usuario {
     @Column()
     String apellido;
 
+    private boolean debeCambiarPassword = false;
+
     @ElementCollection(targetClass = Permiso.class, fetch = FetchType.EAGER)
     @CollectionTable(name = "usuario_permisos", joinColumns = @JoinColumn(name = "usuario_id"))
     @Column(name = "permiso", nullable = false)

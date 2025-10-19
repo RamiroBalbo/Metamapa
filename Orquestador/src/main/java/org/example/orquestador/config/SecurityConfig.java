@@ -5,6 +5,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -27,7 +29,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> {
                     // --- 1. ENDPOINTS PÚBLICOS (acceso para todos) ---
                     auth.requestMatchers(
-                            "/api/auth/**", // Todos los de autenticación
+                            "/api/auth/registro","/api/auth/refresh","/api/auth", // Todos los de autenticación
                             "/api/oauth2/**"  // Endpoints de OAuth2
                     ).permitAll();
 
@@ -52,7 +54,7 @@ public class SecurityConfig {
 
                     // Permite SOLO a ADMIN borrar hechos y modificar colecciones (POST, PUT, DELETE, etc.)
                     auth.requestMatchers(HttpMethod.DELETE, "/api/hechos/{hechoId}").hasRole("ADMINISTRADOR");
-                    auth.requestMatchers("/api/colecciones/**").hasRole("ADMINISTRADOR"); // Atrapa POST, PUT, DELETE
+                    auth.requestMatchers("/api/colecciones/**","/api/auth/registroAdmin").hasRole("ADMINISTRADOR"); // Atrapa POST, PUT, DELETE
 
                     auth.requestMatchers(
                             "/api/fuente",
@@ -68,4 +70,14 @@ public class SecurityConfig {
 
         return http.build();
     }
+
+    @Bean
+    public RoleHierarchy roleHierarchy() {
+        RoleHierarchyImpl roleHierarchy = new RoleHierarchyImpl();
+
+        String hierarchy = "ROLE_ADMINISTRADOR > ROLE_CONTRIBUYENTE_REGISTRADO\nROLE_CONTRIBUYENTE_REGISTRADO > ROLE_CONTRIBUYENTE_ANONIMO\n";
+        roleHierarchy.setHierarchy(hierarchy);
+        return roleHierarchy;
+    }
+
 }

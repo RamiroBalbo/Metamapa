@@ -2,6 +2,7 @@ package org.example.orquestador.services.impl;
 
 import org.example.orquestador.exceptions.NotFoundException;
 import org.example.orquestador.exceptions.UsuarioAlreadyExistsException;
+import org.example.orquestador.models.dto.CambioPasswordDTO;
 import org.example.orquestador.models.dto.RegistroAdminDTO;
 import org.example.orquestador.models.dto.RegistroDTO;
 import org.example.orquestador.models.dto.UserRolesPermissionsDTO;
@@ -19,8 +20,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
-import static org.example.orquestador.models.entities.Usuario.Rol.ADMINISTRADOR;
-import static org.example.orquestador.models.entities.Usuario.Rol.CONTRIBUYENTE;
+import static org.example.orquestador.models.entities.Usuario.Rol.*;
 
 @Service
 public class LoginService implements ILoginService {
@@ -79,21 +79,25 @@ public class LoginService implements ILoginService {
         if (!esAnonimo) {
             nuevoUsuario.setNombre(registroDTO.getNombre());
             nuevoUsuario.setApellido(registroDTO.getApellido());
-            nuevoUsuario.setPermisos(List.of(
-                    Permiso.SUBIR_HECHO,
-                    Permiso.EDITAR_HECHO,
-                    Permiso.SOLICITAR_ELIMINACION
-            ));
+            nuevoUsuario.setRol(CONTRIBUYENTE_REGISTRADO);
             nuevoUsuario.setAuthProvider(AuthProvider.local);
         } else { // es anónimo
-            nuevoUsuario.setPermisos(List.of(
+            nuevoUsuario.setRol(CONTRIBUYENTE_ANONIMO);
+        }
+
+        switch (nuevoUsuario.getRol()) {
+            case CONTRIBUYENTE_ANONIMO -> nuevoUsuario.setPermisos(List.of(
                     Permiso.SUBIR_HECHO,
+                    Permiso.SOLICITAR_ELIMINACION
+            ));
+            case CONTRIBUYENTE_REGISTRADO -> nuevoUsuario.setPermisos(List.of(
+                    Permiso.SUBIR_HECHO,
+                    Permiso.EDITAR_HECHO,
                     Permiso.SOLICITAR_ELIMINACION
             ));
         }
 
         System.out.println("Creando nuevo usuario: " + nuevoUsuario.getUsername());
-        nuevoUsuario.setRol(CONTRIBUYENTE);
         Usuario usuario = usuariosRepository.save(nuevoUsuario);
         if (usuario == null) {
             System.out.println("No se pudo crear el usuario");
@@ -103,7 +107,7 @@ public class LoginService implements ILoginService {
     }
 
     @Override
-    public void registroAdminApi(RegistroAdminDTO registroDTO) throws UsuarioAlreadyExistsException{
+    public void registroAdminApi(RegistroAdminDTO registroDTO,boolean esAdminInicial) throws UsuarioAlreadyExistsException{
         if (usuariosRepository.existsByUsername(registroDTO.getUsername())) {
             throw new UsuarioAlreadyExistsException(registroDTO.getUsername());
         }
@@ -117,20 +121,22 @@ public class LoginService implements ILoginService {
         nuevoUsuario.setNombre(registroDTO.getNombre());
         nuevoUsuario.setApellido(registroDTO.getApellido());
         nuevoUsuario.setPermisos(List.of(
-                    Permiso.SUBIR_HECHO,
-                    Permiso.EDITAR_HECHO,
-                    Permiso.SOLICITAR_ELIMINACION,
-                    Permiso.ELIMINAR_HECHO,
-                    Permiso.CAMBIAR_SOLICITUD,
-                    Permiso.IMPORTAR_ARCHIVO,
-                    Permiso.SUBIR_COLECCION,
-                    Permiso.ELIMINAR_COLECCION,
-                    Permiso.SUBIR_COLECCION
+                Permiso.SUBIR_HECHO,
+                Permiso.EDITAR_HECHO,
+                Permiso.SOLICITAR_ELIMINACION,
+                Permiso.ELIMINAR_HECHO,
+                Permiso.CAMBIAR_SOLICITUD,
+                Permiso.IMPORTAR_ARCHIVO,
+                Permiso.SUBIR_COLECCION,
+                Permiso.ELIMINAR_COLECCION
             ));
 
         System.out.println("Creando nuevo usuario: " + nuevoUsuario.getUsername());
+
         nuevoUsuario.setRol(ADMINISTRADOR);
+        nuevoUsuario.setDebeCambiarPassword(esAdminInicial);
         Usuario usuario = usuariosRepository.save(nuevoUsuario);
+
         if (usuario == null) {
             System.out.println("No se pudo crear el usuario");
             throw new RuntimeException("No se pudo crear el usuario");
@@ -154,4 +160,16 @@ public class LoginService implements ILoginService {
                 .build();
     }
 
+    public void cambiarPassword(CambioPasswordDTO dto) {
+        Usuario usuario = usuariosRepository.findByUsername(dto.getUsername())
+                .orElseThrow(() -> new NotFoundException("Usuario", dto.getUsername()));
+
+        if (!bCryptPasswordEncoder.matches(dto.getPastPassword(), usuario.getPassword())) {
+            throw new RuntimeException("La contraseña actual no coincide");
+        }
+
+        usuario.setPassword(bCryptPasswordEncoder.encode(dto.getNewPassword()));
+        usuario.setDebeCambiarPassword(false);
+        usuariosRepository.save(usuario);
+    }
 }
