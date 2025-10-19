@@ -114,20 +114,20 @@ public class OrquestadorController {
     //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----
 
     @PostMapping("/hechos")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONUMO','ADMINISTRADOR')")
-    public HechoDTO subirHecho(@RequestParam HechoDTO hechoDTO, Authentication auth){
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')")
+    public HechoDTO subirHecho(@RequestBody HechoDTO hechoDTO, Authentication auth){
         String username = auth.getName();
         return orquestadorService.subirHecho(username,hechoDTO);
-    } // TODO: poner el autenticador para recuperar datos del usuario
+    }
 
     @PutMapping("/hechos/{hechoId}")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','ADMINISTRADOR')")
-    public HechoDTO editarHecho(@PathVariable UUID hechoId, @RequestParam HechoDTO hechoDTO){
+    public HechoDTO editarHecho(@PathVariable UUID hechoId, @RequestBody HechoDTO hechoDTO){
         return orquestadorService.editarHecho(hechoId,hechoDTO);
     }
 
     @GetMapping("/hechos/misHechos")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONUMO','ADMINISTRADOR')") //Se puede cambiar a solo registrado
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONiMO','ADMINISTRADOR')") //Se puede cambiar a solo registrado
     public List<HechoDTO> getMisHechos(@RequestParam Authentication auth){
         String nombre = auth.getName();
         return orquestadorService.getMisHechos(nombre);
@@ -139,13 +139,13 @@ public class OrquestadorController {
 
     @PostMapping("/colecciones")
     @PreAuthorize("hasRole('ADMINISTRADOR')") // capaz no hace falta el permiso
-    public ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO){
+    public ColeccionDTO subirColeccion(@RequestBody ColeccionDTO coleccionDTO){
         return orquestadorService.subirColeccion(coleccionDTO);
     }
 
     @PostMapping("/colecciones/{coleccionId}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public ColeccionDTO editarColeccion(@PathVariable UUID coleccionId,@RequestParam UUID personaId,@RequestParam ColeccionDTO coleccionDTO){
+    public ColeccionDTO editarColeccion(@PathVariable UUID coleccionId,@RequestParam UUID personaId,@RequestBody ColeccionDTO coleccionDTO){
         return orquestadorService.editarColeccion(coleccionId,personaId,coleccionDTO);
     } //TODO: Ver lo de persona id
 

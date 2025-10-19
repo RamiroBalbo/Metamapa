@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -134,8 +135,11 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public HechoDTO subirHecho(String username,HechoDTO hechoDTO){
-        Usuario usuario = usuarioRepository.findByUsername(username).orElseThrow(); //TODO: Revisar
+        Usuario usuario = usuarioRepository.findByUsername(username).
+                orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
+
         return webClientDin.post().uri(uriBuilder -> uriBuilder.path("/hechos/{contribuyenteId}").build(usuario.getUsuarioId()))
+                .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
     }
 
@@ -143,7 +147,9 @@ public class OrquestadorService implements IOrquestadorService {
     public HechoDTO editarHecho(UUID hechoId, HechoDTO hechoDTO){
         return webClientAgr.put().uri(uriBuilder -> uriBuilder.
                 path("/hechos/{id}")
-                .build(hechoId)).bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
+                .build(hechoId))
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
     }
 
     @Override
@@ -179,6 +185,7 @@ public class OrquestadorService implements IOrquestadorService {
                         .path("/colecciones/{coleccionId}")
                         .queryParam("personalId", personalId)
                         .build(coleccionId))
+                .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(coleccionDTO)
                 .retrieve()
                 .bodyToMono(ColeccionDTO.class)
@@ -189,6 +196,7 @@ public class OrquestadorService implements IOrquestadorService {
     public SolicitudtDTO solicitarEliminacion(UUID idHecho, SolicitudtDTO solicitud) {
         return webClientAgr.post()
                 .uri("/solicitudes/nueva")
+                .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(solicitud)
                 .retrieve()
                 .bodyToMono(SolicitudtDTO.class)
@@ -204,7 +212,8 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public void realizarCambioSobreEstado(CambioDeEstadoDTO cambio){
-        webClientAgr.post().uri("/estadoSolicitud").bodyValue(cambio).retrieve().bodyToMono(Void.class).block();
+        webClientAgr.post().uri("/estadoSolicitud").contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(cambio).retrieve().bodyToMono(Void.class).block();
     }
 
     @Override
@@ -224,7 +233,7 @@ public class OrquestadorService implements IOrquestadorService {
 
         webClientEst.put()
                 .uri("/fuenteEstatica")
-                .contentType(MediaType.MULTIPART_FORM_DATA) //TODO: No lo termino de entender, revisar
+                .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(BodyInserters.fromMultipartData(body))
                 .retrieve()
                 .toBodilessEntity()
@@ -263,7 +272,8 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
-        webClientAgr.put().uri("/hechos/realizarCambio").bodyValue(dto).retrieve().bodyToMono(Void.class).block();
+        webClientAgr.put().uri("/hechos/realizarCambio").contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(dto).retrieve().bodyToMono(Void.class).block();
     }
 
     @Override

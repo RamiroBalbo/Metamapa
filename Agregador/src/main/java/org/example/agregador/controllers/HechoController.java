@@ -65,7 +65,7 @@ public class HechoController {
     }
 
     @PutMapping("/realizarCambio")
-    public void realizarCambioSobreHecho(CambioDeHechoDTO cambio){
+    public void realizarCambioSobreHecho(@RequestBody CambioDeHechoDTO cambio){
         hechoService.realizarCambioSobreHecho(cambio);
     }
 
