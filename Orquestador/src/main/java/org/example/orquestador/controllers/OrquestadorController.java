@@ -111,28 +111,23 @@ public class OrquestadorController {
         return orquestadorService.getAllCategorias();
     }
 
-    @GetMapping("/categoria/{id}")
-    public CategoriaDTO obtenerCategoria(@PathVariable UUID categoriaId){
-        return orquestadorService.obtenerCategoria(categoriaId);
-    }
-
     //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----
 
     @PostMapping("/hechos")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR') and hasPermission('SUBIR_HECHO')")
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONUMO','ADMINISTRADOR')")
     public HechoDTO subirHecho(@RequestParam HechoDTO hechoDTO, Authentication auth){
         String username = auth.getName();
         return orquestadorService.subirHecho(username,hechoDTO);
     } // TODO: poner el autenticador para recuperar datos del usuario
 
     @PutMapping("/hechos/{hechoId}")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','ADMINISTRADOR')")
     public HechoDTO editarHecho(@PathVariable UUID hechoId, @RequestParam HechoDTO hechoDTO){
         return orquestadorService.editarHecho(hechoId,hechoDTO);
     }
 
     @GetMapping("/hechos/misHechos")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONUMO','ADMINISTRADOR')") //Se puede cambiar a solo registrado
     public List<HechoDTO> getMisHechos(@RequestParam Authentication auth){
         String nombre = auth.getName();
         return orquestadorService.getMisHechos(nombre);
@@ -143,30 +138,31 @@ public class OrquestadorController {
     public void deleteHecho(@PathVariable UUID hechoId) {orquestadorService.eliminarHecho(hechoId);}
 
     @PostMapping("/colecciones")
-    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('SUBIR_COLECCION')") // capaz no hace falta el permiso
+    @PreAuthorize("hasRole('ADMINISTRADOR')") // capaz no hace falta el permiso
     public ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO){
         return orquestadorService.subirColeccion(coleccionDTO);
     }
 
     @PostMapping("/colecciones/{coleccionId}")
-    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('EDITAR_COLECCION')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ColeccionDTO editarColeccion(@PathVariable UUID coleccionId,@RequestParam UUID personaId,@RequestParam ColeccionDTO coleccionDTO){
         return orquestadorService.editarColeccion(coleccionId,personaId,coleccionDTO);
     } //TODO: Ver lo de persona id
 
     @DeleteMapping("/colecciones/{coleccionId}")
-    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('ELIMINAR_HECHO')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public void eliminarColeccion(@PathVariable UUID coleccionId){
         orquestadorService.eliminarColeccion(coleccionId);
     }
 
     @PostMapping("/colecciones/solicitudes")
-    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('CAMBIAR_SOLICITUD')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public void realizarCambioSolicitud(@RequestBody CambioDeEstadoDTO cambio){
         orquestadorService.realizarCambioSobreEstado(cambio);
     }
 
     @PutMapping("/{coleccionId}/algoritmo")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ColeccionDTO configurarAlgoritmo(
             @PathVariable UUID coleccionId,
             @RequestParam AlgoritmoDeConsenso tipoAlgoritmo
@@ -175,7 +171,7 @@ public class OrquestadorController {
     }
 
     @PutMapping("/fuente")
-    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('IMPORTAR_ARCHIVO')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public void importarFuente(@RequestBody ArchivoDTO archivoDto) throws IOException { // TODO: Rev, lo puse por intellij, ni idea
         orquestadorService.importarFuente(archivoDto);
     }
@@ -187,7 +183,7 @@ public class OrquestadorController {
     }
 
     @PutMapping("/colecciones/hechos/modificacion")
-    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('CAMBIAR_HECHO')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public void realizarCambioSolicitud(@RequestBody CambioDeHechoDTO cambio){
         orquestadorService.realizarCambioSobreHecho(cambio);
     }

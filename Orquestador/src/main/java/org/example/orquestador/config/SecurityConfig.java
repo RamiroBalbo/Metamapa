@@ -49,8 +49,8 @@ public class SecurityConfig {
 
                     // --- 3. ENDPOINTS CON ROLES ESPECÍFICOS ---
                     // Permite a CONTRIBUYENTE o ADMIN crear/editar hechos
-                    auth.requestMatchers(HttpMethod.POST, "/api/hechos").hasAnyRole("CONTRIBUYENTE", "ADMINISTRADOR");
-                    auth.requestMatchers(HttpMethod.PUT, "/api/hechos/{hechoId}").hasAnyRole("CONTRIBUYENTE", "ADMINISTRADOR");
+                    auth.requestMatchers(HttpMethod.POST, "/api/hechos").hasAnyRole("CONTRIBUYENTE_REGISTRADO","CONTRIBUYENTA_ANONIMO", "ADMINISTRADOR");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/hechos/{hechoId}").hasAnyRole("CONTRIBUYENTE_REGISTRADO", "ADMINISTRADOR");
 
                     // Permite SOLO a ADMIN borrar hechos y modificar colecciones (POST, PUT, DELETE, etc.)
                     auth.requestMatchers(HttpMethod.DELETE, "/api/hechos/{hechoId}").hasRole("ADMINISTRADOR");
@@ -62,8 +62,6 @@ public class SecurityConfig {
                             "/api/solicitudes/pendientes"
                     ).hasRole("ADMINISTRADOR");
 
-                    // --- 4. REGLA FINAL ---
-                    // Cualquier otra petición no definida arriba debe estar autenticada
                     auth.anyRequest().authenticated();
                 })
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
