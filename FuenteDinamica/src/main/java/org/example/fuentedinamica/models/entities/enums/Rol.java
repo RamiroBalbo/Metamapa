@@ -1,6 +1,6 @@
 package org.example.fuentedinamica.models.entities.enums;
 
 public enum Rol {
-    Contribuyente,
+    CONTRIBUYENTE_REGISTRADO,
     Administrador
 }

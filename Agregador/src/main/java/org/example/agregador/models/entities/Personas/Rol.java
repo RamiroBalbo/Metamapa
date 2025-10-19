@@ -1,6 +1,7 @@
 package org.example.agregador.models.entities.Personas;
 
 public enum Rol {
-    Contribuyente,
-    Administrador,
+    CONTRIBUYENTE_ANONIMO,
+    CONTRIBUYENTE_REGISTRADO,
+    ADMINISTRADOR
 }
