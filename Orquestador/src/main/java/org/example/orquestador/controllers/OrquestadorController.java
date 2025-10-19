@@ -111,23 +111,28 @@ public class OrquestadorController {
         return orquestadorService.getAllCategorias();
     }
 
+    @GetMapping("/categoria/{id}")
+    public CategoriaDTO obtenerCategoria(@PathVariable UUID categoriaId){
+        return orquestadorService.obtenerCategoria(categoriaId);
+    }
+
     //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----
 
     @PostMapping("/hechos")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('SUBIR_HECHO')")
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR') and hasPermission('SUBIR_HECHO')")
     public HechoDTO subirHecho(@RequestParam HechoDTO hechoDTO, Authentication auth){
         String username = auth.getName();
         return orquestadorService.subirHecho(username,hechoDTO);
     } // TODO: poner el autenticador para recuperar datos del usuario
 
     @PutMapping("/hechos/{hechoId}")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
     public HechoDTO editarHecho(@PathVariable UUID hechoId, @RequestParam HechoDTO hechoDTO){
         return orquestadorService.editarHecho(hechoId,hechoDTO);
     }
 
     @GetMapping("/hechos/misHechos")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE','ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')")
     public List<HechoDTO> getMisHechos(@RequestParam Authentication auth){
         String nombre = auth.getName();
         return orquestadorService.getMisHechos(nombre);
@@ -138,13 +143,13 @@ public class OrquestadorController {
     public void deleteHecho(@PathVariable UUID hechoId) {orquestadorService.eliminarHecho(hechoId);}
 
     @PostMapping("/colecciones")
-    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('SUBIR_HECHO')") // capaz no hace falta el permiso
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('SUBIR_COLECCION')") // capaz no hace falta el permiso
     public ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO){
         return orquestadorService.subirColeccion(coleccionDTO);
     }
 
     @PostMapping("/colecciones/{coleccionId}")
-    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('EDITAR_HECHO')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasPermission('EDITAR_COLECCION')")
     public ColeccionDTO editarColeccion(@PathVariable UUID coleccionId,@RequestParam UUID personaId,@RequestParam ColeccionDTO coleccionDTO){
         return orquestadorService.editarColeccion(coleccionId,personaId,coleccionDTO);
     } //TODO: Ver lo de persona id

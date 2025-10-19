@@ -60,7 +60,7 @@ public class OAuthController {
             user = new Usuario();
             user.setUsername(username);
             user.setAuthProvider(provider);
-            user.setRol(Rol.CONTRIBUYENTE);
+            user.setRol(Rol.CONTRIBUYENTE_REGISTRADO);
             usuarioRepository.save(user);
             logger.info("Nuevo usuario OAuth2 registrado: {} (Proveedor: {})", username, provider);
         } else {

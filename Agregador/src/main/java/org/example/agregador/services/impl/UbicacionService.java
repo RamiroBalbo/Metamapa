@@ -22,6 +22,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
@@ -122,6 +123,7 @@ public class UbicacionService implements IUbicacionService {
     }
 
     @Override
+    @Transactional
     public Ubicacion create(UbicacionInputDTO dto) {
 
         System.out.println("Creando ubicacion con datos: " + dto.getLatitud() + ", " + dto.getLongitud());

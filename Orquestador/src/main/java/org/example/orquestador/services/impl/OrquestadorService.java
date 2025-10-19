@@ -64,6 +64,13 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
+    public CategoriaDTO obtenerCategoria(UUID id){
+        return webClientAgr.get().uri(uriBuilder -> uriBuilder
+                .path("/categorias/{id}")
+                .build(id)).retrieve().bodyToMono(CategoriaDTO.class).block();
+    }
+
+    @Override
     public ColeccionDTO obtenerColeccion(UUID coleccionId){
         return webClientAgr.get().uri(uriBuilder -> uriBuilder
                 .path("/colecciones/{coleccionId}")

@@ -52,5 +52,7 @@ public interface IOrquestadorService {
     List<HechoDTO> getMisHechos(String nombre);
 
     List<HechoDTO> obtenerHechosContribuyentes();
+
+    CategoriaDTO obtenerCategoria(UUID categoriaId);
 }
 
