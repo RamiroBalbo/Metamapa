@@ -1,5 +1,6 @@
 package org.example.orquestador.services.impl;
 
+import org.example.orquestador.controllers.AuthController;
 import org.example.orquestador.exceptions.NotFoundException;
 import org.example.orquestador.exceptions.UsuarioAlreadyExistsException;
 import org.example.orquestador.models.dto.CambioPasswordDTO;
@@ -12,6 +13,8 @@ import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.ILoginService;
 import org.example.orquestador.utils.JwtUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -25,6 +28,7 @@ import static org.example.orquestador.models.entities.Usuario.Rol.*;
 @Service
 public class LoginService implements ILoginService {
 
+    private static final Logger logger = LoggerFactory.getLogger(LoginService.class);
     @Autowired
     private UsuarioRepository usuariosRepository;
 
@@ -39,6 +43,7 @@ public class LoginService implements ILoginService {
     public Usuario autenticarUsuario(String username, String password) {
         Optional<Usuario> usuarioOptional= usuariosRepository.findByUsername(username);
         if(usuarioOptional.isEmpty()){
+            logger.info("Usuario vacio");
             throw new NotFoundException("Usuario",username);
         }
 
@@ -46,6 +51,9 @@ public class LoginService implements ILoginService {
 
         //Verificar la contraseña ocn BCrypt
         if(!bCryptPasswordEncoder.matches(password, usuario.getPassword())){
+            logger.info("Contraseña incorrecta");
+            logger.info(password);
+            logger.info(usuario.getPassword());
             throw new NotFoundException("Usuario",username);
         }
         return usuario;
@@ -161,10 +169,19 @@ public class LoginService implements ILoginService {
     }
 
     public void cambiarPassword(CambioPasswordDTO dto) {
-        Usuario usuario = usuariosRepository.findByUsername(dto.getUsername())
-                .orElseThrow(() -> new NotFoundException("Usuario", dto.getUsername()));
+        System.out.print("Entrando al cambio de contraseña");
+        Usuario usuario;
+
+        try {
+             usuario = usuariosRepository.findByUsername(dto.getUsername())
+                    .orElseThrow(() -> new NotFoundException("Usuario", dto.getUsername()));
+        } catch (NotFoundException e){
+            logger.info("Excepcion al buscar usuario en repo");
+            throw e;
+        }
 
         if (!bCryptPasswordEncoder.matches(dto.getOldPassword(), usuario.getPassword())) {
+            logger.info("Contraseña incorrecta en el cambio");
             throw new RuntimeException("La contraseña actual no coincide");
         }
 

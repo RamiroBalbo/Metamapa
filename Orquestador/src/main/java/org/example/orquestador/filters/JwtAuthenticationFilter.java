@@ -5,7 +5,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.repositories.UsuarioRepository;
+import org.example.orquestador.utils.InicializadorAdmin;
 import org.example.orquestador.utils.JwtUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -18,6 +21,8 @@ import java.util.Collections;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter{
+
+    private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -50,36 +55,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
         filterChain.doFilter(request, response);
     }
 
+
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
         String path = request.getRequestURI();
         String method = request.getMethod();
 
+        logger.info("[Filtro JWT] Evaluando request: {} {}", method, path);
 
-        if (path.equals("/api/auth/registro") ||
-                path.equals("/api/auth/refresh") ||
-                path.equals("/api/auth") ||
-                path.equals("/api/auth/cambiar-password") ||
+        if (
                 path.startsWith("/api/oauth2/")) {
+            logger.info("[Filtro JWT] Se omite autenticación para endpoint de auth: {}", path);
             return true;
         }
 
-
-        if (method.equals("GET")) {
-            if (path.startsWith("/api/colecciones") || // Cubre /api/colecciones y /api/colecciones/**
-                    path.matches("/api/hechos/[^/]+") || // Cubre /api/hechos/{hechoId}
-                    path.equals("/api/hechosMapa") ||
-                    path.equals("/api/categorias")) {
-                return true;
-            }
-        }
-
-        if (method.equals("POST")) {
-            if (path.matches("/api/hechos/solicitud/[^/]+")) {
-                return true;
-            }
-        }
-
+        logger.info("[Filtro JWT] Se aplicará autenticación al request: {} {}", method, path);
         return false;
     }
 }

@@ -161,8 +161,8 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public List<HechoDTO> getMisHechos(String nombre){
-        Optional<Usuario> user = usuarioRepository.findByUsername(nombre);
-        UUID id = user.get().getUsuarioId();
+        Usuario user = usuarioRepository.findByUsername(nombre).orElseThrow();
+        UUID id = user.getUsuarioId();
         return webClientDin.get()
                 .uri(uriBuilder -> uriBuilder
                 .path("/{contribuyenteId}")
