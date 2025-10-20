@@ -128,7 +128,7 @@ public class OrquestadorController {
 
     @GetMapping("/hechos/misHechos")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONiMO','ADMINISTRADOR')") //Se puede cambiar a solo registrado
-    public List<HechoDTO> getMisHechos(@RequestParam Authentication auth){
+    public List<HechoDTO> getMisHechos(Authentication auth){
         String nombre = auth.getName();
         return orquestadorService.getMisHechos(nombre);
     }

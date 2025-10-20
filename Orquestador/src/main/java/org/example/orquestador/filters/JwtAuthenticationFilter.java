@@ -57,22 +57,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
 
 
         if (path.equals("/api/auth/registro") ||
-                path.equals("/api/auth/refresh") ||
-                path.equals("/api/auth") ||
-                path.equals("/api/auth/cambiar-password") ||
+                //path.equals("/api/auth/refresh") ||
+                //path.equals("/api/auth") ||
+                //path.equals("/api/auth/cambiar-password") ||
                 path.startsWith("/api/oauth2/")) {
             return true;
         }
 
 
-        if (method.equals("GET")) {
-            if (path.startsWith("/api/colecciones") || // Cubre /api/colecciones y /api/colecciones/**
-                    path.matches("/api/hechos/[^/]+") || // Cubre /api/hechos/{hechoId}
-                    path.equals("/api/hechosMapa") ||
-                    path.equals("/api/categorias")) {
-                return true;
-            }
-        }
 
         if (method.equals("POST")) {
             if (path.matches("/api/hechos/solicitud/[^/]+")) {
