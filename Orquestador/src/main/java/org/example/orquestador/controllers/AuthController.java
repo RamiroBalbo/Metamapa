@@ -30,37 +30,26 @@ public class AuthController {
 
     @PostMapping()
     public ResponseEntity<AuthResponseDTO> loginApi(@RequestBody Map<String, String> credentials){
-        try{
-            String username = credentials.get("username");
-            String password = credentials.get("password");
+
+        String username = credentials.get("username");
+        String password = credentials.get("password");
 
             //Validacion basica de credenciales
-            if(username==null||username.trim().isEmpty() ||
-               password==null||password.trim().isEmpty()){
+        if(username==null||username.trim().isEmpty() || password==null||password.trim().isEmpty()){
                return ResponseEntity.badRequest().build();
-            }
-
-            Usuario usuario = loginService.autenticarUsuario(username, password);
-
-            if (usuario.isDebeCambiarPassword()) {
-                throw new DebeCambiarPasswordException("Debe cambiar su contraseña antes de continuar");
-            }
-
-            // Generar tokens
-
-            String accessToken = loginService.generarAccessToken(username);
-            String refreshToken = loginService.generarRefreshToken(username);
-
-            AuthResponseDTO response = AuthResponseDTO.builder().accessToken(accessToken).refreshToken(refreshToken).build();
-
-            logger.info("El usuario {} esta logeado. El token generado es: {}", username, accessToken);
-
-            return ResponseEntity.ok(response);
-        }catch(NotFoundException e){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
         }
+        Usuario usuario = loginService.autenticarUsuario(username, password);
+        if (usuario.isDebeCambiarPassword()) {
+            throw new DebeCambiarPasswordException("Debe cambiar su contraseña antes de continuar");
+        }
+        String accessToken = loginService.generarAccessToken(username);
+        String refreshToken = loginService.generarRefreshToken(username);
+
+        AuthResponseDTO response = AuthResponseDTO.builder().accessToken(accessToken).refreshToken(refreshToken).build();
+
+        logger.info("El usuario {} esta logeado. El token generado es: {}", username, accessToken);
+
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/refresh")

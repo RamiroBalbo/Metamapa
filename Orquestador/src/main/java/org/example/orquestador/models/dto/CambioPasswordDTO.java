@@ -5,6 +5,6 @@ import lombok.Data;
 @Data
 public class CambioPasswordDTO {
     String username;
-    String pastPassword;
+    String oldPassword;
     String newPassword;
 }
