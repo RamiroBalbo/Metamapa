@@ -125,7 +125,7 @@ public class AuthController {
         }
     }
 
-    @GetMapping("/user/roles-permisos")
+    @GetMapping("/roles-permisos")
     public ResponseEntity<UserRolesPermissionsDTO> getUserRolesAndPermissions(Authentication authentication) {
         System.out.println("Llego request para obtener roles y permisos: " + authentication);
         try {
@@ -141,7 +141,7 @@ public class AuthController {
         }
     }
 
-    @PostMapping("/auth/cambiar-password")
+    @PostMapping("/cambiar-password")
     public ResponseEntity<?> cambiarPassword(@RequestBody CambioPasswordDTO dto) {
         loginService.cambiarPassword(dto);
         return ResponseEntity.ok("Contraseña actualizada correctamente");
