@@ -56,7 +56,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
         String method = request.getMethod();
 
 
-        if (path.startsWith("/api/auth/") || path.startsWith("/api/oauth2/")) {
+        if (path.equals("/api/auth/registro") ||
+                path.equals("/api/auth/refresh") ||
+                path.equals("/api/auth") ||
+                path.equals("/api/auth/cambiar-password") ||
+                path.startsWith("/api/oauth2/")) {
             return true;
         }
 

@@ -45,7 +45,7 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.POST, "/api/hechos/solicitud/{hechoId}").permitAll();
 
                     // --- 2. ENDPOINTS PARA USUARIOS AUTENTICADOS ---
-                    auth.requestMatchers("/api/auth/user/roles-permisos").authenticated();
+                    auth.requestMatchers("/api/auth/roles-permisos").authenticated();
 
                     // --- 3. ENDPOINTS CON ROLES ESPECÍFICOS ---
                     // Permite a CONTRIBUYENTE o ADMIN crear/editar hechos

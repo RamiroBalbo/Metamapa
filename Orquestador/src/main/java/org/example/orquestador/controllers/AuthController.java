@@ -3,6 +3,7 @@ package org.example.orquestador.controllers;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
+import org.example.orquestador.exceptions.DebeCambiarPasswordException;
 import org.example.orquestador.exceptions.UsuarioAlreadyExistsException;
 import org.example.orquestador.models.dto.*;
 import org.example.orquestador.exceptions.NotFoundException;
@@ -143,20 +144,18 @@ public class AuthController {
 
     @PostMapping("/cambiar-password")
     public ResponseEntity<?> cambiarPassword(@RequestBody CambioPasswordDTO dto) {
-        loginService.cambiarPassword(dto);
-        return ResponseEntity.ok("Contraseña actualizada correctamente");
-    }
-
-
-    public static class DebeCambiarPasswordException extends RuntimeException {
-        public DebeCambiarPasswordException(String mensaje) {
-            super(mensaje);
+        try {
+            loginService.cambiarPassword(dto);
+            return ResponseEntity.ok("Contraseña actualizada correctamente");
+        } catch (NotFoundException e) {
+            logger.error("Usuario no encontrado", e);
+            return ResponseEntity.notFound().build();
         }
     }
 
     @ExceptionHandler(DebeCambiarPasswordException.class)
     public ResponseEntity<Map<String, String>> handleDebeCambiarPassword(DebeCambiarPasswordException e) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+        return ResponseEntity.status(HttpStatus.PRECONDITION_REQUIRED)
                 .body(Map.of("mensaje", e.getMessage()));
     }
 }

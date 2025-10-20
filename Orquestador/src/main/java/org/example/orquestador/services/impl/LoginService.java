@@ -164,12 +164,12 @@ public class LoginService implements ILoginService {
         Usuario usuario = usuariosRepository.findByUsername(dto.getUsername())
                 .orElseThrow(() -> new NotFoundException("Usuario", dto.getUsername()));
 
-        if (!bCryptPasswordEncoder.matches(dto.getPastPassword(), usuario.getPassword())) {
+        if (!bCryptPasswordEncoder.matches(dto.getOldPassword(), usuario.getPassword())) {
             throw new RuntimeException("La contraseña actual no coincide");
         }
 
         usuario.setPassword(bCryptPasswordEncoder.encode(dto.getNewPassword()));
         usuario.setDebeCambiarPassword(false);
-        usuariosRepository.save(usuario);
+        usuariosRepository.saveAndFlush(usuario);
     }
 }
