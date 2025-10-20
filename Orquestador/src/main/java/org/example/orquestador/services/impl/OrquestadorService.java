@@ -165,7 +165,7 @@ public class OrquestadorService implements IOrquestadorService {
         UUID id = user.getUsuarioId();
         return webClientDin.get()
                 .uri(uriBuilder -> uriBuilder
-                .path("/{contribuyenteId}")
+                .path("/hechos/{contribuyenteId}")
                 .build(id))
                 .retrieve()
                 .bodyToFlux(HechoDTO.class)

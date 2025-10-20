@@ -89,6 +89,7 @@ public class LoginService implements ILoginService {
             nuevoUsuario.setApellido(registroDTO.getApellido());
             nuevoUsuario.setRol(CONTRIBUYENTE_REGISTRADO);
             nuevoUsuario.setAuthProvider(AuthProvider.local);
+            nuevoUsuario.setDebeCambiarPassword(false);
         } else { // es anónimo
             nuevoUsuario.setRol(CONTRIBUYENTE_ANONIMO);
         }
