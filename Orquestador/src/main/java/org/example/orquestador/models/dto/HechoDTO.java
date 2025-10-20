@@ -3,7 +3,7 @@ import lombok.Data;
 import lombok.Setter;
 import org.example.orquestador.models.entities.Origen;
 
-import java.time.ZonedDateTime; import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 @Data
@@ -12,7 +12,7 @@ public class HechoDTO {
     private UUID id;
     private String titulo;
     private String descripcion;
-    private String categoria;
+    private CategoriaDTO categoria;
     private ZonedDateTime fechaDelAcontecimiento;
     private ZonedDateTime fechaDeCarga;
     private Double lat;

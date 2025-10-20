@@ -16,7 +16,7 @@ public class HechoOutputDTO {
     private UUID id;
     private String titulo;
     private String descripcion;
-    private String categoria;
+    private CategoriaOutputDTO categoria;
     private ZonedDateTime fechaDelAcontecimiento;
     private ZonedDateTime fechaDeCarga;
     private Double lat;
