@@ -115,6 +115,9 @@ public class AuthController {
     public ResponseEntity<AuthResponseDTO> registroAdminApi(@RequestBody RegistroAdminDTO registroAdminDTO){
         System.out.println("Llegó request para registrarse: " + registroAdminDTO);
         try {
+
+            loginService.registroAdminApi(registroAdminDTO,false);
+
             String accessToken = loginService.generarAccessToken(registroAdminDTO.getUsername());
             String refreshToken = loginService.generarRefreshToken(registroAdminDTO.getUsername());
 
