@@ -144,9 +144,12 @@ public class AuthController {
 
     @PostMapping("/cambiar-password")
     public ResponseEntity<?> cambiarPassword(@RequestBody CambioPasswordDTO dto) {
+        logger.info("DTO recibido en controller: username={}, oldPassword={}, newPassword={}",
+                dto.getUsername(), dto.getOldPassword(), dto.getNewPassword());
         try {
             loginService.cambiarPassword(dto);
-            return ResponseEntity.ok("Contraseña actualizada correctamente");
+            logger.info("Contraseña actualizada correctamente");
+            return ResponseEntity.ok().build();
         } catch (NotFoundException e) {
             logger.error("Usuario no encontrado", e);
             return ResponseEntity.notFound().build();
