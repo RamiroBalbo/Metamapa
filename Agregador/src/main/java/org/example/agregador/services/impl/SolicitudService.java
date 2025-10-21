@@ -83,8 +83,8 @@ public class SolicitudService implements ISolicitudService {
     @Override
     public void realizarCambioSobreSolicitud(UUID solicitudId, Estado dto){
         Solicitud solicitud = solicitudRepository.findById(solicitudId).orElseThrow();
-        Hecho hecho = solicitud.getHecho();
-        hecho.setEstado(dto);
+        solicitud.setEstado(dto);
+        solicitudRepository.saveAndFlush(solicitud);
     }
 
 }
