@@ -65,7 +65,7 @@ public class CategoriaService implements ICategoriaService {
             throw new ValidationException("No se puede crear una categoria a partir de un nombre vacio");
         }
 
-        // Devuelve la categoria para que se instancie correctamente
+
         Categoria categoria = categoriaRepository.findByNombre(nombre);
         if (categoria != null) {
             return categoria;
@@ -74,19 +74,19 @@ public class CategoriaService implements ICategoriaService {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        // Create a proper JSON string with the name
+
         String jsonBody = "\"" + nombre + "\"";
         HttpEntity<String> request = new HttpEntity<>(jsonBody, headers);
 
-        RestTemplate restTemplate = new RestTemplate(); // Initialize RestTemplate
+        RestTemplate restTemplate = new RestTemplate();
         restTemplate.exchange(
                 "http://localhost:8083/categorias",
-                HttpMethod.PUT,
+                HttpMethod.POST,
                 request,
                 String.class
         );
 
-        // If external service call succeeds, create locally
+
         return categoriaRepository.save(new Categoria(nombre));
     }
 
