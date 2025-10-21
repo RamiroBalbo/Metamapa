@@ -140,6 +140,7 @@ public class OrquestadorController {
 
     //------Acceso restringido a admin----
     @DeleteMapping("/hechos/{hechoId}")
+    @PreAuthorize("hasRole('ADMINISTRADOR")
     public void deleteHecho(@PathVariable UUID hechoId) {orquestadorService.eliminarHecho(hechoId);}
 
     @PostMapping("/colecciones")
