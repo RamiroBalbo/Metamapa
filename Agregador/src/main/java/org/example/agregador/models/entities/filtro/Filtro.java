@@ -21,7 +21,7 @@ import java.util.UUID;
 @Table(name = "Filtros")
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipo_de_filtro_enum", discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorColumn(name = "tipo_de_filtro_enum", discriminatorType = DiscriminatorType.STRING, length = 50)
 public class Filtro {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

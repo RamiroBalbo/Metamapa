@@ -56,13 +56,13 @@ public class ColeccionService implements IColeccionService {
                 coleccionInputDTO.getDescripcionColeccion()
         );
 
-        // Validar que el algoritmo de consenso no sea null o vacío
+
         String algoritmoDeConsenso = coleccionInputDTO.getAlgoritmoDeConsenso();
         if (algoritmoDeConsenso == null || algoritmoDeConsenso.trim().isEmpty()) {
             throw new ValidationException("El algoritmo de consenso es obligatorio y no puede estar vacío");
         }
 
-        // Normalizar a minúsculas para hacer la comparación case-insensitive
+        
         algoritmoDeConsenso = algoritmoDeConsenso.toLowerCase().trim();
 
         //TODO: Estaria bueno pasarlo a un enum
