@@ -1,10 +1,12 @@
 package org.example.fuentedinamica.controllers;
 
+import org.example.fuentedinamica.models.dtos.PageResponseDTO;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,8 +24,10 @@ public class HechoController {
     }
 
     @GetMapping("/{contribuyenteId}")
-    public List<HechoOutputDTO> getMisHechos(@PathVariable UUID contribuyenteId){
-        return this.hechoService.getMisHechos(contribuyenteId);
+    public PageResponseDTO<HechoOutputDTO> getMisHechos(@PathVariable UUID contribuyenteId,@RequestParam(defaultValue = "0") int page,
+                                                        @RequestParam(defaultValue = "10") int size){
+        Page<HechoOutputDTO> hechos = hechoService.getMisHechos(contribuyenteId,page,size);
+        return PageResponseDTO.fromPage(hechos);
     }
 
 

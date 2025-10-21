@@ -14,7 +14,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -115,7 +114,7 @@ public class OrquestadorController {
         return orquestadorService.obtenerCategoria(categoriaId);
     }
 
-    //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----
+    //-------Acceso restringido a contribuyente y admn -----
 
     @PostMapping("/hechos")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')")
@@ -132,9 +131,11 @@ public class OrquestadorController {
 
     @GetMapping("/hechos/misHechos")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')") //Se puede cambiar a solo registrado
-    public List<HechoDTO> getMisHechos(Authentication auth){
+    public ResponseEntity<PageResponseDTO<HechoDTO>> getMisHechos(Authentication auth,@RequestParam(defaultValue = "0") int page,
+                                       @RequestParam(defaultValue = "10") int size){
         String nombre = auth.getName();
-        return orquestadorService.getMisHechos(nombre);
+        PageResponseDTO<HechoDTO> hechos = orquestadorService.getMisHechos(nombre,page,size);
+        return ResponseEntity.ok(hechos);
     }
 
     //------Acceso restringido a admin----
@@ -192,7 +193,7 @@ public class OrquestadorController {
         orquestadorService.realizarCambioSobreHecho(cambio);
     }
 
-    @GetMapping("/hechosContribuyentes")
+    @GetMapping("/hechos/dinamica")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public List<HechoDTO> obtenerHechosContribuyentes(){
         return orquestadorService.obtenerHechosContribuyentes();

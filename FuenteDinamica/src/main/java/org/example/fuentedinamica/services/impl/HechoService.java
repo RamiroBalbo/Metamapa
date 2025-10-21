@@ -14,6 +14,9 @@ import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime; import java.time.ZoneId;
@@ -101,16 +104,15 @@ public class HechoService implements IHechoService {
 
         // Mapear cada Hecho a HechoOutputDTO
         return hechos.stream()
-                .map(this::convertirAHechoOutputDTO) // Uso de referencia a método
+                .map(this::convertirAHechoOutputDTO)
                 .toList();
     }
 
     @Override
-    public List<HechoOutputDTO> getMisHechos(UUID contribuyenteId){
-        List<Hecho> hechos = hechoRepository.findHechosByContribuyenteId(contribuyenteId);
-        return hechos.stream()
-                .map(this::convertirAHechoOutputDTO) // Uso de referencia a método
-                .toList();
+    public Page<HechoOutputDTO> getMisHechos(UUID contribuyenteId,int page,int size){
+        Pageable pageable = PageRequest.of(page,size);
+        Page<Hecho> hechos = hechoRepository.findHechosByContribuyenteIdPag(contribuyenteId,pageable);
+        return hechos.map(HechoOutputDTO::fromEntity);
     }
 
     private HechoOutputDTO convertirAHechoOutputDTO(Hecho hecho) {

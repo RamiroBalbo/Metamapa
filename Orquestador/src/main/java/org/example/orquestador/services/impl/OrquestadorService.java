@@ -162,16 +162,21 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public List<HechoDTO> getMisHechos(String nombre){
-        Usuario user = usuarioRepository.findByUsername(nombre).orElseThrow();
-        UUID id = user.getUsuarioId();
+    public PageResponseDTO<HechoDTO> getMisHechos(String nombre, int page, int size) {
+        Usuario user = usuarioRepository.findByUsername(nombre)
+                .orElseThrow();
+        UUID contribuyenteId = user.getUsuarioId();
+
+        String uri = UriComponentsBuilder.fromPath("/hechos/{contribuyenteId}")
+                .queryParam("page", page)
+                .queryParam("size", size)
+                .buildAndExpand(contribuyenteId)
+                .toUriString();
+
         return webClientDin.get()
-                .uri(uriBuilder -> uriBuilder
-                .path("/hechos/{contribuyenteId}")
-                .build(id))
+                .uri(uri)
                 .retrieve()
-                .bodyToFlux(HechoDTO.class)
-                .collectList()
+                .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoDTO>>() {})
                 .block();
     }
 
@@ -277,7 +282,7 @@ public class OrquestadorService implements IOrquestadorService {
 
         return webClientAgr.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/solicitudes/pendientes")
+                        .path("/solicitudes/porEstado")
                         .queryParam("estado", estado.name())
                         .build())
                 .retrieve()

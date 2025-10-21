@@ -76,6 +76,9 @@ public class ColeccionService implements IColeccionService {
             case "mayoriasimple":
                 coleccion.setUnAlgoritmo(new AlgoritmoMayoriaSimple());
                 break;
+            case "sinalgoritmo":
+                coleccion.setUnAlgoritmo(null);
+                break;
             default:
                 throw new ValidationException("Algoritmo de consenso no válido. Los valores permitidos son: 'absoluta', 'multiplesmenciones', 'mayoriasimple'");
         }

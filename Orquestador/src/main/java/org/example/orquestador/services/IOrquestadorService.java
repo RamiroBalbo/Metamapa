@@ -4,6 +4,7 @@ import org.example.orquestador.models.dto.*;
 import org.example.orquestador.models.entities.Estado;
 import org.example.orquestador.models.entities.AlgoritmosConsenso;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
+import org.springframework.data.domain.Page;
 
 import java.io.IOException;
 import java.time.ZonedDateTime;
@@ -46,7 +47,7 @@ public interface IOrquestadorService {
 
     List<CategoriaDTO> getAllCategorias();
 
-    List<HechoDTO> getMisHechos(String nombre);
+    PageResponseDTO<HechoDTO> getMisHechos(String nombre, int page, int size);
 
     List<HechoDTO> obtenerHechosContribuyentes();
 
