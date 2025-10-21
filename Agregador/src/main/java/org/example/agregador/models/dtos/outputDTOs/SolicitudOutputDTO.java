@@ -11,7 +11,7 @@ import java.util.UUID;
 @Setter
 public class SolicitudOutputDTO {
     private UUID solicitudId;
-    private HechoOutputDTO hecho;
+    private UUID hecho;
     private String descripcion;
     private Estado estado;
     private ContribuyenteOutputDTO contribuyente;

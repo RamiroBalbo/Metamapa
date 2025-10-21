@@ -305,7 +305,7 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public List<SolicitudDTO> obtenerSolicitudesPendientes(Estado estado){
-        if(estado==Estado.Todas){
+        if(estado==Estado.Todos){
             return webClientAgr.get().uri("/solicitudes").retrieve().bodyToFlux(SolicitudDTO.class).collectList().block();
         }
 
