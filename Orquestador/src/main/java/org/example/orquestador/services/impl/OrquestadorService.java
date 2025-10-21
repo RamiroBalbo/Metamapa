@@ -19,7 +19,9 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
+import reactor.core.publisher.Mono;
 
 
 import java.io.IOException;
@@ -193,13 +195,28 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public SolicitudtDTO solicitarEliminacion(UUID idHecho, SolicitudtDTO solicitud) {
-        return webClientAgr.post()
-                .uri("/solicitudes/nueva")
+    public void solicitarEliminacion(SolicitudDTO solicitud) {
+        SolicitudInputDTO newSoli = new SolicitudInputDTO();
+        newSoli.setDescripcion(solicitud.getDescripcion());
+        newSoli.setHechoId(solicitud.getHechoId());
+        newSoli.setContribuyenteId(solicitud.getContribuyenteId());
+
+        webClientAgr.post().uri("/solicitudes/nueva")
                 .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(solicitud)
+                .bodyValue(newSoli)
                 .retrieve()
-                .bodyToMono(SolicitudtDTO.class)
+                .onStatus(status -> status.isError(), clientResponse ->
+                        clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                            System.err.println("Error 8080: " + clientResponse.statusCode() + " - Cuerpo: " + errorBody);
+                            return Mono.error(new WebClientResponseException(
+                                    "Fallo del servicio de solicitudes (8080)",
+                                    clientResponse.statusCode().value(),
+                                    clientResponse.statusCode().toString(),
+                                    clientResponse.headers().asHttpHeaders(),
+                                    errorBody.getBytes(),
+                                    null));
+                        }))
+                .bodyToMono(Void.class)
                 .block();
         }
 
@@ -253,9 +270,9 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public List<SolicitudtDTO> obtenerSolicitudesPendientes(Estado estado){
+    public List<SolicitudDTO> obtenerSolicitudesPendientes(Estado estado){
         if(estado==Estado.Todas){
-            return webClientAgr.get().uri("/solicitudes").retrieve().bodyToFlux(SolicitudtDTO.class).collectList().block();
+            return webClientAgr.get().uri("/solicitudes").retrieve().bodyToFlux(SolicitudDTO.class).collectList().block();
         }
 
         return webClientAgr.get()
@@ -264,7 +281,7 @@ public class OrquestadorService implements IOrquestadorService {
                         .queryParam("estado", estado.name())
                         .build())
                 .retrieve()
-                .bodyToFlux(SolicitudtDTO.class)
+                .bodyToFlux(SolicitudDTO.class)
                 .collectList()
                 .block();
 

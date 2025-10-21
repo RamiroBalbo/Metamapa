@@ -6,6 +6,7 @@ import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
 import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Personas.Persona;
+import org.example.agregador.models.entities.Personas.Rol;
 import org.example.agregador.models.entities.Solicitud;
 import org.example.agregador.models.repositories.IContribuyenteRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
@@ -43,10 +44,12 @@ public class SolicitudService implements ISolicitudService {
 
         Hecho hecho = hechoRepository.findById(solicitudDTO.getHechoId())
                 .orElseThrow(() -> new NotFoundException("No se encontró la solicitud con ID: " + solicitudDTO.getHechoId()));
-        Persona persona = contribuyenteRepository.findById(solicitudDTO.getContribuyenteId())
-                .orElseThrow(() -> new NotFoundException("No se encontró al contribuyente con ID: " + solicitudDTO.getContribuyenteId()));
+        Persona denuncianteAnonimo = Persona.builder()
+                .nombre("Anónimo")
+                .rol(Rol.CONTRIBUYENTE_ANONIMO)
+                .build();
 
-        Solicitud solicitud = new Solicitud(hecho, solicitudDTO.getDescripcion(), persona);
+        Solicitud solicitud = new Solicitud(hecho, solicitudDTO.getDescripcion(), denuncianteAnonimo);
 
         if (!solicitud.descripcionValida()) {       //TODO: Hacer esto en el front
             throw new ValidationException("La descripción de la solicitud no es válida");

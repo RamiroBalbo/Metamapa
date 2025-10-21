@@ -100,8 +100,9 @@ public class OrquestadorController {
 
 
     @PostMapping("/hechos/solicitud/{hechoId}")
-    public SolicitudtDTO solicitudEliminacion(@PathVariable UUID hechoId,@RequestBody SolicitudtDTO solicitud){ // TODO: Hacer input output en todo
-        return orquestadorService.solicitarEliminacion(hechoId,solicitud);
+    public ResponseEntity<Void> solicitudEliminacion(@RequestBody SolicitudDTO solicitud){ // TODO: Hacer input output en todo
+        orquestadorService.solicitarEliminacion(solicitud);
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/categorias")
@@ -176,7 +177,7 @@ public class OrquestadorController {
 
     @GetMapping("/solicitudes/pendientes")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public List<SolicitudtDTO> obtenerSolicitudesPendientes(@RequestParam Estado estado){
+    public List<SolicitudDTO> obtenerSolicitudesPendientes(@RequestParam Estado estado){
         return orquestadorService.obtenerSolicitudesPendientes(estado);
     }
 

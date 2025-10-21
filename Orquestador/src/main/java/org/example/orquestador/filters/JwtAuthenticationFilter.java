@@ -67,7 +67,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
         logger.info("[Filtro JWT] Evaluando request: {} {}", method, path);
 
         if (
-                path.startsWith("/api/oauth2/")) {
+                path.startsWith("/api/oauth2/") || (method.equals("POST") && path.startsWith("/api/hechos/solicitud/"))) {
             logger.info("[Filtro JWT] Se omite autenticación para endpoint de auth: {}", path);
             return true;
         }

@@ -22,7 +22,7 @@ public interface IOrquestadorService {
     ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO);
     ColeccionDTO editarColeccion(UUID coleccionId, UUID personalId, ColeccionDTO coleccionDTO);
 
-    SolicitudtDTO solicitarEliminacion(UUID idHecho, SolicitudtDTO solicitud);
+    void solicitarEliminacion(SolicitudDTO solicitud);
     void eliminarColeccion(UUID coleccionId);
     void realizarCambioSobreEstado(CambioDeEstadoDTO cambio);
 
@@ -36,7 +36,7 @@ public interface IOrquestadorService {
     PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
                                                        String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin,int page,
                                                        int size);
-    List<SolicitudtDTO> obtenerSolicitudesPendientes(Estado estado);
+    List<SolicitudDTO> obtenerSolicitudesPendientes(Estado estado);
 
     void realizarCambioSobreHecho(CambioDeHechoDTO dto);
 

@@ -35,8 +35,8 @@ package org.example.agregador.models.entities;
         @Column(name = "Estado", nullable = false)
         private Estado estado;
 
-        @ManyToOne(fetch = FetchType.LAZY)
-        @JoinColumn(name = "denunciante_id", nullable = false)
+        @ManyToOne(fetch = FetchType.LAZY,cascade = CascadeType.PERSIST)
+        @JoinColumn(name = "denunciante_id", nullable = true)
         private Persona persona;
 
         @Column(name = "FechaResolucion", nullable = true)

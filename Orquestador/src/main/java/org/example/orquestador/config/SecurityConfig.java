@@ -30,7 +30,7 @@ public class SecurityConfig {
                     // --- 1. ENDPOINTS PÚBLICOS (acceso para todos) ---
                     auth.requestMatchers(
                             "/api/auth/registro","/api/auth/refresh","/api/auth","/api/auth/cambiar-password", // Todos los de autenticación
-                            "/api/oauth2/**","/api/"  // Endpoints de OAuth2
+                            "/api/oauth2/**"  // Endpoints de OAuth2
                     ).permitAll();
 
                     // Permite a CUALQUIERA leer datos (usando GET)
@@ -43,7 +43,7 @@ public class SecurityConfig {
                     ).permitAll();
 
                     // Permite a CUALQUIERA enviar una solicitud de denuncia
-                    auth.requestMatchers(HttpMethod.POST, "/api/hechos/solicitud/{hechoId}").permitAll();
+                    auth.requestMatchers(HttpMethod.POST, "/api/hechos/solicitud/**").permitAll();
 
                     // --- 2. ENDPOINTS PARA USUARIOS AUTENTICADOS ---
                     auth.requestMatchers("/api/auth/roles-permisos").authenticated();
