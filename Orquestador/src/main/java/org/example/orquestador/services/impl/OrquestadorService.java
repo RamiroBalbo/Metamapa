@@ -136,13 +136,41 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public HechoDTO subirHecho(String username,HechoDTO hechoDTO){
+    public UUID subirHecho(String username,HechoDTO hechoDTO){
         Usuario usuario = usuarioRepository.findByUsername(username).
                 orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
+        UsuarioDTO userDto = UsuarioDTO.fromEntity(usuario);
+        HechoDinamicaDTO hechoDin = hechoToHechoDin(hechoDTO, userDto);
 
-        return webClientDin.post().uri(uriBuilder -> uriBuilder.path("/hechos/{contribuyenteId}").build(usuario.getUsuarioId()))
+         UUID hechoId = webClientDin.post().uri(uriBuilder -> uriBuilder.path("/hechos/{contribuyenteId}").build(usuario.getUsuarioId()))
                 .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
+                .bodyValue(hechoDin).retrieve().bodyToMono(UUID.class).block();
+         System.out.print("Recibido id: " + hechoId);
+        return hechoId;
+    }
+
+    private UbicacionDinamicaDTO hechoToUbiDin (HechoDTO hechoDTO){
+        UbicacionDinamicaDTO ubi = new UbicacionDinamicaDTO();
+        ubi.setAltura(hechoDTO.getAltura());
+        ubi.setCiudad(hechoDTO.getCiudad());
+        ubi.setCalle(hechoDTO.getCalle());
+        ubi.setProvincia(hechoDTO.getProvincia());
+        ubi.setMunicipio(hechoDTO.getMunicipio());
+
+        return ubi;
+    }
+
+    private HechoDinamicaDTO hechoToHechoDin (HechoDTO hechoDTO, UsuarioDTO userDTO){
+        HechoDinamicaDTO hecho = new HechoDinamicaDTO();
+        hecho.setTitulo(hechoDTO.getTitulo());
+        hecho.setDescripcion(hechoDTO.getDescripcion());
+        hecho.setFechaDelAcontecimiento(hechoDTO.getFechaDelAcontecimiento());
+        hecho.setMultimediaPaths(hechoDTO.getMultimedia());
+        hecho.setUbicacion(hechoToUbiDin(hechoDTO));
+        hecho.setContribuyente(userDTO);
+        hecho.setCategoria(hechoDTO.getCategoria().getNombre());
+
+        return hecho;
     }
 
     @Override
@@ -307,6 +335,12 @@ public class OrquestadorService implements IOrquestadorService {
     @Override
     public List<HechoDTO> obtenerHechosContribuyentes(){
         return webClientDin.get().uri("/hechos").retrieve().bodyToFlux(HechoDTO.class).collectList().block();
+    }
+
+    @Override
+    public UsuarioDTO findByIdUsuario(UUID id){
+        Usuario usuario = usuarioRepository.findById(id).orElseThrow();
+        return UsuarioDTO.fromEntity(usuario);
     }
 
 }

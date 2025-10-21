@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface IHechoService {
 
-    HechoOutputDTO create(UUID contribuyenteId, HechoInputDTO dto) throws Exception;
+    UUID create(HechoInputDTO dto) throws Exception;
     List<HechoOutputDTO> findAll() throws Exception;
 
     Page<HechoOutputDTO> getMisHechos(UUID contribuyenteId,int page,int size);

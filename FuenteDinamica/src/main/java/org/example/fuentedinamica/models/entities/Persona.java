@@ -23,9 +23,6 @@ public class Persona {
     @Column(name = "apellido", nullable = false)
     private String apellido;
 
-    @Column(name = "fechaNacimiento", nullable = false)
-    private ZonedDateTime fechaNacimiento;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "rol", nullable = false)
     private Rol rol;

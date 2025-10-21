@@ -40,7 +40,7 @@ public class SecurityConfig {
                             "/api/hechos/{hechoId}",
                             "/api/hechosMapa",
                             "/api/categorias",
-                            "/api/categoria/{id}"
+                            "/api/categorias/{id}"
                     ).permitAll();
 
                     // Permite a CUALQUIERA enviar una solicitud de denuncia
@@ -51,11 +51,12 @@ public class SecurityConfig {
 
                     // --- 3. ENDPOINTS CON ROLES ESPECÍFICOS ---
                     // Permite a CONTRIBUYENTE o ADMIN crear/editar hechos
-                    auth.requestMatchers(HttpMethod.POST, "/api/hechos").hasAnyRole("CONTRIBUYENTE_REGISTRADO","CONTRIBUYENTA_ANONIMO", "ADMINISTRADOR");
+                    auth.requestMatchers(HttpMethod.POST, "/api/hechos").hasAnyRole("CONTRIBUYENTE_REGISTRADO","CONTRIBUYENTE_ANONIMO", "ADMINISTRADOR");
                     auth.requestMatchers(HttpMethod.PUT, "/api/hechos/{hechoId}").hasAnyRole("CONTRIBUYENTE_REGISTRADO", "ADMINISTRADOR");
                     auth.requestMatchers("/api/hechos/misHechos").hasRole("CONTRIBUYENTE_REGISTRADO");
 
-                    // Permite SOLO a ADMIN borrar hechos y modificar colecciones (POST, PUT, DELETE, etc.)
+                    // Permite SOLO a ADMIN borrar
+                    // hechos y modificar colecciones (POST, PUT, DELETE, etc.)
                     auth.requestMatchers(HttpMethod.DELETE, "/api/hechos/{hechoId}").hasRole("ADMINISTRADOR");
                     auth.requestMatchers("/api/auth/registroAdmin").hasRole("ADMINISTRADOR"); // Atrapa POST, PUT, DELETE
                     auth.requestMatchers(HttpMethod.POST, "/api/colecciones/**").hasRole("ADMINISTRADOR");

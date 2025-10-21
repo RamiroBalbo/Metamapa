@@ -118,7 +118,7 @@ public class OrquestadorController {
 
     @PostMapping("/hechos")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')")
-    public HechoDTO subirHecho(@RequestBody HechoDTO hechoDTO, Authentication auth){
+    public UUID subirHecho(@RequestBody HechoDTO hechoDTO, Authentication auth){
         String username = auth.getName();
         return orquestadorService.subirHecho(username,hechoDTO);
     }

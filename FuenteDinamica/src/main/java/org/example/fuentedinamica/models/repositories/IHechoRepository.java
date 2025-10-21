@@ -18,5 +18,5 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
 
     List<Hecho> findHechosByContribuyenteId(UUID contribuyenteId);
 
-    Page<Hecho> findHechosByContribuyenteIdPag(UUID contribuyenteId, Pageable pageable);
+    Page<Hecho> findHechosByContribuyenteId(UUID contribuyenteId, Pageable pageable);
 }
