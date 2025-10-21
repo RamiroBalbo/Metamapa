@@ -1,5 +1,7 @@
 package org.example.fuentedinamica.services.impl;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.UbicacionOutputDTO;
@@ -19,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
@@ -47,29 +50,36 @@ public class HechoService implements IHechoService {
     @Autowired
     private ICategoriaRepository categoriaRepository;
 
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @Transactional
     @Override
     public UUID create(HechoInputDTO dto) throws Exception {
 
-        // No tiene sentido esta validacion porque despues el hecho se manda a Agregador y se puede modificar ahi
-        /*if (hechoRepository.existsByTitulo(dto.getTitulo())) {
-            throw new ConflictException("Ya existe un hecho creado con el mismo titulo");
-        }*/
-
         Hecho hecho = new Hecho();
-
         hecho.setTitulo(dto.getTitulo());
         hecho.setDescripcion(dto.getDescripcion());
         hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
-
         hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
         hecho.setMultimediaPaths(dto.getMultimediaPaths() != null ? dto.getMultimediaPaths() : List.of());
 
-        Persona persona = new Persona() ;
-        persona.setId(dto.getContribuyente().getUsuarioId());
-        persona.setRol(dto.getContribuyente().getRol());
-        persona.setApellido(dto.getContribuyente().getApellido());
-        persona.setNombre(dto.getContribuyente().getNombre());
-        hecho.setContribuyente(persona);
+        UUID contribuyenteId = dto.getContribuyente().getUsuarioId();
+
+        Optional<Persona> optContribuyente = contribuyenteRepository.findById(contribuyenteId);
+        Persona contribuyente;
+
+        if (optContribuyente.isPresent()) {
+            contribuyente = optContribuyente.get();
+        } else {
+            contribuyente = new Persona();
+            contribuyente.setId(contribuyenteId);
+            contribuyente.setRol(dto.getContribuyente().getRol());
+            contribuyente.setApellido(dto.getContribuyente().getApellido());
+            contribuyente.setNombre(dto.getContribuyente().getNombre());
+            contribuyente = entityManager.merge(contribuyente);
+        }
+        hecho.setContribuyente(contribuyente);
 
         if (dto.getCategoria() != null) {
             Categoria categoria = categoriaRepository.findByNombre(dto.getCategoria());
@@ -80,18 +90,13 @@ public class HechoService implements IHechoService {
         }
 
         if (dto.getUbicacion() != null) {
-            Ubicacion ubicacion = this.ubicacionService.create(dto.getUbicacion());
-            //TODO: VER COMO INTERACTUA ESTO CON LA IMPORTACION DE UBICACIONES FIJAS, A VER EN LA INTEGRACION
+            Ubicacion ubicacion = ubicacionService.create(dto.getUbicacion());
             if (ubicacion == null) {
-                throw new NotFoundException("No se pudo crear la ubicacion");
+                throw new NotFoundException("No se pudo crear la ubicación");
             }
-
             hecho.setUbicacion(ubicacion);
         }
-
-        this.hechoRepository.saveAndFlush(hecho);
-
-        System.out.print("Voy a retornar id: " + hecho.getId());
+        hechoRepository.saveAndFlush(hecho);
         return hecho.getId();
     }
 
