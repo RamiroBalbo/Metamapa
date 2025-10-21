@@ -35,18 +35,18 @@ public class DataInitializer implements ApplicationRunner {
         // --- 1. Colección de Incendios ---
         try {
             ColeccionInputDTO col1 = new ColeccionInputDTO();
-            col1.setTituloColeccion("Incendios Forestales");
-            col1.setDescripcionColeccion("Colección que agrupa todos los incendios.");
+            col1.setTituloColeccion("Torbellino");
+            col1.setDescripcionColeccion("Colección que agrupa todos los torbellinos.");
             col1.setAlgoritmoDeConsenso("absoluta");
 
             ColeccionOutputDTO savedCol1 = coleccionService.create(col1);
             UUID id1 = savedCol1.getIdColeccion();
 
-            CriterioStringDTO critCat = new CriterioStringDTO("Incendio");
+            CriterioStringDTO critCat = new CriterioStringDTO("Torbellino");
             Filtro filtroCat = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, critCat);
             coleccionService.addFiltroAndReload(id1, filtroCat);
 
-            System.out.println("Colección 'Incendios Forestales' creada.");
+            System.out.println("Colección 'Torbellinos' creada.");
 
         } catch (Exception e) {
             System.err.println("Error al crear colección 1: " + e.getMessage());
@@ -58,18 +58,18 @@ public class DataInitializer implements ApplicationRunner {
             ColeccionInputDTO col2 = new ColeccionInputDTO();
             col2.setTituloColeccion("Inundaciones en BsAs");
             col2.setDescripcionColeccion("Hechos de inundaciones solo en Buenos Aires.");
-            col2.setAlgoritmoDeConsenso("mayoriaSimple");
+            col2.setAlgoritmoDeConsenso("absoluta");
 
             ColeccionOutputDTO savedCol2 = coleccionService.create(col2);
             UUID id2 = savedCol2.getIdColeccion();
 
             // Filtro 1: Categoría
-            CriterioStringDTO critCat2 = new CriterioStringDTO("Inundacion");
+            CriterioStringDTO critCat2 = new CriterioStringDTO("Inundación en zona urbana");
             Filtro filtroCat2 = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, critCat2);
             coleccionService.addFiltroAndReload(id2, filtroCat2);
 
             // Filtro 2: Ubicación
-            CriterioUbicacionDTO critUbi = new CriterioUbicacionDTO("Buenos Aires", null, null);
+            CriterioUbicacionDTO critUbi = new CriterioUbicacionDTO(null, "Buenos Aires", null);
             Filtro filtroUbi = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_UBICACION, critUbi);
             coleccionService.addFiltroAndReload(id2, filtroUbi);
             System.out.println("Colección 'Inundaciones en BsAs' creada.");
@@ -102,18 +102,15 @@ public class DataInitializer implements ApplicationRunner {
         // --- 4. Colección de Fuente 'dataSet' ---
         try {
             ColeccionInputDTO col4 = new ColeccionInputDTO();
-            col4.setTituloColeccion("Datos de data.gob");
-            col4.setDescripcionColeccion("Hechos importados desde el dataset estático.");
+            col4.setTituloColeccion("Todo");
+            col4.setDescripcionColeccion("Todos los hechos.");
             col4.setAlgoritmoDeConsenso("absoluta");
 
             ColeccionOutputDTO savedCol4 = coleccionService.create(col4);
             UUID id4 = savedCol4.getIdColeccion();
 
-            CriterioStringDTO critOrigen = new CriterioStringDTO("dataSet");
-            Filtro filtroOrigen = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ORIGEN, critOrigen);
-            coleccionService.addFiltroAndReload(id4, filtroOrigen);
 
-            System.out.println("Colección 'Datos de data.gob' creada.");
+            System.out.println("Colección 'Todos los hechos' creada.");
 
         } catch (Exception e) {
             System.err.println("Error al crear colección 4: " + e.getMessage());

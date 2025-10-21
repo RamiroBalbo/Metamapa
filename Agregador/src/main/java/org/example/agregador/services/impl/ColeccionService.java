@@ -62,7 +62,7 @@ public class ColeccionService implements IColeccionService {
             throw new ValidationException("El algoritmo de consenso es obligatorio y no puede estar vacío");
         }
 
-        
+
         algoritmoDeConsenso = algoritmoDeConsenso.toLowerCase().trim();
 
         //TODO: Estaria bueno pasarlo a un enum
@@ -304,9 +304,24 @@ public class ColeccionService implements IColeccionService {
         return hechosFiltrados;
     }
 
-    public List<ColeccionOutputDTO> getDestacadas(){
+    public List<ColeccionOutputDTO> getDestacadas() {
+
         List<Coleccion> colecciones = coleccionRepository.findTop2ByOrderByIdAsc();
 
-        return colecciones.stream().map(c -> modelMapper.map(c, ColeccionOutputDTO.class)).toList();
+
+        return colecciones.stream().map(coleccion -> {
+
+            ColeccionOutputDTO dto = modelMapper.map(coleccion, ColeccionOutputDTO.class);
+
+            List<Hecho> hechosLimitados = hechoRepository.findTop50HechosByColeccionId(coleccion.getId());
+
+            List<HechoOutputDTO> hechosDTOs = hechosLimitados.stream()
+                    .map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
+                    .toList();
+
+            dto.setHechos(hechosDTOs);
+
+            return dto;
+        }).toList();
     }
 }

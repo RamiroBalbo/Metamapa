@@ -151,6 +151,7 @@ public class ColeccionController {
 
     @GetMapping("/destacadas")
     public List<ColeccionOutputDTO> getDestacadas(){
+
         return coleccionService.getDestacadas();
     }
 }

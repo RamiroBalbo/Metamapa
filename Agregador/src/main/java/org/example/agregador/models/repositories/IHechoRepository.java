@@ -81,4 +81,14 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
 
     @Query("SELECT h.titulo FROM Hecho h WHERE h.titulo IN :titulos")
     Set<String> findTitulosExistentes(@Param("titulos") List<String> titulos);
+
+
+    @Query(value = "SELECT h.* FROM hechos h " +
+            "JOIN coleccion_hechos ch ON h.id = ch.hecho_id " +
+            "WHERE ch.coleccion_id = :coleccionId AND EXISTS (SELECT 1 FROM coleccion_hechos ch WHERE ch.coleccion_id = :coleccionId)" +
+            "ORDER BY h.id DESC " +
+            "LIMIT 50",
+            nativeQuery = true)
+    List<Hecho> findTop50HechosByColeccionId(@Param("coleccionId") UUID coleccionId);
 }
+
