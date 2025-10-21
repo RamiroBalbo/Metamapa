@@ -74,7 +74,7 @@ public class SolicitudService implements ISolicitudService {
                     dto.setDescripcion(s.getDescripcion());
                     dto.setEstado(s.getEstado());
                     dto.setFechaResolucion(s.getFechaResolucion());
-                    dto.setHecho(s.getHecho() != null ? s.getHecho().getId() : null);
+                    dto.setHechoId(s.getHecho() != null ? s.getHecho().getId() : null);
                     return dto;
                 })
                 .collect(Collectors.toList());
