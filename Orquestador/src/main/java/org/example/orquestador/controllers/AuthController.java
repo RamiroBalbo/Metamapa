@@ -35,14 +35,12 @@ public class AuthController {
         String username = credentials.get("username");
         String password = credentials.get("password");
 
-            //Validacion basica de credenciales
+
         if(username==null||username.trim().isEmpty() || password==null||password.trim().isEmpty()){
                return ResponseEntity.badRequest().build();
         }
         Usuario usuario = loginService.autenticarUsuario(username, password);
-        if (usuario.isDebeCambiarPassword()) {
-            throw new DebeCambiarPasswordException("Debe cambiar su contraseña antes de continuar");
-        }
+
         String accessToken = loginService.generarAccessToken(username);
         String refreshToken = loginService.generarRefreshToken(username);
 
@@ -58,7 +56,7 @@ public class AuthController {
         try{
             String username = JwtUtil.validarToken(request.getRefreshToken());
 
-            //Validar que el token sea de tipo refresh
+            
             Claims claims = Jwts.parserBuilder().
                     setSigningKey(JwtUtil.getKey()).build().parseClaimsJws(request.getRefreshToken()).getBody();
 
