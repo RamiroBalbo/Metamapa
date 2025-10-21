@@ -1,7 +1,10 @@
 package org.example.agregador.models.dtos.outputDTOs;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.entities.Coleccion;
 
 import java.util.List;
@@ -9,11 +12,13 @@ import java.util.UUID;
 
 @Data
 @Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class ColeccionOutputDTO {
     private UUID IdColeccion;
     private String TituloColeccion;
     private String DescripcionColeccion;
-    private String algoritmoDeConsenso;
+    private AlgoritmoDeConsenso algoritmoDeConsenso;
     private List<HechoOutputDTO> Hechos;
 
 

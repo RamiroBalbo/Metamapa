@@ -57,7 +57,7 @@ public class ColeccionController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping()
+    @GetMapping
     @Tag(name = "public")
     @Operation(summary = "Obtener todas las colecciones disponibles")
     public PageResponseDTO<ColeccionOutputDTO> getAllColecciones(@RequestParam(defaultValue = "0") int page,

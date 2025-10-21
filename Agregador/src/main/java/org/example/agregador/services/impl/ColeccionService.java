@@ -105,9 +105,26 @@ public class ColeccionService implements IColeccionService {
     }
 
     public Page<ColeccionOutputDTO> findAll(int page, int size){
-        Pageable pageable= PageRequest.of(page,size);
+        Pageable pageable = PageRequest.of(page, size);
         Page<Coleccion> colecciones = coleccionRepository.findAll(pageable);
-        return colecciones.map(ColeccionOutputDTO::fromEntity);
+
+        return colecciones.map(coleccion -> {
+
+
+            ColeccionOutputDTO dto = new ColeccionOutputDTO();
+            dto.setIdColeccion(coleccion.getId());
+            dto.setTituloColeccion(coleccion.getTitulo());
+            dto.setDescripcionColeccion(coleccion.getDescripcion());
+
+
+            if (coleccion.getUnAlgoritmo() != null) {
+                dto.setAlgoritmoDeConsenso(coleccion.getUnAlgoritmo().getTipoAlgoritmo());
+            }
+
+            dto.setHechos(new ArrayList<>());
+
+            return dto;
+        });
     }
 
     public void actualizarHechosDeColecciones(List<Hecho> hechos){

@@ -108,9 +108,9 @@ public class HechoService implements IHechoService {
         if (dto.getMultimediaPaths() != null) {
             hecho.setMultimediaPaths(dto.getMultimediaPaths());
         }
-        // Seteo la ubicación
+
         if (dto.getInputUbicacion() != null) {
-            // Unicamente validamos que la ubicacion exista
+
             Ubicacion ubicacion = ubicacionService.update(hecho.getUbicacion().getId(), dto.getInputUbicacion());
 
             Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(dto.getInputUbicacion().getId());
@@ -120,10 +120,10 @@ public class HechoService implements IHechoService {
             hecho.setUbicacion(ubicacionUpdated);
         }
 
-        // Guardar los cambios
+
         Hecho hechoActualizado = hechoRepository.save(hecho);
 
-        // Convertir y retornar el DTO actualizado
+
         return modelMapper.map(hechoActualizado, HechoOutputDTO.class);
     }
 
@@ -178,14 +178,12 @@ public class HechoService implements IHechoService {
 
         Page<HechoMapaProjection> pageResults = hechoRepository.getHechosMapa(pageable);
 
-        // 1. Almacenar el resultado del mapeo Page -> Page<HechoMapaDTO>
         Page<HechoMapaDTO> hechosMapeados = pageResults.map(p -> new HechoMapaDTO(
                 p.getTitulo(),
                 bytesToUUIDConverter.convert(p.getId()),
                 p.getLatitud(),
                 p.getLongitud()));
 
-        // 2. Aplicar la conversión a PageResponseDTO y RETORNAR
         return PageResponseDTO.fromPage(hechosMapeados);
     }
 
