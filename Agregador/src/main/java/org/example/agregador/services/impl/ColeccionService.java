@@ -1,5 +1,6 @@
 package org.example.agregador.services.impl;
 
+import jakarta.persistence.criteria.Predicate;
 import lombok.extern.slf4j.Slf4j;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
@@ -27,6 +28,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -109,25 +111,39 @@ public class ColeccionService implements IColeccionService {
                 .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + id));
     }
 
-    public Page<ColeccionOutputDTO> findAll(int page, int size){
+    public Page<ColeccionOutputDTO> findAll(int page, int size, String titulo){
         Pageable pageable = PageRequest.of(page, size);
-        Page<Coleccion> colecciones = coleccionRepository.findAll(pageable);
+
+
+        Specification<Coleccion> spec = (root, query, criteriaBuilder) -> {
+
+
+            if (titulo != null && !titulo.isBlank()) {
+
+
+                Predicate predicate = criteriaBuilder.like(
+                        criteriaBuilder.lower(root.get("titulo")),
+                        "%" + titulo.toLowerCase() + "%"
+                );
+                return predicate;
+            }
+
+            return criteriaBuilder.conjunction();
+        };
+
+
+        Page<Coleccion> colecciones = coleccionRepository.findAll(spec, pageable);
 
         return colecciones.map(coleccion -> {
-
-
             ColeccionOutputDTO dto = new ColeccionOutputDTO();
             dto.setIdColeccion(coleccion.getId());
             dto.setTituloColeccion(coleccion.getTitulo());
             dto.setDescripcionColeccion(coleccion.getDescripcion());
 
-
             if (coleccion.getUnAlgoritmo() != null) {
                 dto.setAlgoritmoDeConsenso(coleccion.getUnAlgoritmo().getTipoAlgoritmo());
             }
-
             dto.setHechos(new ArrayList<>());
-
             return dto;
         });
     }

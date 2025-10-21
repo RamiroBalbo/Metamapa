@@ -6,7 +6,6 @@ import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.filtro.Filtro;
-import org.example.agregador.strategies.IAlgoritmoConsenso;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
@@ -15,7 +14,7 @@ import java.util.UUID;
 public interface IColeccionService {
     ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO);
     ColeccionOutputDTO findById(UUID id);
-    Page<ColeccionOutputDTO> findAll(int page, int size);
+    Page<ColeccionOutputDTO> findAll(int page, int size, String titulo);
     void actualizarHechosDeColecciones(List<Hecho> hechos);
     void addHechoToColeccionById(UUID hechoId, UUID coleccionId);
     void reload(UUID coleccionId);

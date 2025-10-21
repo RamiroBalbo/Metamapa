@@ -61,8 +61,9 @@ public class ColeccionController {
     @Tag(name = "public")
     @Operation(summary = "Obtener todas las colecciones disponibles")
     public PageResponseDTO<ColeccionOutputDTO> getAllColecciones(@RequestParam(defaultValue = "0") int page,
-                                                                 @RequestParam(defaultValue = "10") int size) {
-        Page<ColeccionOutputDTO> colecciones  = coleccionService.findAll(page,size);
+                                                                 @RequestParam(defaultValue = "10") int size,
+                                                                 @RequestParam(required = false) String titulo) {
+        Page<ColeccionOutputDTO> colecciones  = coleccionService.findAll(page, size, titulo);
         return PageResponseDTO.fromPage(colecciones);
     }
 

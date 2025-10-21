@@ -6,6 +6,7 @@ import org.example.agregador.models.entities.Hecho;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.query.Procedure;
 import org.springframework.data.repository.CrudRepository;
@@ -13,7 +14,7 @@ import org.springframework.data.repository.CrudRepository;
 import java.util.List;
 import java.util.UUID;
 
-public interface IColeccionesRepository extends JpaRepository<Coleccion, UUID> {
+public interface IColeccionesRepository extends JpaRepository<Coleccion, UUID>, JpaSpecificationExecutor<Coleccion> {
     Page<Coleccion> findAll(Pageable pageable);
 
     @Query(
