@@ -34,5 +34,9 @@ public interface IColeccionesRepository extends JpaRepository<Coleccion, UUID>, 
     )
     List<Object[]> contarHechosPorProvincia();
 
+    @Query(value = "SELECT c.* FROM colecciones c " +
+            "WHERE EXISTS (SELECT 1 FROM coleccion_hechos ch WHERE ch.coleccion_id = c.id) " +
+            "ORDER BY c.id ASC LIMIT 2",
+            nativeQuery = true)
     List<Coleccion> findTop2ByOrderByIdAsc();
 }
