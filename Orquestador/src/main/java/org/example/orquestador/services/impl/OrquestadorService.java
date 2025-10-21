@@ -2,7 +2,7 @@ package org.example.orquestador.services.impl;
 
 import org.example.orquestador.models.dto.*;
 import org.example.orquestador.models.entities.Estado;
-import org.example.orquestador.models.entities.TipoConsenso;
+import org.example.orquestador.models.entities.AlgoritmosConsenso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
 import org.example.orquestador.models.repositories.UsuarioRepository;
@@ -101,9 +101,9 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public List<HechoDTO> modoNavegacion(UUID coleccionId, TipoConsenso tipoConsenso) {
+    public List<HechoDTO> modoNavegacion(UUID coleccionId, AlgoritmosConsenso algoritmosConsenso) {
         return webClientAgr.get().uri(uriBuilder -> uriBuilder.path("/colecciones/{coleccionId}/navegacion").
-                queryParam("navegacion", tipoConsenso).build(coleccionId)).retrieve().bodyToFlux(HechoDTO.class).collectList() // convierte Flux en Mono<List<ColeccionDTO>>
+                queryParam("navegacion", algoritmosConsenso).build(coleccionId)).retrieve().bodyToFlux(HechoDTO.class).collectList() // convierte Flux en Mono<List<ColeccionDTO>>
                 .block();
     }
 

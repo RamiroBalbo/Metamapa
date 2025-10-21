@@ -2,6 +2,7 @@ package org.example.orquestador.models.dto;
 
 import lombok.Data;
 import lombok.Setter;
+import org.example.orquestador.models.entities.AlgoritmosConsenso;
 
 import java.util.List;
 import java.util.UUID;
@@ -12,5 +13,10 @@ public class ColeccionDTO {
     private UUID IdColeccion;
     private String TituloColeccion;
     private String DescripcionColeccion;
+    private AlgoritmosConsenso algoritmoDeConsenso;
     private List<HechoDTO> Hechos;
+    private CriterioStringDTO criterioStringDTO;
+    private CriterioFechaRangoDTO criterioFechaRangoDTO;
+    private CriterioUbicacionDTO criterioUbicacionDTO; // Para manejar '1900-2000' o un formato de rango
 }
+

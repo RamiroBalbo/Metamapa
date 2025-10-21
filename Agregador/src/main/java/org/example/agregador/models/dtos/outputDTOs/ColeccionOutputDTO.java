@@ -13,7 +13,9 @@ public class ColeccionOutputDTO {
     private UUID IdColeccion;
     private String TituloColeccion;
     private String DescripcionColeccion;
+    private String algoritmoDeConsenso;
     private List<HechoOutputDTO> Hechos;
+
 
     public static ColeccionOutputDTO fromEntity(Coleccion coleccion) {
         if (coleccion == null) {

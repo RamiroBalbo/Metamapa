@@ -1,4 +1,4 @@
 package org.example.orquestador.models.entities;
 
-public enum TipoConsenso {
+public enum AlgoritmosConsenso {
 }
