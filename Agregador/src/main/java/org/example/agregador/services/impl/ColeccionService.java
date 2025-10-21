@@ -29,6 +29,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -100,7 +101,11 @@ public class ColeccionService implements IColeccionService {
 
     public ColeccionOutputDTO findById(UUID id) {
         return coleccionRepository.findById(id)
-                .map(coleccion -> modelMapper.map(coleccion, ColeccionOutputDTO.class))
+                .map(coleccion -> {
+                    ColeccionOutputDTO dto = modelMapper.map(coleccion, ColeccionOutputDTO.class);
+                    dto.setHechos(Collections.emptyList());
+                    return dto;
+                })
                 .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + id));
     }
 
