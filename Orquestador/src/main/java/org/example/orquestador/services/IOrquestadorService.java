@@ -2,11 +2,8 @@ package org.example.orquestador.services;
 
 import org.example.orquestador.models.dto.*;
 import org.example.orquestador.models.entities.Estado;
-import org.example.orquestador.models.entities.FormatoArchivo;
-import org.example.orquestador.models.entities.TipoConsenso;
+import org.example.orquestador.models.entities.AlgoritmosConsenso;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.ZonedDateTime;
@@ -15,7 +12,7 @@ import java.util.UUID;
 
 public interface IOrquestadorService {
     PageResponseDTO<ColeccionDTO> obtenerColeccionesDisponibles(int page, int size);
-    List<HechoDTO> modoNavegacion(UUID coleccionId, TipoConsenso tipoConsenso);
+    List<HechoDTO> modoNavegacion(UUID coleccionId, AlgoritmosConsenso algoritmosConsenso);
     HechoDTO obtenerHecho(UUID hechoId);
     PageResponseDTO<HechoMapaDTO> obtenerHechosMapa(int page, int size);
 
