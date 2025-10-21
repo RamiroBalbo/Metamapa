@@ -7,7 +7,5 @@ import java.util.UUID;
 
 public class CambioDeEstadoDTO {
     private Estado estadoActual;
-    private UUID administradorId;
-    private ZonedDateTime fechaResolucion;
     private UUID solicitudId;
 }

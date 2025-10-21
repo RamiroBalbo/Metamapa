@@ -13,6 +13,6 @@ import java.util.UUID;
 @AllArgsConstructor
 @Data
 public class CambioDeHechoDTO {
-    private UUID hechoId;
     private Estado estado;
+    private UUID hechoId;
 }

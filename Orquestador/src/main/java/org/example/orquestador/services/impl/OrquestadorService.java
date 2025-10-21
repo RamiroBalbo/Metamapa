@@ -261,11 +261,12 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public void realizarCambioSobreEstado(CambioDeEstadoDTO cambio){
-        webClientAgr.post().uri("/estadoSolicitud").contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(cambio).retrieve().bodyToMono(Void.class).block();
+    public void realizarCambioSobreEstado(UUID solicitudId, Estado estado){
+        webClientAgr.put().uri( uriBuilder -> uriBuilder
+                        .path("/solicitudes/{solicitudId}")
+                        .build(solicitudId)).contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(estado).retrieve().bodyToMono(Void.class).block();
     }
-
     @Override
     public void importarFuente(ArchivoDTO dto) throws IOException {
         byte[] bytes = Base64.getDecoder().decode(dto.getContenido());

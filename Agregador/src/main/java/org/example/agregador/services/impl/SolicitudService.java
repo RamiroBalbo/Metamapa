@@ -1,7 +1,6 @@
 package org.example.agregador.services.impl;
 
 import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
-import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
 import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
@@ -79,6 +78,13 @@ public class SolicitudService implements ISolicitudService {
         List<SolicitudOutputDTO> aDevolver = new ArrayList<>();
         solicitudes.forEach(solicitud -> aDevolver.add(modelMapper.map(solicitud, SolicitudOutputDTO.class)));
         return aDevolver;
+    }
+
+    @Override
+    public void realizarCambioSobreSolicitud(UUID solicitudId, Estado dto){
+        Solicitud solicitud = solicitudRepository.findById(solicitudId).orElseThrow();
+        Hecho hecho = solicitud.getHecho();
+        hecho.setEstado(dto);
     }
 
 }

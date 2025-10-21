@@ -25,7 +25,7 @@ public interface IOrquestadorService {
 
     void solicitarEliminacion(SolicitudDTO solicitud);
     void eliminarColeccion(UUID coleccionId);
-    void realizarCambioSobreEstado(CambioDeEstadoDTO cambio);
+    void realizarCambioSobreEstado(UUID solicitudId,Estado estado);
 
     void importarFuente(ArchivoDTO archivoDto) throws IOException;
     ColeccionDTO configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo);
