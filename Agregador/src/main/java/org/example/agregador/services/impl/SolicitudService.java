@@ -1,7 +1,6 @@
 package org.example.agregador.services.impl;
 
 import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
-import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
 import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
@@ -69,7 +68,15 @@ public class SolicitudService implements ISolicitudService {
     public List<SolicitudOutputDTO> solicitudesEstado(Estado estado){
         List<Solicitud> solicitudes = solicitudRepository.findAllByEstado(estado);
         return solicitudes.stream()
-                .map(solicitud -> modelMapper.map(solicitud, SolicitudOutputDTO.class))
+                .map(s -> {
+                    SolicitudOutputDTO dto = new SolicitudOutputDTO();
+                    dto.setSolicitudId(s.getSolicitudId());
+                    dto.setDescripcion(s.getDescripcion());
+                    dto.setEstado(s.getEstado());
+                    dto.setFechaResolucion(s.getFechaResolucion());
+                    dto.setHechoId(s.getHecho() != null ? s.getHecho().getId() : null);
+                    return dto;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -79,6 +86,13 @@ public class SolicitudService implements ISolicitudService {
         List<SolicitudOutputDTO> aDevolver = new ArrayList<>();
         solicitudes.forEach(solicitud -> aDevolver.add(modelMapper.map(solicitud, SolicitudOutputDTO.class)));
         return aDevolver;
+    }
+
+    @Override
+    public void realizarCambioSobreSolicitud(UUID solicitudId, Estado dto){
+        Solicitud solicitud = solicitudRepository.findById(solicitudId).orElseThrow();
+        solicitud.setEstado(dto);
+        solicitudRepository.saveAndFlush(solicitud);
     }
 
 }

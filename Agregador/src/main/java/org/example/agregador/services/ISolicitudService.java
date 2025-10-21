@@ -13,4 +13,6 @@ public interface ISolicitudService {
     List<SolicitudOutputDTO> solicitudesEstado(Estado estado);
 
     List<SolicitudOutputDTO> getAllSolicitudes();
+
+    void realizarCambioSobreSolicitud(UUID solicitudId, Estado dto);
 }

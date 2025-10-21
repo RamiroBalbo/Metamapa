@@ -14,5 +14,5 @@ import java.util.UUID;
 @AllArgsConstructor
 public class CambioDeHechoDTO {
     private UUID hechoId;
-    private Estado estadoAcambiar;
+    private Estado estado; //a cambiar
 }

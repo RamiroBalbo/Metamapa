@@ -3,6 +3,7 @@ package org.example.agregador.controllers;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
+import org.example.agregador.models.entities.CambioDeEstadoDeSolicitud;
 import org.example.agregador.models.entities.Estado;
 import org.example.agregador.services.ISolicitudService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +40,11 @@ public class SolicitudController {
     @GetMapping("/porEstado")
     public List<SolicitudOutputDTO> getPendientes(@RequestParam Estado estado){
         return solicitudService.solicitudesEstado(estado);
+    }
+
+    @PutMapping("/{solicitudId}")
+    public void cambioSolicitud(@PathVariable UUID solicitudId, @RequestBody Estado solicitud){
+        solicitudService.realizarCambioSobreSolicitud(solicitudId,solicitud);
     }
 
 }

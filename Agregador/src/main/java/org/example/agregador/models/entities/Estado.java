@@ -5,5 +5,5 @@ public enum Estado {
     Aceptada,
     Rechazada,
     Spam,
-    Todas
+    Todos
 }

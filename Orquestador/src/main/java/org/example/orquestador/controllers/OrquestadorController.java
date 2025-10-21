@@ -140,6 +140,7 @@ public class OrquestadorController {
 
     //------Acceso restringido a admin----
     @DeleteMapping("/hechos/{hechoId}")
+    @PreAuthorize("hasRole('ADMINISTRADOR")
     public void deleteHecho(@PathVariable UUID hechoId) {orquestadorService.eliminarHecho(hechoId);}
 
     @PostMapping("/colecciones")
@@ -160,10 +161,10 @@ public class OrquestadorController {
         orquestadorService.eliminarColeccion(coleccionId);
     }
 
-    @PostMapping("/colecciones/solicitudes")
+    @PutMapping("/colecciones/solicitudes/{solicitudId}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public void realizarCambioSolicitud(@RequestBody CambioDeEstadoDTO cambio){
-        orquestadorService.realizarCambioSobreEstado(cambio);
+    public void realizarCambioSolicitud(@PathVariable UUID solicitudId,@RequestBody Estado estado){
+        orquestadorService.realizarCambioSobreEstado(solicitudId,estado);
     }
 
     @PutMapping("/{coleccionId}/algoritmo")

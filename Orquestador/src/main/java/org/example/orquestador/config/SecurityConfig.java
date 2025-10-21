@@ -60,7 +60,7 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.DELETE, "/api/hechos/{hechoId}").hasRole("ADMINISTRADOR");
                     auth.requestMatchers("/api/auth/registroAdmin").hasRole("ADMINISTRADOR"); // Atrapa POST, PUT, DELETE
                     auth.requestMatchers(HttpMethod.POST, "/api/colecciones/**").hasRole("ADMINISTRADOR");
-                    auth.requestMatchers(HttpMethod.PUT, "/api/colecciones/**").hasRole("ADMINISTRADOR");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/colecciones/**","/api/colecciones/solicitudes/**","/api/colecciones/solicitudes/{solicitudId}").hasRole("ADMINISTRADOR");
                     auth.requestMatchers(HttpMethod.DELETE, "/api/colecciones/**").hasRole("ADMINISTRADOR");
 
                     auth.requestMatchers(
