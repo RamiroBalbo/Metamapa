@@ -109,6 +109,11 @@ public class OrquestadorController {
         return orquestadorService.getAllCategorias();
     }
 
+    @GetMapping("/categorias/{categoriaId}")
+    public CategoriaDTO obtenerCategoria(@PathVariable UUID categoriaId){
+        return orquestadorService.obtenerCategoria(categoriaId);
+    }
+
     //-------Acceso restringido a contribuyente y admn (creeria que admin si)-----
 
     @PostMapping("/hechos")
