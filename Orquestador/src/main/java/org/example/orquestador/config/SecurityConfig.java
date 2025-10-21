@@ -39,7 +39,8 @@ public class SecurityConfig {
                             "/api/colecciones",
                             "/api/hechos/{hechoId}",
                             "/api/hechosMapa",
-                            "/api/categorias"
+                            "/api/categorias",
+                            "/api/categoria/{id}"
                     ).permitAll();
 
                     // Permite a CUALQUIERA enviar una solicitud de denuncia

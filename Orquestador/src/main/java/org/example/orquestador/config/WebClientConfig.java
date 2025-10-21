@@ -9,13 +9,12 @@ public class WebClientConfig {
 
     @Bean
     public WebClient.Builder webClientBuilder() {
-        // Define el nuevo límite. 16MB es un valor común y seguro.
         final int sizeInBytes = 16 * 1024 * 1024;
 
         final ExchangeStrategies strategies = ExchangeStrategies.builder()
                 .codecs(codecs -> codecs
                         .defaultCodecs()
-                        .maxInMemorySize(sizeInBytes)) // <-- Aumenta el límite del buffer aquí
+                        .maxInMemorySize(sizeInBytes))
                 .build();
 
         return WebClient.builder()
