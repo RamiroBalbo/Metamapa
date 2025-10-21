@@ -5,6 +5,7 @@ import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.UbicacionOutputDTO;
 import org.example.fuentedinamica.models.entities.Categoria;
 import org.example.fuentedinamica.models.entities.Hecho;
+import org.example.fuentedinamica.models.entities.Persona;
 import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
 import org.example.fuentedinamica.models.repositories.*;
 import org.example.fuentedinamica.services.IHechoService;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Import(ModelMapperConfig.class)
@@ -46,7 +48,7 @@ public class HechoService implements IHechoService {
     private ICategoriaRepository categoriaRepository;
 
     @Override
-    public HechoOutputDTO create(UUID contribuyenteId, HechoInputDTO dto) throws Exception {
+    public UUID create(HechoInputDTO dto) throws Exception {
 
         // No tiene sentido esta validacion porque despues el hecho se manda a Agregador y se puede modificar ahi
         /*if (hechoRepository.existsByTitulo(dto.getTitulo())) {
@@ -62,15 +64,12 @@ public class HechoService implements IHechoService {
         hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
         hecho.setMultimediaPaths(dto.getMultimediaPaths() != null ? dto.getMultimediaPaths() : List.of());
 
-
-        // TODO: Hay que ver mejor como es el tema de la validación de los usuarios
-        /* if (contribuyenteId != null) {
-            Optional<Persona> contribuyenteOpt = contribuyenteRepository.findById(contribuyenteId);
-            Persona contribuyente = contribuyenteOpt.orElseThrow(() ->
-                    new NotFoundException("No se encontró al contribuyente con id " + contribuyenteId));
-
-            hecho.setContribuyente(contribuyente);
-        }*/
+        Persona persona = new Persona() ;
+        persona.setId(dto.getContribuyente().getUsuarioId());
+        persona.setRol(dto.getContribuyente().getRol());
+        persona.setApellido(dto.getContribuyente().getApellido());
+        persona.setNombre(dto.getContribuyente().getNombre());
+        hecho.setContribuyente(persona);
 
         if (dto.getCategoria() != null) {
             Categoria categoria = categoriaRepository.findByNombre(dto.getCategoria());
@@ -90,9 +89,10 @@ public class HechoService implements IHechoService {
             hecho.setUbicacion(ubicacion);
         }
 
-        this.hechoRepository.save(hecho);
+        this.hechoRepository.saveAndFlush(hecho);
 
-        return modelDTO.map(hecho, HechoOutputDTO.class);
+        System.out.print("Voy a retornar id: " + hecho.getId());
+        return hecho.getId();
     }
 
     @Override
@@ -111,7 +111,7 @@ public class HechoService implements IHechoService {
     @Override
     public Page<HechoOutputDTO> getMisHechos(UUID contribuyenteId,int page,int size){
         Pageable pageable = PageRequest.of(page,size);
-        Page<Hecho> hechos = hechoRepository.findHechosByContribuyenteIdPag(contribuyenteId,pageable);
+        Page<Hecho> hechos = hechoRepository.findHechosByContribuyenteId(contribuyenteId,pageable);
         return hechos.map(HechoOutputDTO::fromEntity);
     }
 

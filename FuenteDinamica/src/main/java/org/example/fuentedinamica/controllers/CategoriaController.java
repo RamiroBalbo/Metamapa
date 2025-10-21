@@ -14,7 +14,7 @@ public class CategoriaController {
     @Autowired
     private ICategoriaService categoriaService;
 
-    @PutMapping
+    @PostMapping
     public Categoria createCategoria(@RequestBody String nombre) {
         return this.categoriaService.create(nombre);
     }

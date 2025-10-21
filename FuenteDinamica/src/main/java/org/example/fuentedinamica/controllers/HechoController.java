@@ -18,9 +18,13 @@ public class HechoController {
     @Autowired
     private IHechoService hechoService;
 
-    @PutMapping("/{contribuyenteId}")
-    public HechoOutputDTO createHecho(@PathVariable UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
-        return this.hechoService.create(contribuyenteId, dto);
+    //TODO: Falta editarHecho
+
+    @PostMapping("/{contribuyenteId}")
+    public UUID createHecho(@PathVariable UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
+        UUID aEnviar = hechoService.create(dto);
+        System.out.print("Enviando id:" + aEnviar);
+        return aEnviar;
     }
 
     @GetMapping("/{contribuyenteId}")

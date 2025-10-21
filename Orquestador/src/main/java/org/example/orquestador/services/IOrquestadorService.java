@@ -17,7 +17,7 @@ public interface IOrquestadorService {
     HechoDTO obtenerHecho(UUID hechoId);
     PageResponseDTO<HechoMapaDTO> obtenerHechosMapa(int page, int size);
 
-    HechoDTO subirHecho(String contribuyente,HechoDTO hechoDTO);
+    UUID subirHecho(String contribuyente,HechoDTO hechoDTO);
     HechoDTO editarHecho(UUID hechoId,HechoDTO hechoDTO);
 
     ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO);
@@ -52,5 +52,7 @@ public interface IOrquestadorService {
     List<HechoDTO> obtenerHechosContribuyentes();
 
     CategoriaDTO obtenerCategoria(UUID categoriaId);
+
+    UsuarioDTO findByIdUsuario(UUID id);
 }
 
