@@ -17,13 +17,13 @@ public class HechoDTO {
     private ZonedDateTime fechaDelAcontecimiento;
     private ZonedDateTime fechaDeCarga;
     private List<String> etiquetas;
-    private Long lat;
-    private Long lon;
-    private String Provincia;
-    private String Municipio;
-    private String Ciudad;
-    private String Calle;
-    private Integer Altura;
+    private Double lat;
+    private Double lon;
+    private String provincia;
+    private String municipio;
+    private String ciudad;
+    private String calle;
+    private Integer altura;
     private Origen origen;
     private String filePath;
 

@@ -13,6 +13,9 @@ import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.config.converters.HechoMapaProjection;
+import org.example.agregador.models.entities.ubicacion.Ciudad;
+import org.example.agregador.models.entities.ubicacion.Municipio;
+import org.example.agregador.models.entities.ubicacion.Provincia;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
@@ -61,7 +64,37 @@ public class HechoService implements IHechoService {
     public HechoOutputDTO findById(UUID id) {
         Hecho hecho = hechoRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("No se encontró el hecho con ID: " + id));
-        return modelMapper.map(hecho, HechoOutputDTO.class);
+
+        HechoOutputDTO dto = modelMapper.map(hecho, HechoOutputDTO.class);
+
+        Ubicacion ubicacion = hecho.getUbicacion();
+        if (ubicacion != null) {
+            
+            if (ubicacion.getLatitud() != null) dto.setLat(ubicacion.getLatitud());
+            if (ubicacion.getLongitud() != null) dto.setLon(ubicacion.getLongitud());
+            if (ubicacion.getCalle() != null) dto.setCalle(ubicacion.getCalle());
+            if (ubicacion.getAltura() != null) dto.setAltura(ubicacion.getAltura());
+
+
+            Ciudad ciudad = ubicacion.getCiudad();
+            if (ciudad != null && ciudad.getNombre() != null) {
+                dto.setCiudad(ciudad.getNombre());
+            }
+
+
+            Municipio municipio = ubicacion.getMunicipio();
+            if (municipio != null && municipio.getNombre() != null) {
+                dto.setMunicipio(municipio.getNombre());
+            }
+
+
+            Provincia provincia = ubicacion.getProvincia();
+            if (provincia != null && provincia.getNombre() != null) {
+                dto.setProvincia(provincia.getNombre());
+            }
+        }
+
+        return dto;
     }
 
     @Override
