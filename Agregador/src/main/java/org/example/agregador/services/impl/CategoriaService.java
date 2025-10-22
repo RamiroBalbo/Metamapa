@@ -1,5 +1,6 @@
 package org.example.agregador.services.impl;
 
+import org.example.agregador.models.dtos.inputDTOs.CategoriaDTO;
 import org.example.agregador.models.dtos.inputDTOs.CategoriaInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.CategoriaOutputDTO;
 import org.example.agregador.models.entities.Categoria;
@@ -71,12 +72,15 @@ public class CategoriaService implements ICategoriaService {
             return categoria;
         }
 
+        // Crea el DTO (usa el que definiste: @Data, @Getter, etc.)
+        CategoriaDTO categoriaDTO = new CategoriaDTO();
+        categoriaDTO.setNombre(nombre); // Por ejemplo, "prueba"
+
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-
-        String jsonBody = "\"" + nombre + "\"";
-        HttpEntity<String> request = new HttpEntity<>(jsonBody, headers);
+        // Spring serializará automáticamente el DTO a: {"nombre": "prueba"}
+        HttpEntity<CategoriaDTO> request = new HttpEntity<>(categoriaDTO, headers);
 
         RestTemplate restTemplate = new RestTemplate();
         restTemplate.exchange(

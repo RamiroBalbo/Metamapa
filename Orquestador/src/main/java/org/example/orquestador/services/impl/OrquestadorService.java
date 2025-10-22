@@ -144,6 +144,7 @@ public class OrquestadorService implements IOrquestadorService {
                 orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
         UsuarioDTO userDto = UsuarioDTO.fromEntity(usuario);
         HechoDinamicaDTO hechoDin = hechoToHechoDin(hechoDTO, userDto);
+        System.out.println("Subiendo un hecho dinamico: " + hechoDin);
 
         try {
             UUID hechoId = webClientDin.post()
