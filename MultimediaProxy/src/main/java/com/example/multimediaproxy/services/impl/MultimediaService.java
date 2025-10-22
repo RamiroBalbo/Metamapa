@@ -12,6 +12,7 @@ import org.example.utils.MapperDTO.ModelMapperConfig;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
@@ -36,7 +37,9 @@ public class MultimediaService implements IMultimediaService {
     private MinioProperties configMinio;
 
     @Override
+    @Transactional // Asegúrate de que este método sea transaccional
     public List<String> create(List<MultipartFile> files) {
+        List<Multimedia> nuevasMultimedia = new ArrayList<>();
         List<String> paths = new ArrayList<>();
 
         for (MultipartFile file : files) {
@@ -52,27 +55,33 @@ public class MultimediaService implements IMultimediaService {
             }
 
             Multimedia multimedia = new Multimedia();
-            UUID uuid = UUID.randomUUID();
-            multimedia.setId(uuid);
 
+            UUID uuid = UUID.randomUUID(); // Usar solo para el nombre del archivo
             String nombreDelArchivo = uuid + "." + formato.name().toLowerCase();
+
             multimedia.setFormato(formato);
             multimedia.setTamanioEnBytes(tamanioEnBytes);
             multimedia.setNombreDelArchivo(nombreDelArchivo);
 
-            multimediaRepository.save(multimedia);
-
+            // 2. Subir el archivo a MinIO (antes de persistir)
             try {
                 minioService.subirArchivo(file, nombreDelArchivo);
             } catch (Exception e) {
-                throw new RuntimeException(e);
+                throw new RuntimeException("Error al subir archivo a MinIO", e);
             }
 
-            // Construimos la URL pública del proxy
-            String path = configMinio.getUrl() + "/" + configMinio.getBucketName() + nombreDelArchivo;
+            // 3. Asignar el path final
+            String path = configMinio.getUrl() + "/" + configMinio.getBucketName() + "/" + nombreDelArchivo;
             multimedia.setMultimediaPath(path);
 
+            // 4. Agregar a la lista
+            nuevasMultimedia.add(multimedia);
             paths.add(path);
+        }
+
+        // 5. GUARDAR TODAS EN UNA OPERACIÓN ATÓMICA
+        if (!nuevasMultimedia.isEmpty()) {
+            multimediaRepository.saveAllAndFlush(nuevasMultimedia);
         }
 
         return paths;

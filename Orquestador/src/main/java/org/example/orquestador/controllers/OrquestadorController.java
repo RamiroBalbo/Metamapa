@@ -15,6 +15,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -93,7 +95,7 @@ public class OrquestadorController {
         return ResponseEntity.ok(resultado);
     }
 
-    @GetMapping("colecciones/destacadas")
+    @GetMapping("/colecciones/destacadas")
     public List<ColeccionDTO> obtenerDestacadas(){
 
         return orquestadorService.getColeccionesDestacadas();
@@ -162,7 +164,12 @@ public class OrquestadorController {
     @DeleteMapping("/colecciones/{coleccionId}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public void eliminarColeccion(@PathVariable UUID coleccionId){
-        orquestadorService.eliminarColeccion(coleccionId);
+        try {
+            orquestadorService.eliminarColeccion(coleccionId);
+        } catch (Exception e) {
+            System.out.print("Error al eliminar coleccion de id: {coleccionId}");
+            throw new RuntimeException("Error al eliminar la colección con ID " + coleccionId, e);
+        }
     }
 
     @PutMapping("/colecciones/solicitudes/{solicitudId}")
@@ -180,7 +187,7 @@ public class OrquestadorController {
         return orquestadorService.configurarAlgoritmo(coleccionId,tipoAlgoritmo);
     }
 
-    @PutMapping("/fuente")
+    @PostMapping("/fuente")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public void importarFuente(@RequestBody ArchivoDTO archivoDto) throws IOException { // TODO: Rev, lo puse por intellij, ni idea
         orquestadorService.importarFuente(archivoDto);
@@ -203,6 +210,20 @@ public class OrquestadorController {
     public List<HechoDTO> obtenerHechosContribuyentes(){
         return orquestadorService.obtenerHechosContribuyentes();
     }
+
+    /**
+     * Endpoint del API Gateway para subir archivos multimedia al servicio dinámico.
+     * @param files Lista de archivos multimedia.
+     * @return Lista de URLs/Paths de los archivos subidos.
+     */
+    @PostMapping(value = "/multimediaProxy", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')")
+    public ResponseEntity<List<String>> uploadFileProxy(@RequestParam("file") List<MultipartFile> files) {
+
+        List<String> result = orquestadorService.subirArchivosMultimedia(files);
+        return ResponseEntity.ok(result);
+    }
+
 
 
 }

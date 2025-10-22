@@ -1,6 +1,7 @@
 package org.example.agregador.controllers;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.example.agregador.models.dtos.inputDTOs.CategoriaDTO;
 import org.example.agregador.models.dtos.inputDTOs.CategoriaInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.CategoriaOutputDTO;
 import org.example.agregador.models.entities.Categoria;
@@ -33,8 +34,8 @@ public class CategoriaController {
     }
 
     @PostMapping
-    public ResponseEntity<?> createCategoria(@RequestBody CategoriaInputDTO request) {
-        Categoria nuevaCategoria = categoriaService.create(request.getNombre());
+    public ResponseEntity<?> createCategoria(@RequestBody CategoriaDTO categoria) {
+        Categoria nuevaCategoria = categoriaService.create(categoria.getNombre());
         return ResponseEntity.status(201).body(nuevaCategoria);
     }
 

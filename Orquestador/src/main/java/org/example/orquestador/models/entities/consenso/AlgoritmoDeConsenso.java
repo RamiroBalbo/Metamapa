@@ -4,5 +4,5 @@ public enum AlgoritmoDeConsenso {
     multiplesMenciones,
     mayoriaSimple,
     absoluta,
-    sinFiltro
+    sinAlgoritmo
 }
