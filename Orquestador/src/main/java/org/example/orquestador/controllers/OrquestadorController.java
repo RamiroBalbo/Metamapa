@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -96,6 +97,7 @@ public class OrquestadorController {
 
     @GetMapping("/colecciones/destacadas")
     public List<ColeccionDTO> obtenerDestacadas(){
+
         return orquestadorService.getColeccionesDestacadas();
     }
 
@@ -120,9 +122,10 @@ public class OrquestadorController {
 
     @PostMapping("/hechos")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')")
-    public UUID subirHecho(@RequestBody HechoDTO hechoDTO, Authentication auth){
+    public ResponseEntity<UUID> subirHecho(@RequestBody HechoDTO hechoDTO, Authentication auth){
         String username = auth.getName();
-        return orquestadorService.subirHecho(username,hechoDTO);
+        UUID hechoId = orquestadorService.subirHecho(username,hechoDTO);
+        return new ResponseEntity<>(hechoId, HttpStatus.CREATED);
     }
 
     @PutMapping("/hechos/{hechoId}")
@@ -153,8 +156,9 @@ public class OrquestadorController {
 
     @PostMapping("/colecciones/{coleccionId}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public ColeccionDTO editarColeccion(@PathVariable UUID coleccionId,@RequestParam UUID personaId,@RequestBody ColeccionDTO coleccionDTO){
-        return orquestadorService.editarColeccion(coleccionId,personaId,coleccionDTO);
+    public ColeccionDTO editarColeccion(@PathVariable UUID coleccionId,@RequestBody ColeccionDTO coleccionDTO,Authentication auth){
+        String nombre = auth.getName();
+        return orquestadorService.editarColeccion(coleccionId,coleccionDTO,nombre);
     } //TODO: Ver lo de persona id
 
     @DeleteMapping("/colecciones/{coleccionId}")

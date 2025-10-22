@@ -9,6 +9,7 @@ import org.example.agregador.models.entities.filtro.FactoryFiltro;
 import org.example.agregador.models.entities.filtro.Filtro;
 import org.example.agregador.models.entities.filtro.TipoFiltro;
 import org.example.agregador.services.IColeccionService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -23,97 +24,113 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class DataInitializer implements ApplicationRunner {
 
+    @Autowired
     private final IColeccionService coleccionService;
+
+    private final FactoryFiltro factoryFiltro = new FactoryFiltro();
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) throws Exception {
         System.out.println("---[Inicializador de Datos DEV]: Creando colecciones de prueba...---");
 
-        FactoryFiltro factoryFiltro = new FactoryFiltro();
 
-        // --- 1. Colección de Incendios ---
+        // --- 1. Colección de Torbellinos ---
         try {
-            ColeccionInputDTO col1 = new ColeccionInputDTO();
-            col1.setTituloColeccion("Torbellino");
-            col1.setDescripcionColeccion("Colección que agrupa todos los torbellinos.");
-            col1.setAlgoritmoDeConsenso("absoluta");
+            String titulo1 = "Torbellino";
 
-            ColeccionOutputDTO savedCol1 = coleccionService.create(col1);
-            UUID id1 = savedCol1.getIdColeccion();
+            if (!coleccionService.coleccionExistsByTitulo(titulo1)) {
+                ColeccionInputDTO col1 = new ColeccionInputDTO();
+                col1.setTituloColeccion(titulo1);
+                col1.setDescripcionColeccion("Colección que agrupa todos los torbellinos.");
+                col1.setAlgoritmoDeConsenso("absoluta");
 
-            CriterioStringDTO critCat = new CriterioStringDTO("Torbellino");
-            Filtro filtroCat = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, critCat);
-            coleccionService.addFiltroAndReload(id1, filtroCat);
+                ColeccionOutputDTO savedCol1 = coleccionService.create(col1);
+                UUID id1 = savedCol1.getIdColeccion();
 
-            System.out.println("Colección 'Torbellinos' creada.");
+                CriterioStringDTO critCat = new CriterioStringDTO("Torbellino");
+                Filtro filtroCat = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, critCat);
+                coleccionService.addFiltroAndReload(id1, filtroCat);
 
+                System.out.println("Colección 'Torbellinos' creada.");
+            } else {
+                System.out.println("Colección 'Torbellino' ya existe. Omitiendo.");
+            }
         } catch (Exception e) {
-            System.err.println("Error al crear colección 1: " + e.getMessage());
+            System.err.println("Error al procesar colección 1: " + e.getMessage());
         }
-
 
         // --- 2. Colección de Inundaciones en Buenos Aires ---
         try {
-            ColeccionInputDTO col2 = new ColeccionInputDTO();
-            col2.setTituloColeccion("Inundaciones en BsAs");
-            col2.setDescripcionColeccion("Hechos de inundaciones solo en Buenos Aires.");
-            col2.setAlgoritmoDeConsenso("absoluta");
+            String titulo2 = "Inundaciones en BsAs";
 
-            ColeccionOutputDTO savedCol2 = coleccionService.create(col2);
-            UUID id2 = savedCol2.getIdColeccion();
+            if (!coleccionService.coleccionExistsByTitulo(titulo2)) {
+                ColeccionInputDTO col2 = new ColeccionInputDTO();
+                col2.setTituloColeccion(titulo2);
+                col2.setDescripcionColeccion("Hechos de inundaciones solo en Buenos Aires.");
+                col2.setAlgoritmoDeConsenso("absoluta");
 
-            // Filtro 1: Categoría
-            CriterioStringDTO critCat2 = new CriterioStringDTO("Inundación en zona urbana");
-            Filtro filtroCat2 = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, critCat2);
-            coleccionService.addFiltroAndReload(id2, filtroCat2);
+                ColeccionOutputDTO savedCol2 = coleccionService.create(col2);
+                UUID id2 = savedCol2.getIdColeccion();
 
-            // Filtro 2: Ubicación
-            CriterioUbicacionDTO critUbi = new CriterioUbicacionDTO(null, "Buenos Aires", null);
-            Filtro filtroUbi = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_UBICACION, critUbi);
-            coleccionService.addFiltroAndReload(id2, filtroUbi);
-            System.out.println("Colección 'Inundaciones en BsAs' creada.");
+                CriterioStringDTO critCat2 = new CriterioStringDTO("Inundación en zona urbana");
+                Filtro filtroCat2 = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, critCat2);
+                coleccionService.addFiltroAndReload(id2, filtroCat2);
 
+                CriterioUbicacionDTO critUbi = new CriterioUbicacionDTO(null, "Buenos Aires", null);
+                Filtro filtroUbi = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_UBICACION, critUbi);
+                coleccionService.addFiltroAndReload(id2, filtroUbi);
+                System.out.println("Colección 'Inundaciones en BsAs' creada.");
+            } else {
+                System.out.println("Colección 'Inundaciones en BsAs' ya existe. Omitiendo.");
+            }
         } catch (Exception e) {
-            System.err.println("Error al crear colección 2: " + e.getMessage());
+            System.err.println("Error al procesar colección 2: " + e.getMessage());
         }
 
-        // --- 3. Colección de Hechos Recientes (Últimos 30 días) ---
+        // --- 3. Colección de Hechos Recientes ---
         try {
-            ColeccionInputDTO col3 = new ColeccionInputDTO();
-            col3.setTituloColeccion("Hechos Recientes (Últimos 30 Días)");
-            col3.setDescripcionColeccion("Eventos que ocurrieron en el último mes.");
-            col3.setAlgoritmoDeConsenso("multiplesMenciones");
+            String titulo3 = "Hechos Recientes (Últimos 30 Días)";
 
-            ColeccionOutputDTO savedCol3 = coleccionService.create(col3);
-            UUID id3 = savedCol3.getIdColeccion();
+            if (!coleccionService.coleccionExistsByTitulo(titulo3)) {
+                ColeccionInputDTO col3 = new ColeccionInputDTO();
+                col3.setTituloColeccion(titulo3);
+                col3.setDescripcionColeccion("Eventos que ocurrieron en el último mes.");
+                col3.setAlgoritmoDeConsenso("multiplesMenciones");
 
-            ZonedDateTime fechaInicio = ZonedDateTime.now().minusDays(30);
-            CriterioFechaDTO critFecha = new CriterioFechaDTO(fechaInicio, null);
-            Filtro filtroFecha = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHAS_DE_ACONTECIMIENTO, critFecha);
-            coleccionService.addFiltroAndReload(id3, filtroFecha);
+                ColeccionOutputDTO savedCol3 = coleccionService.create(col3);
+                UUID id3 = savedCol3.getIdColeccion();
 
-            System.out.println("Colección 'Hechos Recientes' creada.");
+                ZonedDateTime fechaInicio = ZonedDateTime.now().minusDays(30);
+                CriterioFechaDTO critFecha = new CriterioFechaDTO(fechaInicio, null);
+                Filtro filtroFecha = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHAS_DE_ACONTECIMIENTO, critFecha);
+                coleccionService.addFiltroAndReload(id3, filtroFecha);
 
+                System.out.println("Colección 'Hechos Recientes' creada.");
+            } else {
+                System.out.println("Colección 'Hechos Recientes' ya existe. Omitiendo.");
+            }
         } catch (Exception e) {
-            System.err.println("Error al crear colección 3: " + e.getMessage());
+            System.err.println("Error al procesar colección 3: " + e.getMessage());
         }
 
-        // --- 4. Colección de Fuente 'dataSet' ---
+        // --- 4. Colección "Todo" ---
         try {
-            ColeccionInputDTO col4 = new ColeccionInputDTO();
-            col4.setTituloColeccion("Todo");
-            col4.setDescripcionColeccion("Todos los hechos.");
-            col4.setAlgoritmoDeConsenso("absoluta");
+            String titulo4 = "Todo";
 
-            ColeccionOutputDTO savedCol4 = coleccionService.create(col4);
-            UUID id4 = savedCol4.getIdColeccion();
+            if (!coleccionService.coleccionExistsByTitulo(titulo4)) {
+                ColeccionInputDTO col4 = new ColeccionInputDTO();
+                col4.setTituloColeccion(titulo4);
+                col4.setDescripcionColeccion("Todos los hechos.");
+                col4.setAlgoritmoDeConsenso("absoluta");
 
-
-            System.out.println("Colección 'Todos los hechos' creada.");
-
+                coleccionService.create(col4);
+                System.out.println("Colección 'Todo' creada.");
+            } else {
+                System.out.println("Colección 'Todo' ya existe. Omitiendo.");
+            }
         } catch (Exception e) {
-            System.err.println("Error al crear colección 4: " + e.getMessage());
+            System.err.println("Error al procesar colección 4: " + e.getMessage());
         }
 
         System.out.println("---[Inicialización de Datos DEV completada]---");

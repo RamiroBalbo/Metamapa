@@ -145,11 +145,23 @@ public class OrquestadorService implements IOrquestadorService {
         UsuarioDTO userDto = UsuarioDTO.fromEntity(usuario);
         HechoDinamicaDTO hechoDin = hechoToHechoDin(hechoDTO, userDto);
 
-         UUID hechoId = webClientDin.post().uri(uriBuilder -> uriBuilder.path("/hechos/{contribuyenteId}").build(usuario.getUsuarioId()))
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(hechoDin).retrieve().bodyToMono(UUID.class).block();
-         System.out.print("Recibido id: " + hechoId);
-        return hechoId;
+        try {
+            UUID hechoId = webClientDin.post()
+                    .uri(uriBuilder -> uriBuilder.path("/hechos/{contribuyenteId}").build(usuario.getUsuarioId()))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(hechoDin)
+                    .retrieve()
+                    .bodyToMono(UUID.class)
+                    .block();
+            System.out.print("Recibido id: " + hechoId);
+            return hechoId;
+
+        } catch (WebClientResponseException ex) {
+            if (ex.getStatusCode().is4xxClientError()) {
+                throw new RuntimeException("Error del módulo dinámico (" + ex.getStatusCode() + "): " + ex.getResponseBodyAsString(), ex);
+            }
+            throw new RuntimeException("Error en comunicación con módulo dinámico.", ex);
+        }
     }
 
     private UbicacionDinamicaDTO hechoToUbiDin (HechoDTO hechoDTO){
@@ -217,11 +229,12 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public ColeccionDTO editarColeccion(UUID coleccionId, UUID personalId, ColeccionDTO coleccionDTO) {
+    public ColeccionDTO editarColeccion(UUID coleccionId, ColeccionDTO coleccionDTO, String nombre) {
+        Usuario usuario = usuarioRepository.findByUsername(nombre).orElseThrow();
         return webClientAgr.put()
                 .uri(uriBuilder -> uriBuilder
                         .path("/colecciones/{coleccionId}")
-                        .queryParam("personalId", personalId)
+                        .queryParam("personalId", usuario.getUsuarioId())
                         .build(coleccionId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(coleccionDTO)

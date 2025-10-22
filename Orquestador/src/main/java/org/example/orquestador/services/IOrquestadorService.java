@@ -22,7 +22,7 @@ public interface IOrquestadorService {
     HechoDTO editarHecho(UUID hechoId,HechoDTO hechoDTO);
 
     ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO);
-    ColeccionDTO editarColeccion(UUID coleccionId, UUID personalId, ColeccionDTO coleccionDTO);
+    ColeccionDTO editarColeccion(UUID coleccionId, ColeccionDTO coleccionDTO, String nombre);
 
     void solicitarEliminacion(SolicitudDTO solicitud);
     void eliminarColeccion(UUID coleccionId);
