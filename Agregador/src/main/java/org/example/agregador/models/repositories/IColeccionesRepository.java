@@ -39,4 +39,6 @@ public interface IColeccionesRepository extends JpaRepository<Coleccion, UUID>, 
             "ORDER BY c.id ASC LIMIT 2",
             nativeQuery = true)
     List<Coleccion> findTop2ByOrderByIdAsc();
+
+    boolean existsByTitulo(String titulo);
 }

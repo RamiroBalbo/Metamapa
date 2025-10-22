@@ -1,6 +1,7 @@
 package org.example.agregador.services.impl;
 
 import jakarta.persistence.criteria.Predicate;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
@@ -361,5 +362,10 @@ public class ColeccionService implements IColeccionService {
 
             return dto;
         }).toList();
+    }
+
+    @Transactional
+    public boolean coleccionExistsByTitulo(String titulo) {
+        return coleccionRepository.existsByTitulo(titulo);
     }
 }

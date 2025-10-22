@@ -30,4 +30,6 @@ public interface IColeccionService {
     List<ColeccionOutputDTO> getDestacadas();
 
     Page<HechoOutputDTO> navegacionUnificada(UUID coleccionId, String tipoConsenso, List<Filtro> filtros, int page, int size);
+
+    boolean coleccionExistsByTitulo(String titulo4);
 }
