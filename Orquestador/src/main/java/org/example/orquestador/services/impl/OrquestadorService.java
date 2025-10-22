@@ -27,6 +27,7 @@ import reactor.core.publisher.Mono;
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class OrquestadorService implements IOrquestadorService {
@@ -34,14 +35,16 @@ public class OrquestadorService implements IOrquestadorService {
     private final WebClient webClientAgr;
     private final WebClient webClientDin;
     private final WebClient webClientEst;
+    private final WebClient webClientMulti;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
 
-    public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, UsuarioRepository usuarioRepository) {
+    public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, WebClient.Builder webClientMulti, UsuarioRepository usuarioRepository) {
         this.webClientAgr = webClientAgr.baseUrl("http://localhost:8080").build();
         this.webClientDin = webClientDin.baseUrl("http://localhost:8083").build();
         this.webClientEst = webClientEst.baseUrl("http://localhost:8081").build();
+        this.webClientMulti = webClientMulti.baseUrl("http://localhost:8087").build();
         this.usuarioRepository = usuarioRepository;
     }
 
@@ -342,6 +345,40 @@ public class OrquestadorService implements IOrquestadorService {
     public UsuarioDTO findByIdUsuario(UUID id){
         Usuario usuario = usuarioRepository.findById(id).orElseThrow();
         return UsuarioDTO.fromEntity(usuario);
+    }
+
+    @Override
+    public List<String> subirArchivosMultimedia(List<MultipartFile> files) {
+        System.out.println("Subiendo archivos multimedia..." + files.size() + " archivos ej: " + files.get(0).getName() + " - " + files.get(0).getContentType() + " - " + files.get(0).getSize() + " bytes");
+        // 1. Filtrar archivos no nulos o vacíos
+        List<MultipartFile> validFiles = files.stream()
+                .filter(file -> file != null && !file.isEmpty())
+                .toList();
+
+        if (validFiles.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // 2. Construir el body multipart/form-data
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        try {
+            for (MultipartFile file : validFiles) {
+                // IMPORTANTE: Asegúrate de que el nombre aquí "file" coincide con el
+                // @RequestParam("file") del servicio de multimedia real.
+                body.add("file", new MultipartFileResource(file));
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Error al leer archivos multimedia", e);
+        }
+
+        System.out.println("Subiendo archivos multimedia a multimedia proxy...");
+        return webClientMulti.post()
+                .uri("/multimedia")
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(BodyInserters.fromMultipartData(body))
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<List<String>>() {})
+                .block();
     }
 
 }

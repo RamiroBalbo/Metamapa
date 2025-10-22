@@ -5,6 +5,7 @@ import org.example.orquestador.models.entities.Estado;
 import org.example.orquestador.models.entities.AlgoritmosConsenso;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
 import org.springframework.data.domain.Page;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.ZonedDateTime;
@@ -54,5 +55,7 @@ public interface IOrquestadorService {
     CategoriaDTO obtenerCategoria(UUID categoriaId);
 
     UsuarioDTO findByIdUsuario(UUID id);
+
+    List<String> subirArchivosMultimedia(List<MultipartFile> files);
 }
 

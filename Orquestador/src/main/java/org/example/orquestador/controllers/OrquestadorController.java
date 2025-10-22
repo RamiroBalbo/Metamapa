@@ -14,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -92,7 +94,7 @@ public class OrquestadorController {
         return ResponseEntity.ok(resultado);
     }
 
-    @GetMapping("colecciones/destacadas")
+    @GetMapping("/colecciones/destacadas")
     public List<ColeccionDTO> obtenerDestacadas(){
         return orquestadorService.getColeccionesDestacadas();
     }
@@ -140,7 +142,7 @@ public class OrquestadorController {
 
     //------Acceso restringido a admin----
     @DeleteMapping("/hechos/{hechoId}")
-    @PreAuthorize("hasRole('ADMINISTRADOR")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public void deleteHecho(@PathVariable UUID hechoId) {orquestadorService.eliminarHecho(hechoId);}
 
     @PostMapping("/colecciones")
@@ -199,6 +201,20 @@ public class OrquestadorController {
     public List<HechoDTO> obtenerHechosContribuyentes(){
         return orquestadorService.obtenerHechosContribuyentes();
     }
+
+    /**
+     * Endpoint del API Gateway para subir archivos multimedia al servicio dinámico.
+     * @param files Lista de archivos multimedia.
+     * @return Lista de URLs/Paths de los archivos subidos.
+     */
+    @PostMapping(value = "/multimediaProxy", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')")
+    public ResponseEntity<List<String>> uploadFileProxy(@RequestParam("file") List<MultipartFile> files) {
+
+        List<String> result = orquestadorService.subirArchivosMultimedia(files);
+        return ResponseEntity.ok(result);
+    }
+
 
 
 }
