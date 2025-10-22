@@ -13,19 +13,17 @@ import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -39,39 +37,41 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
     @Autowired
     private IHechoRepository hechoRepository;
 
+    @Value("${app.upload.base-dir}")
+    private String uploadBaseDir;
+
     @Override
     @Transactional
     public void create(FuenteInputDTO inputDTO) {
         MultipartFile archivoMultipart = inputDTO.getArchivo();
         FormatoArchivo formato = inputDTO.getFormato();
 
-        String fileDir = "/home/ramabalbo/UTN/DDSI/2025-tpa-mi-no-grupo-06/FuenteEstatica/src/main/resources/CSV";
+        String subCarpeta = formato.name();
+
+        Path fileDir = Paths.get(uploadBaseDir, subCarpeta);
 
         try {
-            // Crear directorio si no existe
-            Path dirPath = Paths.get(fileDir);
-            Files.createDirectories(dirPath);
+            if (Files.notExists(fileDir)) {
+                Files.createDirectories(fileDir);
+            }
 
-            // Nombre original seguro
             String original = archivoMultipart.getOriginalFilename();
-            String safeName = (original != null) ? original.replaceAll("\\s+", "_") : "upload.csv";
+            String safeName = (original != null) ? original.replaceAll("\\s+", "_") : "upload_temp";
 
-            // Path final
-            Path target = dirPath.resolve(safeName);
+            Path target = fileDir.resolve(safeName).toAbsolutePath().normalize();
 
-            // Guardar archivo subido (sobrescribe si ya existía)
+            log.info("Recibida solicitud para crear fuente con archivo: {} en {}", original, target.toString());
+
             archivoMultipart.transferTo(target.toFile());
 
-            // Crear entidad
-            FuenteEstatica fuente = new FuenteEstatica(target.toAbsolutePath().toString(), formato);
+            FuenteEstatica fuente = new FuenteEstatica(target.toString(), formato);
 
-            // Validar extensión
             String extension = fuente.obtenerExtension();
             if (extension == null || !fuente.formatoDisponible(extension)) {
+                Files.deleteIfExists(target);
                 throw new ValidationException("Formato no soportado: " + extension);
             }
 
-            // Procesar e insertar en BD
             List<Hecho> hechos = fuente.importHechosFromFile();
             hechos.forEach(h -> h.setConsultado(false));
             fuenteRepository.save(fuente);
@@ -80,7 +80,7 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
             log.info("Se guardaron {} hechos en la BD", hechos.size());
 
         } catch (IOException e) {
-            log.error("Error guardando archivo en {}", fileDir, e);
+            log.error("Error guardando archivo en {}", fileDir.toAbsolutePath().toString(), e);
             throw new InternalServerException("No se pudo procesar el archivo subido");
         } catch (Exception e) {
             log.error("Error inesperado al crear fuente", e);
@@ -88,4 +88,3 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
         }
     }
 }
-

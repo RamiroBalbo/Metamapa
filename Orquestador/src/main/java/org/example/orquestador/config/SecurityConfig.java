@@ -62,9 +62,9 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.POST, "/api/colecciones/**").hasRole("ADMINISTRADOR");
                     auth.requestMatchers(HttpMethod.PUT, "/api/colecciones/**","/api/colecciones/solicitudes/**","/api/colecciones/solicitudes/{solicitudId}").hasRole("ADMINISTRADOR");
                     auth.requestMatchers(HttpMethod.DELETE, "/api/colecciones/**").hasRole("ADMINISTRADOR");
+                    auth.requestMatchers(HttpMethod.POST, "/api/fuente").hasRole("ADMINISTRADOR");
 
                     auth.requestMatchers(
-                            "/api/fuente",
                             "/api/{coleccionId}/algoritmo",
                             "/api/solicitudes/pendientes"
                     ).hasRole("ADMINISTRADOR");
