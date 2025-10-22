@@ -94,6 +94,7 @@ public class OrquestadorController {
 
     @GetMapping("colecciones/destacadas")
     public List<ColeccionDTO> obtenerDestacadas(){
+
         return orquestadorService.getColeccionesDestacadas();
     }
 
