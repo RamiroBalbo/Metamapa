@@ -7,6 +7,8 @@ import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,10 +23,10 @@ public class HechoController {
     //TODO: Falta editarHecho
 
     @PostMapping("/{contribuyenteId}")
-    public UUID createHecho(@PathVariable UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
-        UUID aEnviar = hechoService.create(dto);
-        System.out.print("Enviando id:" + aEnviar);
-        return aEnviar;
+    public ResponseEntity<UUID> createHecho(@PathVariable UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
+        UUID idHechoCreado = hechoService.create(dto);
+
+        return new ResponseEntity<>(idHechoCreado, HttpStatus.CREATED);
     }
 
     @GetMapping("/{contribuyenteId}")

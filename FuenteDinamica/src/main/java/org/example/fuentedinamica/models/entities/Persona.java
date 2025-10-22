@@ -14,7 +14,6 @@ import java.util.UUID;
 public class Persona {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
     @Column(name = "nombre", nullable = false)

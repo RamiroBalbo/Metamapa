@@ -77,7 +77,7 @@ public class HechoService implements IHechoService {
             contribuyente.setRol(dto.getContribuyente().getRol());
             contribuyente.setApellido(dto.getContribuyente().getApellido());
             contribuyente.setNombre(dto.getContribuyente().getNombre());
-            contribuyente = entityManager.merge(contribuyente);
+            contribuyente = contribuyenteRepository.save(contribuyente);
         }
         hecho.setContribuyente(contribuyente);
 
@@ -92,11 +92,11 @@ public class HechoService implements IHechoService {
         if (dto.getUbicacion() != null) {
             Ubicacion ubicacion = ubicacionService.create(dto.getUbicacion());
             if (ubicacion == null) {
-                throw new NotFoundException("No se pudo crear la ubicación");
+                throw new RuntimeException("No se pudo crear la ubicación");
             }
             hecho.setUbicacion(ubicacion);
         }
-        hechoRepository.saveAndFlush(hecho);
+        hechoRepository.save(hecho);
         return hecho.getId();
     }
 
