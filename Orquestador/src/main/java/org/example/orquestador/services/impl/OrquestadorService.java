@@ -1,5 +1,6 @@
 package org.example.orquestador.services.impl;
 
+import org.example.orquestador.exceptions.NotFoundException;
 import org.example.orquestador.models.dto.*;
 import org.example.orquestador.models.entities.Estado;
 import org.example.orquestador.models.entities.AlgoritmosConsenso;
@@ -10,6 +11,7 @@ import org.example.orquestador.services.IOrquestadorService;
 import org.example.orquestador.utils.MultipartFileResource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -272,9 +274,29 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public void eliminarColeccion(UUID coleccionId) {
-        webClientAgr.delete().uri(uriBuilder -> uriBuilder
+        webClientAgr.delete()
+                .uri(uriBuilder -> uriBuilder
                         .path("/colecciones/{coleccionId}")
-                        .build(coleccionId)).retrieve().bodyToMono(Void.class).block();
+                        .build(coleccionId))
+                .retrieve()
+                .onStatus(status -> status.is4xxClientError(), clientResponse -> {
+                    if (clientResponse.statusCode().value() == 404) {
+                        return Mono.error(new NotFoundException(coleccionId.toString(), "Colección no encontrada en el Agregador."));
+                    }
+                    return clientResponse.bodyToMono(String.class)
+                            .flatMap(errorBody -> {
+                                // Si el error del body es el confuso, se lanza uno mejor
+                                if (errorBody != null && errorBody.contains("El nombre de la colección es obligatorio")) {
+                                    return Mono.error(new RuntimeException("Fallo en la eliminación. El Agregador devolvió un error de validación inesperado."));
+                                }
+                                return Mono.error(new RuntimeException("Error en la eliminación del Agregador: " + errorBody));
+                            });
+                })
+                .onStatus(HttpStatusCode::is5xxServerError, clientResponse -> {
+                    return Mono.error(new RuntimeException("Error interno del servidor del Agregador."));
+                })
+                .bodyToMono(Void.class)
+                .block();
     }
 
     @Override
@@ -297,7 +319,7 @@ public class OrquestadorService implements IOrquestadorService {
 
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("archivo", new MultipartFileResource(archivo));
-        body.add("formato", dto.getFormato());
+        body.add("formato", dto.getFormato().name());
 
         webClientEst.put()
                 .uri("/fuenteEstatica")

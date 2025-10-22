@@ -164,7 +164,12 @@ public class OrquestadorController {
     @DeleteMapping("/colecciones/{coleccionId}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public void eliminarColeccion(@PathVariable UUID coleccionId){
-        orquestadorService.eliminarColeccion(coleccionId);
+        try {
+            orquestadorService.eliminarColeccion(coleccionId);
+        } catch (Exception e) {
+            System.out.print("Error al eliminar coleccion de id: {coleccionId}");
+            throw new RuntimeException("Error al eliminar la colección con ID " + coleccionId, e);
+        }
     }
 
     @PutMapping("/colecciones/solicitudes/{solicitudId}")
@@ -182,7 +187,7 @@ public class OrquestadorController {
         return orquestadorService.configurarAlgoritmo(coleccionId,tipoAlgoritmo);
     }
 
-    @PutMapping("/fuente")
+    @PostMapping("/fuente")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public void importarFuente(@RequestBody ArchivoDTO archivoDto) throws IOException { // TODO: Rev, lo puse por intellij, ni idea
         orquestadorService.importarFuente(archivoDto);

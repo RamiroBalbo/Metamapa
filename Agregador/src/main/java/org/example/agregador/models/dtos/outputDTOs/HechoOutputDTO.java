@@ -21,6 +21,11 @@ public class HechoOutputDTO {
     private ZonedDateTime fechaDeCarga;
     private Double lat;
     private Double lon;
+    private String ciudad;
+    private String municipio;
+    private String provincia;
+    private String calle;
+    private Integer altura;
     private Origen origen;
     private String filePath;
 
