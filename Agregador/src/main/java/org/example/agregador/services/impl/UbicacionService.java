@@ -201,6 +201,17 @@ public class UbicacionService implements IUbicacionService {
         return ubicacionRepository.save(ubicacion);
     }
 
+    public List<String> getProvincias() {
+        return provinciaRepository.findAllNombres();
+    }
+
+    public List<String> getMunicipiosByProvincia(String nombreProvincia) {
+        return municipioRepository.findNombresByProvinciaNombre(nombreProvincia);
+    }
+
+    public List<String> getCiudadesByMunicipio(String nombreMunicipio) {
+        return ciudadRepository.findNombresByMunicipioNombre(nombreMunicipio);
+    }
 
 
 }

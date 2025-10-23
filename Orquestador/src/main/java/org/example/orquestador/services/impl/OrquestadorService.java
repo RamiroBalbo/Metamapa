@@ -78,6 +78,25 @@ public class OrquestadorService implements IOrquestadorService {
                 .build(id)).retrieve().bodyToMono(CategoriaDTO.class).block();
     }
 
+    public List<String> obtenerProvincias() {
+        return webClientAgr.get().uri("/api/ubicaciones/provincias")
+                .retrieve().bodyToFlux(String.class).collectList().block();
+    }
+
+    public List<String> obtenerMunicipios(String provincia) {
+        return webClientAgr.get().uri(uriBuilder -> uriBuilder
+                        .path("/api/ubicaciones/provincia/municipios")
+                        .queryParam("provincia", provincia).build())
+                .retrieve().bodyToFlux(String.class).collectList().block();
+    }
+
+    public List<String> obtenerCiudades(String municipio) {
+        return webClientAgr.get().uri(uriBuilder -> uriBuilder
+                        .path("/api/ubicaciones/municipio/ciudades")
+                        .queryParam("municipio", municipio).build())
+                .retrieve().bodyToFlux(String.class).collectList().block();
+    }
+
     @Override
     public ColeccionDTO obtenerColeccion(UUID coleccionId){
         return webClientAgr.get().uri(uriBuilder -> uriBuilder

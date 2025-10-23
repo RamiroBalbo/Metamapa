@@ -57,5 +57,11 @@ public interface IOrquestadorService {
     UsuarioDTO findByIdUsuario(UUID id);
 
     List<String> subirArchivosMultimedia(List<MultipartFile> files);
+
+    List<String> obtenerCiudades(String municipio);
+
+    List<String> obtenerMunicipios(String provincia);
+
+    List<String> obtenerProvincias();
 }
 

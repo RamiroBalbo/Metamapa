@@ -118,6 +118,21 @@ public class OrquestadorController {
         return orquestadorService.obtenerCategoria(categoriaId);
     }
 
+    @GetMapping("/ubicaciones/provincias")
+    public List<String> getProvincias() {
+        return orquestadorService.obtenerProvincias();
+    }
+
+    @GetMapping("/ubicaciones/provincia/municipios")
+    public List<String> getMunicipios(@RequestParam String provincia) {
+        return orquestadorService.obtenerMunicipios(provincia);
+    }
+
+    @GetMapping("/ubicaciones/municipio/ciudades")
+    public List<String> getCiudades(@RequestParam String municipio) {
+        return orquestadorService.obtenerCiudades(municipio);
+    }
+
     //-------Acceso restringido a contribuyente y admn -----
 
     @PostMapping("/hechos")
