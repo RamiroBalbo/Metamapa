@@ -35,9 +35,6 @@ public interface IOrquestadorService {
 
     ColeccionDTO obtenerColeccion(UUID coleccionId);
 
-    PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
-                                                       String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin,int page,
-                                                       int size);
     List<SolicitudDTO> obtenerSolicitudesPendientes(Estado estado);
 
     void realizarCambioSobreHecho(CambioDeHechoDTO dto);
@@ -63,5 +60,9 @@ public interface IOrquestadorService {
     List<String> obtenerMunicipios(String provincia);
 
     List<String> obtenerProvincias();
+
+    PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
+                                                       String categoria, String provincia, String municipio, String ciudad,
+                                                       ZonedDateTime fechaDeInicioDelAcontecimiento, ZonedDateTime fechaDeFinDelAcontecimiento, int page, int size);
 }
 

@@ -106,8 +106,8 @@ public class OrquestadorService implements IOrquestadorService {
 
 
     public PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
-                                                   String categoria, String etiqueta, ZonedDateTime fechaInicio, ZonedDateTime fechaFin,int page,
-                                                   int size) {
+                                                   String categoria, String provincia, String municipio, String ciudad, ZonedDateTime fechaInicio, ZonedDateTime fechaFin,
+                                                              int page, int size) {
 
         return webClientAgr.get()
                 .uri(uriBuilder -> uriBuilder
@@ -115,7 +115,9 @@ public class OrquestadorService implements IOrquestadorService {
                         .queryParam("tipoConsenso", tipoDeNavegacion)
                         .queryParamIfPresent("origen", Optional.ofNullable(origen))
                         .queryParamIfPresent("categoria", Optional.ofNullable(categoria))
-                        .queryParamIfPresent("etiqueta", Optional.ofNullable(etiqueta))
+                        .queryParamIfPresent("provincia", Optional.ofNullable(provincia))
+                        .queryParamIfPresent("municipio", Optional.ofNullable(municipio))
+                        .queryParamIfPresent("ciudad", Optional.ofNullable(ciudad))
                         .queryParamIfPresent("fechaDeInicioDelAcontecimiento", Optional.ofNullable(fechaInicio))
                         .queryParamIfPresent("fechaDeFinDelAcontecimiento", Optional.ofNullable(fechaFin))
                         .queryParam("page", page)

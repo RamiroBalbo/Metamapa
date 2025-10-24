@@ -57,14 +57,16 @@ public class OrquestadorController {
         @RequestParam(required = false) String tipoDeNavegacion,
         @RequestParam(required = false) String origen,
         @RequestParam(required = false) String categoria,
-        @RequestParam(required = false) String etiqueta,
+        @RequestParam(required = false) String provincia,
+        @RequestParam(required = false) String municipio,
+        @RequestParam(required = false) String ciudad,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeInicioDelAcontecimiento,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "10") int size ) {
 
         PageResponseDTO<HechoDTO> hechos = orquestadorService.obtenerColeccionFiltrada(
-            coleccionId, tipoDeNavegacion, origen, categoria, etiqueta, fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento,page,size);
+            coleccionId, tipoDeNavegacion, origen, categoria, provincia, municipio, ciudad, fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento,page,size);
         return ResponseEntity.ok(hechos);
     }
 

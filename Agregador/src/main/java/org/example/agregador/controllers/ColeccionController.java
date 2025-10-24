@@ -9,6 +9,7 @@ import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioFechaDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioStringDTO;
+import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioUbicacionDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.filtro.*;
@@ -115,7 +116,9 @@ public class ColeccionController {
             @RequestParam(required = false) String titulo,
             @RequestParam(required = false) String origen,
             @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) String etiqueta,
+            @RequestParam(required = false) String provincia,
+            @RequestParam(required = false) String municipio,
+            @RequestParam(required = false) String ciudad,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeInicioDelAcontecimiento,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) ZonedDateTime fechaDeFinDelAcontecimiento,
             @RequestParam(defaultValue = "0") int page,
@@ -133,10 +136,22 @@ public class ColeccionController {
         if (categoria != null && !categoria.isBlank()) {
             filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_CATEGORIA, new CriterioStringDTO(categoria)));
         }
-        if (etiqueta != null && !etiqueta.isBlank()) {
-            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_ETIQUETA, new CriterioStringDTO(etiqueta)));
-        }
+        if(provincia != null && !provincia.isBlank()){
 
+            CriterioUbicacionDTO dto = new CriterioUbicacionDTO();
+            dto.setProvincia(provincia);
+
+            if(municipio != null && !municipio.isBlank()){
+                dto.setMunicipio(municipio);
+            }
+
+            if (ciudad != null && !ciudad.isBlank()){
+                dto.setCiudad(ciudad);
+            }
+
+
+            filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_UBICACION, dto));
+        }
         if (fechaDeInicioDelAcontecimiento != null || fechaDeFinDelAcontecimiento != null) {
             filtros.add(factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_FECHAS_DE_ACONTECIMIENTO, new CriterioFechaDTO(fechaDeInicioDelAcontecimiento, fechaDeFinDelAcontecimiento)));
         }
