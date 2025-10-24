@@ -33,7 +33,7 @@ public class UbicacionController {
         return ubicacionService.getProvincias();
     }
 
-    @GetMapping("/proncia/municipios")
+    @GetMapping("/provincia/municipios")
     public List<String> getMunicipios(@RequestParam String provincia) {
         return ubicacionService.getMunicipiosByProvincia(provincia);
     }

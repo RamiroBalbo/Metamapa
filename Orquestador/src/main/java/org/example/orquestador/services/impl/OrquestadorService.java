@@ -84,17 +84,17 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     public List<String> obtenerMunicipios(String provincia) {
-        return webClientAgr.get().uri(uriBuilder -> uriBuilder
+        return List.of(Objects.requireNonNull(webClientAgr.get().uri(uriBuilder -> uriBuilder
                         .path("/ubicaciones/provincia/municipios")
                         .queryParam("provincia", provincia).build())
-                .retrieve().bodyToFlux(String.class).collectList().block();
+                .retrieve().bodyToMono(String[].class).block()));
     }
 
     public List<String> obtenerCiudades(String municipio) {
-        return webClientAgr.get().uri(uriBuilder -> uriBuilder
+        return List.of(Objects.requireNonNull(webClientAgr.get().uri(uriBuilder -> uriBuilder
                         .path("/ubicaciones/municipio/ciudades")
                         .queryParam("municipio", municipio).build())
-                .retrieve().bodyToFlux(String.class).collectList().block();
+                .retrieve().bodyToMono(String[].class).block()));
     }
 
     @Override

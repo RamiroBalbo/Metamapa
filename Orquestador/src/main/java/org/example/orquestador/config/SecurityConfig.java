@@ -41,9 +41,9 @@ public class SecurityConfig {
                             "/api/hechosMapa",
                             "/api/categorias",
                             "/api/categorias/{id}",
-                            "api/ubicaciones/provincias",
-                            "api/ubicaciones/provincia/municipios",
-                            "api/ubicaciones/municipio/ciudades"
+                            "/api/ubicaciones/provincias",
+                            "/api/ubicaciones/provincia/municipios",
+                            "/api/ubicaciones/municipio/ciudades"
                     ).permitAll();
 
                     // Permite a CUALQUIERA enviar una solicitud de denuncia
