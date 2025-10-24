@@ -234,13 +234,13 @@ public class OrquestadorService implements IOrquestadorService {
                 .orElseThrow();
         UUID contribuyenteId = user.getUsuarioId();
 
-        String uri = UriComponentsBuilder.fromPath("/hechos/{contribuyenteId}")
+        String uri = UriComponentsBuilder.fromPath("/hechos/historial/{contribuyenteId}")
                 .queryParam("page", page)
                 .queryParam("size", size)
                 .buildAndExpand(contribuyenteId)
                 .toUriString();
 
-        return webClientDin.get()
+        return webClientAgr.get()
                 .uri(uri)
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoDTO>>() {})

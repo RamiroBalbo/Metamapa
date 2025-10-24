@@ -104,6 +104,13 @@ public class HechoService implements IHechoService {
     }
 
     @Override
+    public Page<HechoOutputDTO> getMisHechos(UUID contribuyenteId,int page,int size){
+        Pageable pageable = PageRequest.of(page,size);
+        Page<Hecho> hechos = hechoRepository.findHechosByContribuyenteId(contribuyenteId,pageable);
+        return hechos.map(HechoOutputDTO::fromEntity);
+    }
+
+    @Override
     public Page<HechoOutputDTO> obtenerHechosPaginados(int page, int size){
         Pageable pageable = PageRequest.of(page, size);
         Page<Hecho> pageEntities= hechoRepository.findAll(pageable);

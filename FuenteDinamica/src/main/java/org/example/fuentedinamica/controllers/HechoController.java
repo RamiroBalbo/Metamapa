@@ -29,13 +29,6 @@ public class HechoController {
         return new ResponseEntity<>(idHechoCreado, HttpStatus.CREATED);
     }
 
-    @GetMapping("/{contribuyenteId}")
-    public PageResponseDTO<HechoOutputDTO> getMisHechos(@PathVariable UUID contribuyenteId,@RequestParam(defaultValue = "0") int page,
-                                                        @RequestParam(defaultValue = "10") int size){
-        Page<HechoOutputDTO> hechos = hechoService.getMisHechos(contribuyenteId,page,size);
-        return PageResponseDTO.fromPage(hechos);
-    }
-
 
     @GetMapping
     public List<HechoOutputDTO> getAllHechos() throws Exception {

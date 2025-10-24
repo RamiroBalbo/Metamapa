@@ -75,4 +75,12 @@ public class HechoController {
         Page<HechoOutputDTO> resultado = hechoService.obtenerHechosPaginados(page,size);
         return PageResponseDTO.fromPage(resultado);
     }
+
+    @GetMapping("/historial/{contribuyenteId}")
+    public PageResponseDTO<HechoOutputDTO> getMisHechos(@PathVariable UUID contribuyenteId,@RequestParam(defaultValue = "0") int page,
+                                                        @RequestParam(defaultValue = "10") int size){
+        Page<HechoOutputDTO> hechos = hechoService.getMisHechos(contribuyenteId,page,size);
+        return PageResponseDTO.fromPage(hechos);
+    }
+
 }

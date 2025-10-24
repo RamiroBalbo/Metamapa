@@ -12,5 +12,4 @@ public interface IHechoService {
     UUID create(HechoInputDTO dto) throws Exception;
     List<HechoOutputDTO> findAll() throws Exception;
 
-    Page<HechoOutputDTO> getMisHechos(UUID contribuyenteId,int page,int size);
 }

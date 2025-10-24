@@ -6,6 +6,8 @@ import org.example.agregador.models.dtos.inputDTOs.HechoEstaticoInputDTO;
 import org.example.agregador.models.dtos.inputDTOs.UbicacionInputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Origen;
+import org.example.agregador.models.entities.Personas.Persona;
+import org.example.agregador.models.repositories.IContribuyenteRepository;
 import org.example.agregador.services.ICategoriaService;
 import org.example.agregador.services.IUbicacionService;
 import org.example.agregador.services.IimportadorDeFuentes;
@@ -19,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.IntConsumer;
 
 @Service
 public class ImportadorDeFuentes implements IimportadorDeFuentes {
@@ -28,6 +31,9 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
 
     @Autowired
     private ICategoriaService categoriaService;
+
+    @Autowired
+    private IContribuyenteRepository contribuyenteRepository;
 
     public List<Hecho> traerHechosDeFuentes() {
         List<Hecho> hechosProxy = templateTraerHechosFuente(
@@ -143,6 +149,14 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
             hecho.setDescripcion(hechoDinamicoInputDTO.getDescripcion());
             hecho.setCategoria(categoriaService.create(hechoDinamicoInputDTO.getCategoria()));
 
+            Persona contribuyente = contribuyenteRepository.findById(hechoDinamicoInputDTO.getIdContribuyente()).orElse(null);
+            if (contribuyente == null) {
+                contribuyente = new Persona();
+                contribuyente.setId(hechoDinamicoInputDTO.getIdContribuyente());
+                contribuyenteRepository.save(contribuyente);
+            }
+            hecho.setContribuyente(contribuyente);
+
             hecho.setUbicacion(ubicacionService.create(hechoDinamicoInputDTO.getUbicacionDTO()));
 
             hecho.setFechaDelAcontecimiento(hechoDinamicoInputDTO.getFechaDelAcontecimiento());
@@ -150,6 +164,9 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
             hecho.setHechoDenunciado(false);
             hecho.setOrigen(Origen.contribuyente);
             hecho.setMultimediaPaths(hechoDinamicoInputDTO.getMultimediaPaths());
+
+            System.out.println("======================================================================================");
+            System.out.println("Hecho Dinamico: " + hecho);
 
             return hecho;
         } catch (Exception e) {

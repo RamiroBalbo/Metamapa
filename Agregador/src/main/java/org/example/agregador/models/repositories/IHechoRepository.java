@@ -90,5 +90,7 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
             "LIMIT 50",
             nativeQuery = true)
     List<Hecho> findTop50HechosByColeccionId(@Param("coleccionId") UUID coleccionId);
+
+    Page<Hecho> findHechosByContribuyenteId(UUID contribuyenteId, Pageable pageable);
 }
 

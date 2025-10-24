@@ -27,4 +27,6 @@ public interface IHechoService {
     PageResponseDTO<HechoMapaDTO> getHechosMapaPaginados(int page, int size);
 
     void realizarCambioSobreHecho(CambioDeHechoDTO dto);
+
+    Page<HechoOutputDTO> getMisHechos(UUID contribuyenteId,int page,int size);
 }

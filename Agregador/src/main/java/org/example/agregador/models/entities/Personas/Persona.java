@@ -3,7 +3,7 @@ package org.example.agregador.models.entities.Personas;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.ZonedDateTime; import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 
@@ -18,10 +18,9 @@ public class Persona {
 
     //TODO:REVISAR CUANDO SE SETEA LA ID EN SERVICE
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "Nombre", nullable = false)
+    @Column(name = "Nombre")
     private String nombre;
 
     @Column(name = "Apellido")

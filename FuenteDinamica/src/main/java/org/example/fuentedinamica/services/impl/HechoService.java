@@ -113,13 +113,6 @@ public class HechoService implements IHechoService {
                 .toList();
     }
 
-    @Override
-    public Page<HechoOutputDTO> getMisHechos(UUID contribuyenteId,int page,int size){
-        Pageable pageable = PageRequest.of(page,size);
-        Page<Hecho> hechos = hechoRepository.findHechosByContribuyenteId(contribuyenteId,pageable);
-        return hechos.map(HechoOutputDTO::fromEntity);
-    }
-
     private HechoOutputDTO convertirAHechoOutputDTO(Hecho hecho) {
         HechoOutputDTO dto = modelDTO.map(hecho, HechoOutputDTO.class);
 
