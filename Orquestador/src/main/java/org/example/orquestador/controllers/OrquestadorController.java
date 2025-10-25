@@ -151,7 +151,7 @@ public class OrquestadorController {
         return orquestadorService.editarHecho(hechoId,hechoDTO);
     }
 
-    @GetMapping("/hechos/misHechos}")
+    @GetMapping("/hechos/misHechos")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')") //Se puede cambiar a solo registrado
     public ResponseEntity<PageResponseDTO<HechoDTO>> getMisHechos(Authentication auth,@RequestParam(defaultValue = "0") int page,
                                        @RequestParam(defaultValue = "10") int size){

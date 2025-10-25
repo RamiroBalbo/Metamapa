@@ -46,7 +46,7 @@ public class AuthController {
 
         AuthResponseDTO response = AuthResponseDTO.builder().accessToken(accessToken).refreshToken(refreshToken).build();
 
-        logger.info("El usuario {} esta logeado. El token generado es: {}", username, accessToken);
+        logger.info("El usuario {} esta logueado. El token generado es: {}", username, accessToken);
 
         return ResponseEntity.ok(response);
     }

@@ -56,7 +56,7 @@ public class SecurityConfig {
                     // Permite a CONTRIBUYENTE o ADMIN crear/editar hechos
                     auth.requestMatchers(HttpMethod.POST, "/api/hechos").hasAnyRole("CONTRIBUYENTE_REGISTRADO","CONTRIBUYENTE_ANONIMO", "ADMINISTRADOR");
                     auth.requestMatchers(HttpMethod.PUT, "/api/hechos/{hechoId}").hasAnyRole("CONTRIBUYENTE_REGISTRADO", "ADMINISTRADOR");
-                    auth.requestMatchers("/api/hechos/misHechos").hasRole("CONTRIBUYENTE_REGISTRADO");
+                    auth.requestMatchers("/api/hechos/misHechos").hasAnyRole("CONTRIBUYENTE_REGISTRADO","CONTRIBUYENTE_ANONIMO");
 
                     // Permite SOLO a ADMIN borrar
                     // hechos y modificar colecciones (POST, PUT, DELETE, etc.)
