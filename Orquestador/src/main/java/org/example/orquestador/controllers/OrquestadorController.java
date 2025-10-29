@@ -147,8 +147,9 @@ public class OrquestadorController {
 
     @PutMapping("/hechos/{hechoId}")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','ADMINISTRADOR')")
-    public HechoDTO editarHecho(@PathVariable UUID hechoId, @RequestBody HechoDTO hechoDTO){
-        return orquestadorService.editarHecho(hechoId,hechoDTO);
+    public HechoDTO editarHecho(@PathVariable UUID hechoId, @RequestBody HechoDTO hechoDTO, Authentication auth){
+        String nombre = auth.getName();
+        return orquestadorService.editarHecho(hechoId,hechoDTO, nombre);
     }
 
     @GetMapping("/hechos/misHechos")

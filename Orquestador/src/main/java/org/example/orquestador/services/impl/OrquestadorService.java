@@ -213,9 +213,12 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public HechoDTO editarHecho(UUID hechoId, HechoDTO hechoDTO){
+    public HechoDTO editarHecho(UUID hechoId, HechoDTO hechoDTO, String nombre){
+        Usuario user = usuarioRepository.findByUsername(nombre).orElseThrow();
+        UUID userId = user.getUsuarioId();
         return webClientAgr.put().uri(uriBuilder -> uriBuilder.
                 path("/hechos/{id}")
+                .queryParam("userId", userId)
                 .build(hechoId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();

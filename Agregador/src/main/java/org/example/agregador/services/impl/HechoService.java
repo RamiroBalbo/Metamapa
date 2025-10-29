@@ -145,7 +145,7 @@ public class HechoService implements IHechoService {
         if (dto.getFechaDelAcontecimiento() != null) {
             hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
         }
-        if (dto.getMultimediaPaths() != null) {
+        if (dto.getMultimediaPaths() != null && !dto.getMultimediaPaths().isEmpty()) {
             hecho.setMultimediaPaths(dto.getMultimediaPaths());
         }
 
@@ -153,11 +153,7 @@ public class HechoService implements IHechoService {
 
             Ubicacion ubicacion = ubicacionService.update(hecho.getUbicacion().getId(), dto.getInputUbicacion());
 
-            Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(dto.getInputUbicacion().getId());
-            Ubicacion ubicacionUpdated = ubicacionOpt.orElseThrow(() ->
-                    new NotFoundException("No se encontró la ubicación con id " + dto.getInputUbicacion().getId()));
-
-            hecho.setUbicacion(ubicacionUpdated);
+            hecho.setUbicacion(ubicacion);
         }
 
 

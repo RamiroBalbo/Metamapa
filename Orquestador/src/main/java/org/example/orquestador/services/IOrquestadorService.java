@@ -19,7 +19,7 @@ public interface IOrquestadorService {
     PageResponseDTO<HechoMapaDTO> obtenerHechosMapa(int page, int size);
 
     UUID subirHecho(String contribuyente,HechoDTO hechoDTO);
-    HechoDTO editarHecho(UUID hechoId,HechoDTO hechoDTO);
+    HechoDTO editarHecho(UUID hechoId,HechoDTO hechoDTO, String nombre);
 
     ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO);
     ColeccionDTO editarColeccion(UUID coleccionId, ColeccionDTO coleccionDTO, String nombre);
