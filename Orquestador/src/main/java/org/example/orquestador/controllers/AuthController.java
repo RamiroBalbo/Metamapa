@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -100,6 +101,7 @@ public class AuthController {
     }
 
     @PostMapping("/registroAdmin")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<AuthResponseDTO> registroAdminApi(@RequestBody RegistroAdminDTO registroAdminDTO){
         System.out.println("Llegó request para registrarse: " + registroAdminDTO);
         try {
