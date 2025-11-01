@@ -52,15 +52,23 @@ public class HechoScheduler {
                 .toList();
 
         if (!hechosParaGuardar.isEmpty()) {
-            System.out.println("Guardando " + hechosParaGuardar.size() + " hechos nuevos...");
-            List<Hecho> hechosGuardados = hechoRepository.saveAll(hechosParaGuardar);
-
-            System.out.println("Actualizando colecciones con los nuevos hechos...");
-            coleccionService.actualizarHechosDeColecciones(hechosGuardados);
-            System.out.println("Proceso de actualización de hechos completado.");
+            guardarHechos(hechosParaGuardar);
         } else {
             System.out.println("No se encontraron hechos nuevos para guardar.");
         }
+    }
+
+    private void guardarHechos(List<Hecho> hechosParaGuardar) {
+
+        System.out.println("Guardando " + hechosParaGuardar.size() + " hechos nuevos...");
+        List<Hecho> hechosGuardados = hechoRepository.saveAll(hechosParaGuardar);
+        System.out.println("Hechos guardados correctamente.");
+
+
+
+        System.out.println("Actualizando colecciones con los nuevos hechos...");
+        coleccionService.actualizarHechosDeColecciones(hechosGuardados);
+        System.out.println("Proceso de actualización de hechos completado.");
     }
 
 

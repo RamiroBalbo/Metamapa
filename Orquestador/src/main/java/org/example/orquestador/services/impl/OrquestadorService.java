@@ -68,12 +68,12 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public List<CategoriaDTO> getAllCategorias(){
-        return webClientAgr.get().uri("/categorias").retrieve().bodyToFlux(CategoriaDTO.class).collectList().block();
+        return webClientDin.get().uri("/categorias").retrieve().bodyToFlux(CategoriaDTO.class).collectList().block();
     }
 
     @Override
     public CategoriaDTO obtenerCategoria(UUID id){
-        return webClientAgr.get().uri(uriBuilder -> uriBuilder
+        return webClientDin.get().uri(uriBuilder -> uriBuilder
                 .path("/categorias/{id}")
                 .build(id)).retrieve().bodyToMono(CategoriaDTO.class).block();
     }

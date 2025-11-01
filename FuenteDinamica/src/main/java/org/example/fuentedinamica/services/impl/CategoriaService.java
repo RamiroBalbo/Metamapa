@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class CategoriaService implements ICategoriaService {
@@ -38,4 +39,6 @@ public class CategoriaService implements ICategoriaService {
     public List<Categoria> findAll() {
         return categoriaRepository.findAll();
     }
+
+    public Categoria findById(UUID id) {return categoriaRepository.findById(id).orElse(null);}
 }

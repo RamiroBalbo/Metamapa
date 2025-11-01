@@ -72,14 +72,13 @@ public class CategoriaService implements ICategoriaService {
             return categoria;
         }
 
-        // Crea el DTO (usa el que definiste: @Data, @Getter, etc.)
+
         CategoriaDTO categoriaDTO = new CategoriaDTO();
-        categoriaDTO.setNombre(nombre); // Por ejemplo, "prueba"
+        categoriaDTO.setNombre(nombre);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        // Spring serializará automáticamente el DTO a: {"nombre": "prueba"}
         HttpEntity<CategoriaDTO> request = new HttpEntity<>(categoriaDTO, headers);
 
         RestTemplate restTemplate = new RestTemplate();
