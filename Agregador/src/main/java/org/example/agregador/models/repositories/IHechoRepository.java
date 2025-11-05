@@ -79,7 +79,10 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
     )
     Page<HechoMapaProjection> getHechosMapa(Pageable pageable);
 
-    @Query("SELECT h.titulo FROM Hecho h WHERE h.titulo IN :titulos")
+    @Query(
+            value = "SELECT h.titulo FROM hechos h WHERE h.titulo IN :titulos",
+            nativeQuery = true
+    )
     Set<String> findTitulosExistentes(@Param("titulos") List<String> titulos);
 
 
