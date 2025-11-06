@@ -149,6 +149,7 @@ public class ColeccionService implements IColeccionService {
         });
     }
 
+    @Transactional
     public void actualizarHechosDeColecciones(List<Hecho> hechos){
         coleccionRepository.findAll().forEach(coleccion -> addHechosToColeccion(coleccion, hechos) );
     }
