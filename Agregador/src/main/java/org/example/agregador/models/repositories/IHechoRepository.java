@@ -4,6 +4,7 @@ import org.example.agregador.models.entities.Categoria;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.config.converters.HechoMapaProjection;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -95,5 +96,18 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
     List<Hecho> findTop50HechosByColeccionId(@Param("coleccionId") UUID coleccionId);
 
     Page<Hecho> findHechosByContribuyenteId(UUID contribuyenteId, Pageable pageable);
+
+    @Query(
+            value = "SELECT h.* FROM hechos h JOIN ubicaciones u ON h.ubicacion_id = u.id " +
+                    "WHERE u.provincia_id IS NULL AND u.municipio_id IS NULL " +
+                    "AND u.latitud IS NOT NULL AND u.longitud IS NOT NULL",
+
+            countQuery = "SELECT count(*) FROM hechos h JOIN ubicaciones u ON h.ubicacion_id = u.id " +
+                    "WHERE u.provincia_id IS NULL AND u.municipio_id IS NULL " +
+                    "AND u.latitud IS NOT NULL AND u.longitud IS NOT NULL",
+
+            nativeQuery = true
+    )
+    Page<Hecho> findHechosSinProvinciaYMunicipio(Pageable pageable);
 }
 

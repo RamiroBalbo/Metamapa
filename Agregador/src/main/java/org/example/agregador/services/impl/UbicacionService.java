@@ -143,14 +143,14 @@ public class UbicacionService implements IUbicacionService {
                 throw new NotFoundException("No se encontró la provincia: " + dto.getProvincia());
             }
             ubicacion.setProvincia(provinciaRepository.findByNombre(dto.getProvincia()));
-        } // La provincia no es obligatoria, hay q ahcer el cron para q convierta los datos de latitus y long a provincia, etc.
+        }
             
             
         if (dto.getMunicipio() != null) {
             if (!municipioRepository.existsByNombre(dto.getMunicipio())) {
                 throw new NotFoundException("No se encontró el municipio: " + dto.getMunicipio());
             }
-            ubicacion.setMunicipio(municipioRepository.findByNombre(dto.getMunicipio()));
+            ubicacion.setMunicipio(municipioRepository.findByNombreAndProvincia_Codprovincia(dto.getMunicipio(), ubicacion.getProvincia().getCodprovincia()));
         }
             
             
@@ -158,7 +158,7 @@ public class UbicacionService implements IUbicacionService {
             if (!ciudadRepository.existsByNombre(dto.getCiudad())) {
                 throw new NotFoundException("No se encontró la ciudad: " + dto.getCiudad());
             }
-            ubicacion.setCiudad(ciudadRepository.findByNombre(dto.getCiudad()));
+            ubicacion.setCiudad(ciudadRepository.findByNombreAndMunicipio_Id(dto.getCiudad(), ubicacion.getMunicipio().getId()));
         }
         
         return ubicacionRepository.save(ubicacion);
@@ -166,6 +166,7 @@ public class UbicacionService implements IUbicacionService {
 
 
     @Override
+    @Transactional
     public Ubicacion update(UUID id, UbicacionInputDTO dto) {
 
         Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(id);
@@ -188,14 +189,14 @@ public class UbicacionService implements IUbicacionService {
             if (!municipioRepository.existsByNombre(dto.getMunicipio())) {
                 throw new NotFoundException("No se encontró el municipio: " + dto.getMunicipio());
             }
-            ubicacion.setMunicipio(municipioRepository.findByNombre(dto.getMunicipio()));
+            ubicacion.setMunicipio(municipioRepository.findByNombreAndProvincia_Codprovincia(dto.getMunicipio(), ubicacion.getProvincia().getCodprovincia()));
         }
 
         if (dto.getCiudad() != null) {
             if (!ciudadRepository.existsByNombre(dto.getCiudad())) {
                 throw new NotFoundException("No se encontró la ciudad: " + dto.getCiudad());
             }
-            ubicacion.setCiudad(ciudadRepository.findByNombre(dto.getCiudad()));
+            ubicacion.setCiudad(ciudadRepository.findByNombreAndMunicipio_Id(dto.getCiudad(), ubicacion.getMunicipio().getId()));
         }
     
         return ubicacionRepository.save(ubicacion);
