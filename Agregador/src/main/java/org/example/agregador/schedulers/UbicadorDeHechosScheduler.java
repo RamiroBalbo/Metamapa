@@ -3,6 +3,7 @@ package org.example.agregador.schedulers;
 import org.example.agregador.models.dtos.inputDTOs.UbicacionInputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.IHechoRepository;
+import org.example.agregador.services.IColeccionService;
 import org.example.agregador.services.IUbicacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.util.List;
 import java.util.Map;
 
 @Service

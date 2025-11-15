@@ -30,9 +30,29 @@ public class FiltroPorUbicacion extends Filtro {
 
     @Override
     protected Boolean condicion(Hecho hecho) {
-        return (provincia == null || provincia.equalsIgnoreCase(hecho.getUbicacion().getProvincia().getNombre()))
-                && (municipio == null || municipio.equalsIgnoreCase(hecho.getUbicacion().getMunicipio().getNombre()))
-                && (ciudad == null || ciudad.equalsIgnoreCase(hecho.getUbicacion().getCiudad().getNombre()));
+        if (hecho.getUbicacion() == null) {
+            return false;
+        }
+
+        boolean coincideProvincia = true;
+        if (this.provincia != null) {
+            coincideProvincia = hecho.getUbicacion().getProvincia() != null &&
+                    this.provincia.equalsIgnoreCase(hecho.getUbicacion().getProvincia().getNombre());
+        }
+
+        boolean coincideMunicipio = true;
+        if (this.municipio != null) {
+            coincideMunicipio = hecho.getUbicacion().getMunicipio() != null &&
+                    this.municipio.equalsIgnoreCase(hecho.getUbicacion().getMunicipio().getNombre());
+        }
+
+        boolean coincideCiudad = true;
+        if (this.ciudad != null) {
+            coincideCiudad = hecho.getUbicacion().getCiudad() != null &&
+                    this.ciudad.equalsIgnoreCase(hecho.getUbicacion().getCiudad().getNombre());
+        }
+
+        return coincideProvincia && coincideMunicipio && coincideCiudad;
     }
 
 }

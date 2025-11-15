@@ -56,6 +56,8 @@ public class DataInitializer implements ApplicationRunner {
             } else {
                 System.out.println("Colección 'Torbellino' ya existe. Omitiendo.");
             }
+
+            
         } catch (Exception e) {
             System.err.println("Error al procesar colección 1: " + e.getMessage());
         }
@@ -131,6 +133,31 @@ public class DataInitializer implements ApplicationRunner {
             }
         } catch (Exception e) {
             System.err.println("Error al procesar colección 4: " + e.getMessage());
+        }
+
+        // --- 5. Colección "Todo BA" ---
+        try {
+            String titulo5 = "Todo BA ";
+
+            if (!coleccionService.coleccionExistsByTitulo(titulo5)) {
+                ColeccionInputDTO col5 = new ColeccionInputDTO();
+                col5.setTituloColeccion(titulo5);
+                col5.setDescripcionColeccion("Todos los hechos en Buenos Aires.");
+                col5.setAlgoritmoDeConsenso("absoluta");
+
+                ColeccionOutputDTO savedCol5 = coleccionService.create(col5);
+                UUID id5 = savedCol5.getIdColeccion();
+
+                CriterioUbicacionDTO critUbi = new CriterioUbicacionDTO(null, "Buenos Aires", null);
+                Filtro filtroUbi = factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_UBICACION, critUbi);
+
+                coleccionService.addFiltroAndReload(id5, filtroUbi);
+                System.out.println("Colección 'Todo BA' creada.");
+            } else {
+                System.out.println("Colección 'Todo BA' ya existe. Omitiendo.");
+            }
+        } catch (Exception e) {
+            System.err.println("Error al procesar colección 5: " + e.getMessage());
         }
 
         System.out.println("---[Inicialización de Datos DEV completada]---");
