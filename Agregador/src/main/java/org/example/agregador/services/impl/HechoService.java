@@ -186,7 +186,7 @@ public class HechoService implements IHechoService {
     @Override
     public void eliminarHecho(UUID id){
         Hecho hecho = hechoRepository.findById(id).
-            orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado con id: " + id));
+            orElseThrow(() -> new EntityNotFoundException("Hecho no encontrado con id: " + id));
 
         List<Coleccion> colecciones = coleccionRepository.findAll();
         colecciones.forEach(coleccion -> {
@@ -194,6 +194,15 @@ public class HechoService implements IHechoService {
             coleccionRepository.save(coleccion);
         });
         hechoRepository.delete(hecho);
+    }
+
+    public void marcarHechoComoDenunciado(UUID id){
+        Hecho hecho = hechoRepository.findById(id).
+                orElseThrow(() -> new EntityNotFoundException("Hecho no encontrado con id: " + id));
+
+        hecho.setHechoDenunciado(true);
+
+        hechoRepository.save(hecho);
     }
 
     @Override

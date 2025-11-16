@@ -38,6 +38,10 @@ package org.example.agregador.models.entities;
         @ManyToOne(fetch = FetchType.LAZY,cascade = CascadeType.PERSIST)
         @JoinColumn(name = "denunciante_id", nullable = true)
         private Persona persona;
+        //TODO: NO USAMOS LOGICA DE PERSONA EN AGREGADOR, ES MAS FACIL GUARDAR EL NOMBRE DE USUARIO Y LISTO
+
+        @Column(name = "ContribuyenteUsuario", nullable = true, unique = false)
+        private String contribuyenteUsuario;
 
         @Column(name = "FechaResolucion", nullable = true)
         private ZonedDateTime fechaResolucion;
@@ -46,10 +50,11 @@ package org.example.agregador.models.entities;
             return descripcion.length() <= MAX_CARACTERES_DESCRIPCION;
         }
 
-        public Solicitud(Hecho hecho, String descripcion, Persona persona) {
+        public Solicitud(Hecho hecho, String descripcion, String Username) {
             this.hecho = hecho;
             this.descripcion = descripcion;
-            this.persona = persona;
+            this.contribuyenteUsuario = Username;
+            //this.persona = persona;
             this.estado = Estado.Pendiente;
         }
     }

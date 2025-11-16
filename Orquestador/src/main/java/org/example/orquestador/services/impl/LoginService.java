@@ -49,7 +49,6 @@ public class LoginService implements ILoginService {
 
         Usuario usuario = usuarioOptional.get();
 
-        //Verificar la contraseña ocn BCrypt
         if(!bCryptPasswordEncoder.matches(password, usuario.getPassword())){
             logger.info("Contraseña incorrecta");
             logger.info(password);

@@ -11,5 +11,6 @@ public class SolicitudInputDTO {
     private UUID hechoId;
     private String descripcion;
     private UUID contribuyenteId;
+    private String contribuyenteUsuario;
 
 }

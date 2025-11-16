@@ -29,4 +29,6 @@ public interface IHechoService {
     void realizarCambioSobreHecho(CambioDeHechoDTO dto);
 
     Page<HechoOutputDTO> getMisHechos(UUID contribuyenteId,int page,int size);
+
+    void marcarHechoComoDenunciado(UUID id);
 }

@@ -1,5 +1,7 @@
 package org.example.agregador.services.impl;
 
+import jakarta.persistence.Transient;
+import jakarta.transaction.Transactional;
 import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
 import org.example.agregador.models.entities.Estado;
@@ -7,9 +9,11 @@ import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Personas.Persona;
 import org.example.agregador.models.entities.Personas.Rol;
 import org.example.agregador.models.entities.Solicitud;
+import org.example.agregador.models.repositories.ICambioDeEstadoRepository;
 import org.example.agregador.models.repositories.IContribuyenteRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
+import org.example.agregador.services.IHechoService;
 import org.example.agregador.services.ISolicitudService;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
@@ -36,25 +40,39 @@ public class SolicitudService implements ISolicitudService {
     @Autowired
     private IHechoRepository hechoRepository;
     @Autowired
+    private IHechoService hechoService;
+    @Autowired
     private ModelMapper modelMapper;
+    @Autowired
+    private ICambioDeEstadoRepository cambioDeEstadoRepository;
 
     @Override
     public void cargarDenuncia(SolicitudInputDTO solicitudDTO) throws Exception {
 
-        Hecho hecho = hechoRepository.findById(solicitudDTO.getHechoId())
-                .orElseThrow(() -> new NotFoundException("No se encontró la solicitud con ID: " + solicitudDTO.getHechoId()));
-        Persona denuncianteAnonimo = Persona.builder()
-                .nombre("Anónimo")
-                .rol(Rol.CONTRIBUYENTE_ANONIMO)
-                .build();
+        try{
+            Hecho hecho = hechoRepository.findById(solicitudDTO.getHechoId())
+                    .orElseThrow(() -> new NotFoundException("No se encontró la solicitud con ID: " + solicitudDTO.getHechoId()));
+            /*
+            Persona denuncianteAnonimo = Persona.builder()
+                    .nombre("Anónimo")
+                    .rol(Rol.CONTRIBUYENTE_ANONIMO)
+                    .build();
 
-        Solicitud solicitud = new Solicitud(hecho, solicitudDTO.getDescripcion(), denuncianteAnonimo);
+             *///VER LO QUE PUSE EN ENTIDAD SOLICITUD
 
-        if (!solicitud.descripcionValida()) {       //TODO: Hacer esto en el front
-            throw new ValidationException("La descripción de la solicitud no es válida");
+            Solicitud solicitud = new Solicitud(hecho, solicitudDTO.getDescripcion(), solicitudDTO.getContribuyenteUsuario());
+
+            if (!solicitud.descripcionValida()) {       //TODO: Hacer esto en el front
+                throw new ValidationException("La descripción de la solicitud no es válida");
+            }
+
+            solicitudRepository.save(solicitud);
+
+            hechoService.marcarHechoComoDenunciado(solicitudDTO.getHechoId());
+
+        } catch (Exception e) {
+            throw new Exception("Error al guardar la denuncia: " + e.getMessage());
         }
-
-        solicitudRepository.save(solicitud);
     }
 
     public SolicitudOutputDTO getSolicitud(UUID denunciaID){
@@ -89,10 +107,29 @@ public class SolicitudService implements ISolicitudService {
     }
 
     @Override
-    public void realizarCambioSobreSolicitud(UUID solicitudId, Estado dto){
+    @Transactional
+    public void realizarCambioSobreSolicitud(UUID solicitudId, Estado nuevoEstado){
         Solicitud solicitud = solicitudRepository.findById(solicitudId).orElseThrow();
-        solicitud.setEstado(dto);
+        solicitud.setEstado(nuevoEstado);
         solicitudRepository.saveAndFlush(solicitud);
+
+        if (nuevoEstado == Estado.Aceptada) {
+
+            System.out.println("Solicitud " + solicitudId + " aceptada. Borrando hecho asociado y sus solicitudes.");
+            try{
+
+                cambioDeEstadoRepository.deleteAllBySolicitud(solicitud);
+
+                solicitudRepository.deleteAllByHecho(solicitud.getHecho());
+
+                hechoService.eliminarHecho(solicitud.getHecho().getId());
+            } catch (Exception e) {
+                System.out.println("Error al borrar hecho, solicitud y sus cambios de estado " + solicitudId + ": " + e.getMessage());
+            }
+
+
+        }
+
     }
 
 }

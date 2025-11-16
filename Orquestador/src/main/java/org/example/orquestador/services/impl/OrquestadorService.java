@@ -276,6 +276,7 @@ public class OrquestadorService implements IOrquestadorService {
         newSoli.setDescripcion(solicitud.getDescripcion());
         newSoli.setHechoId(solicitud.getHechoId());
         newSoli.setContribuyenteId(solicitud.getContribuyenteId());
+        newSoli.setContribuyenteUsuario(solicitud.getContribuyenteUsuario());
 
         webClientAgr.post().uri("/solicitudes/nueva")
                 .contentType(MediaType.APPLICATION_JSON)
