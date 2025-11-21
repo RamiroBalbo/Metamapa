@@ -40,9 +40,6 @@ package org.example.agregador.models.entities;
         private Persona persona;
         //TODO: NO USAMOS LOGICA DE PERSONA EN AGREGADOR, ES MAS FACIL GUARDAR EL NOMBRE DE USUARIO Y LISTO
 
-        @Column(name = "ContribuyenteUsuario", nullable = true, unique = false)
-        private String contribuyenteUsuario;
-
         @Column(name = "FechaResolucion", nullable = true)
         private ZonedDateTime fechaResolucion;
 
@@ -50,11 +47,9 @@ package org.example.agregador.models.entities;
             return descripcion.length() <= MAX_CARACTERES_DESCRIPCION;
         }
 
-        public Solicitud(Hecho hecho, String descripcion, String Username) {
+        public Solicitud(Hecho hecho, String descripcion) {
             this.hecho = hecho;
             this.descripcion = descripcion;
-            this.contribuyenteUsuario = Username;
-            //this.persona = persona;
             this.estado = Estado.Pendiente;
         }
     }

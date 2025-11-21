@@ -47,13 +47,15 @@ public class UbicadorDeHechosScheduler {
         for (Hecho hecho : hechosParaProcesar) {
             try {
 
-                String url = String.format(
-                        "https://apis.datos.gob.ar/georef/api/v2.0/ubicacion?lat=%s&lon=%s&campos=provincia.nombre,departamento.nombre",
-                        hecho.getUbicacion().getLatitud(), hecho.getUbicacion().getLongitud()
-                );
-                
                 Map<String, Object> respuesta = webClient.get()
-                        .uri(url)
+                        .uri(uriBuilder -> uriBuilder
+                                .scheme("https")
+                                .host("apis.datos.gob.ar")
+                                .path("/georef/api/v2.0/ubicacion")
+                                .queryParam("lat", hecho.getUbicacion().getLatitud())
+                                .queryParam("lon", hecho.getUbicacion().getLongitud())
+                                .queryParam("campos", "provincia.nombre,departamento.nombre")
+                                .build())
                         .retrieve()
                         .bodyToMono(mapTypeRef)
                         .block();
@@ -83,7 +85,7 @@ public class UbicadorDeHechosScheduler {
 
                     ubicacionService.update(hecho.getUbicacion().getId(), input);
                 }
-                Thread.sleep(1000);
+                Thread.sleep(4000);
 
             } catch (Exception e) {
                 System.err.println("Error al procesar hecho " + hecho.getId() + " con GEOREF: " + e.getMessage());

@@ -22,7 +22,10 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -33,6 +36,7 @@ import java.util.stream.Collectors;
 @Service
 public class SolicitudService implements ISolicitudService {
 
+    private static final Logger logger = LoggerFactory.getLogger(SolicitudService.class);
     @Autowired
     private ISolicitudRepository solicitudRepository;
     @Autowired
@@ -46,24 +50,35 @@ public class SolicitudService implements ISolicitudService {
     @Autowired
     private ICambioDeEstadoRepository cambioDeEstadoRepository;
 
+
     @Override
     public void cargarDenuncia(SolicitudInputDTO solicitudDTO) throws Exception {
 
         try{
             Hecho hecho = hechoRepository.findById(solicitudDTO.getHechoId())
                     .orElseThrow(() -> new NotFoundException("No se encontró la solicitud con ID: " + solicitudDTO.getHechoId()));
-            /*
-            Persona denuncianteAnonimo = Persona.builder()
-                    .nombre("Anónimo")
-                    .rol(Rol.CONTRIBUYENTE_ANONIMO)
-                    .build();
 
-             *///VER LO QUE PUSE EN ENTIDAD SOLICITUD
-
-            Solicitud solicitud = new Solicitud(hecho, solicitudDTO.getDescripcion(), solicitudDTO.getContribuyenteUsuario());
+            Solicitud solicitud = new Solicitud(hecho, solicitudDTO.getDescripcion());
 
             if (!solicitud.descripcionValida()) {       //TODO: Hacer esto en el front
                 throw new ValidationException("La descripción de la solicitud no es válida");
+            }
+
+            String nombreUsuario = solicitudDTO.getContribuyenteUsuario();
+
+            if (!nombreUsuario.isBlank()) {
+                try {
+                    Persona denunciante = contribuyenteRepository.findByNombreUsuario(nombreUsuario);
+
+                    if (denunciante == null) {
+                        denunciante = new Persona();
+                        denunciante.setNombreUsuario(nombreUsuario);
+                    }
+                     solicitud.setPersona(denunciante);
+                    
+                } catch (Exception e) {
+                    System.out.println("No se pudo asociar el usuario '" + nombreUsuario + "' a la denuncia. Se guardará como anónima. Error: " + e.getMessage());
+                }
             }
 
             solicitudRepository.save(solicitud);
