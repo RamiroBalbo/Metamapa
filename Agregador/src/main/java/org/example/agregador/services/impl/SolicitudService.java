@@ -66,7 +66,7 @@ public class SolicitudService implements ISolicitudService {
 
             String nombreUsuario = solicitudDTO.getContribuyenteUsuario();
 
-            if (!nombreUsuario.isBlank()) {
+            if (nombreUsuario != null && !nombreUsuario.isBlank()) {
                 try {
                     Persona denunciante = contribuyenteRepository.findByNombreUsuario(nombreUsuario);
 

@@ -46,14 +46,16 @@ public class UbicadorDeHechosScheduler {
 
         for (Hecho hecho : hechosParaProcesar) {
             try {
+                Double lat = hecho.getUbicacion().getLatitud();
+                Double lon = hecho.getUbicacion().getLongitud();
 
                 Map<String, Object> respuesta = webClient.get()
                         .uri(uriBuilder -> uriBuilder
                                 .scheme("https")
                                 .host("apis.datos.gob.ar")
-                                .path("/georef/api/v2.0/ubicacion")
-                                .queryParam("lat", hecho.getUbicacion().getLatitud())
-                                .queryParam("lon", hecho.getUbicacion().getLongitud())
+                                .path("/georef/api/ubicacion")
+                                .queryParam("lat", lat)
+                                .queryParam("lon", lon)
                                 .queryParam("campos", "provincia.nombre,departamento.nombre")
                                 .build())
                         .retrieve()
