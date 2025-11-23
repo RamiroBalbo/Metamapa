@@ -48,13 +48,13 @@ public class SecurityConfig {
 
                     // Permite a CUALQUIERA enviar una solicitud de denuncia
                     auth.requestMatchers(HttpMethod.POST, "/api/hechos/solicitud/**").permitAll();
+                    auth.requestMatchers(HttpMethod.POST, "/api/hechos").permitAll();
 
                     // --- 2. ENDPOINTS PARA USUARIOS AUTENTICADOS ---
                     auth.requestMatchers("/api/auth/roles-permisos","/api/hechos/dinamica").authenticated();
 
                     // --- 3. ENDPOINTS CON ROLES ESPECÍFICOS ---
                     // Permite a CONTRIBUYENTE o ADMIN crear/editar hechos
-                    auth.requestMatchers(HttpMethod.POST, "/api/hechos").hasAnyRole("CONTRIBUYENTE_REGISTRADO","CONTRIBUYENTE_ANONIMO", "ADMINISTRADOR");
                     auth.requestMatchers(HttpMethod.PUT, "/api/hechos/{hechoId}").hasAnyRole("CONTRIBUYENTE_REGISTRADO", "ADMINISTRADOR");
                     auth.requestMatchers("/api/hechos/misHechos").hasAnyRole("CONTRIBUYENTE_REGISTRADO","CONTRIBUYENTE_ANONIMO");
 

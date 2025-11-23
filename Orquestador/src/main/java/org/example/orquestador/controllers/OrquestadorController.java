@@ -135,15 +135,14 @@ public class OrquestadorController {
         return orquestadorService.obtenerCiudades(municipio);
     }
 
-    //-------Acceso restringido a contribuyente y admn -----
-
     @PostMapping("/hechos")
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')")
     public ResponseEntity<UUID> subirHecho(@RequestBody HechoDTO hechoDTO, Authentication auth){
         String username = auth.getName();
         UUID hechoId = orquestadorService.subirHecho(username,hechoDTO);
         return new ResponseEntity<>(hechoId, HttpStatus.CREATED);
     }
+
+    //-------Acceso restringido a contribuyente y admn -----
 
     @PutMapping("/hechos/{hechoId}")
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','ADMINISTRADOR')")
