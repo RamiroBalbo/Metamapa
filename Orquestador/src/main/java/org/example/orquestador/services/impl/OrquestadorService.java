@@ -1,5 +1,6 @@
 package org.example.orquestador.services.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -32,7 +33,6 @@ import reactor.core.publisher.Mono;
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class OrquestadorService implements IOrquestadorService {
@@ -44,6 +44,8 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+    @Autowired
+    private ObjectMapper objectMapper;
 
     public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, WebClient.Builder webClientMulti, UsuarioRepository usuarioRepository) {
         this.webClientAgr = webClientAgr.baseUrl("http://localhost:8080").build();
@@ -256,43 +258,62 @@ public class OrquestadorService implements IOrquestadorService {
     @Override
     public ColeccionDTO subirColeccion(ColeccionDTO coleccion) {
 
-        // 1) Tomar filtrosJson que viene del Renderizador y parsearlo
+        // Parseo filtrosJson -> lista (por si viene del form)
         List<FiltroRequestDTO> filtros = parseFiltrosJson(coleccion.getFiltrosJson());
         coleccion.setFiltrosDePertenencia(filtros);
 
-        // 2) Enviar al Agregador. El Agregador lo deserializa como su ColeccionInputDTO,
-        //    y ahí usa titulo/descripcion/algoritmo/filtrosDePertenencia.
-        return webClientAgr.post()
-                .uri("/colecciones")
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(coleccion)
-                .retrieve()
-                .bodyToMono(ColeccionDTO.class) // si el Agregador devuelve otro DTO, acá podés mapearlo
-                .block();
-    }
+        // Armo el body que el Agregador entiende
+        ColeccionInputDTO body = mapToInput(coleccion);
 
+        try {
+            return webClientAgr.post()
+                    .uri("/colecciones")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(body)
+                    .retrieve()
+                    .bodyToMono(ColeccionDTO.class) // lo que devuelva el agregador
+                    .block();
+        } catch (WebClientResponseException e) {
+            System.err.println("Error al crear coleccion en agregador: "
+                    + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw new RuntimeException("Error al crear la colección", e);
+        }
+    }
 
 
     @Override
     public ColeccionDTO editarColeccion(UUID coleccionId, ColeccionDTO coleccionDTO, String nombre) {
         Usuario usuario = usuarioRepository.findByUsername(nombre).orElseThrow();
 
+        // Parseo filtros del form si hace falta
         List<FiltroRequestDTO> filtros = parseFiltrosJson(coleccionDTO.getFiltrosJson());
         coleccionDTO.setFiltrosDePertenencia(filtros);
 
-        webClientAgr.put()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/colecciones/{coleccionId}")
-                        .queryParam("personalId", usuario.getUsuarioId())
-                        .build(coleccionId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(coleccionDTO)
-                .retrieve()
-                .bodyToMono(ColeccionDTO.class)
-                .block();
+        // Body que el agregador entiende
+        ColeccionInputDTO body = mapToInput(coleccionDTO);
 
-        return coleccionDTO;
+        try {
+            // Llamada al AGREGADOR (8080) → webClientAgr
+            webClientAgr.put()
+                    .uri("/colecciones/{id}", coleccionId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(body)
+                    .retrieve()
+                    .toBodilessEntity()   // el agregador devuelve 204 No Content
+                    .block();
+
+            // Después de actualizar, leo la colección ya persistida
+            return obtenerColeccion(coleccionId);
+
+        } catch (WebClientResponseException e) {
+            System.err.println("Error al editar coleccion en agregador: "
+                    + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw new RuntimeException("Error al editar la colección con ID " + coleccionId, e);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al editar la colección con ID " + coleccionId, e);
+        }
     }
+
 
 
 
@@ -432,6 +453,40 @@ public class OrquestadorService implements IOrquestadorService {
     public UsuarioDTO findByIdUsuario(UUID id){
         Usuario usuario = usuarioRepository.findById(id).orElseThrow();
         return UsuarioDTO.fromEntity(usuario);
+    }
+
+
+    private ColeccionInputDTO mapToInput(ColeccionDTO dto) {
+        ColeccionInputDTO input = new ColeccionInputDTO();
+
+        input.setTituloColeccion(dto.getTituloColeccion());
+        input.setDescripcionColeccion(dto.getDescripcionColeccion());
+
+        // Enum -> String para el agregador
+        input.setAlgoritmoDeConsenso(
+                dto.getAlgoritmoDeConsenso() != null
+                        ? dto.getAlgoritmoDeConsenso().name()  // Ej: "SIN_ALGORITMO"
+                        : null
+        );
+
+        // Si querés mandar hechos (si no, dejalo en null)
+        input.setHechos(dto.getHechos());
+
+        // --- Filtros ---
+        List<FiltroRequestDTO> filtros = dto.getFiltrosDePertenencia();
+
+        // Si no está seteado pero viene filtrosJson desde el form, lo parseo
+        if ((filtros == null || filtros.isEmpty())
+                && dto.getFiltrosJson() != null
+                && !dto.getFiltrosJson().isBlank()) {
+
+            filtros = parseFiltrosJson(dto.getFiltrosJson());
+            dto.setFiltrosDePertenencia(filtros);
+        }
+
+        input.setFiltros(filtros);
+
+        return input;
     }
 
     @Override
