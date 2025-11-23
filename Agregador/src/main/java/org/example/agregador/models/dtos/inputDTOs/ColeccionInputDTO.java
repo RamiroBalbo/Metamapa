@@ -13,4 +13,7 @@ public class ColeccionInputDTO {
     private String DescripcionColeccion;
     private String algoritmoDeConsenso;
     private List<HechoOutputDTO> Hechos;
+
+    // Criterios de pertenencia
+    private List<FiltroRequestDTO> filtros;
 }

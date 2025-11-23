@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
+import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
 import org.example.agregador.models.entities.Coleccion;
 
 import java.util.List;
@@ -21,6 +22,8 @@ public class ColeccionOutputDTO {
     private AlgoritmoDeConsenso algoritmoDeConsenso;
     private List<HechoOutputDTO> Hechos;
 
+    // Criterio de pertenencia
+    private List<FiltroRequestDTO> filtros;
 
     public static ColeccionOutputDTO fromEntity(Coleccion coleccion) {
         if (coleccion == null) {

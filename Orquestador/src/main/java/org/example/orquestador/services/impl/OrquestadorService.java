@@ -1,5 +1,8 @@
 package org.example.orquestador.services.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.example.orquestador.exceptions.NotFoundException;
 import org.example.orquestador.models.dto.*;
 import org.example.orquestador.models.entities.Estado;
@@ -252,13 +255,32 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public ColeccionDTO subirColeccion(ColeccionDTO coleccion) {
-        return webClientAgr.post().uri("/colecciones").bodyValue(coleccion).retrieve().bodyToMono(ColeccionDTO.class).block();
+
+        // 1) Tomar filtrosJson que viene del Renderizador y parsearlo
+        List<FiltroRequestDTO> filtros = parseFiltrosJson(coleccion.getFiltrosJson());
+        coleccion.setFiltrosDePertenencia(filtros);
+
+        // 2) Enviar al Agregador. El Agregador lo deserializa como su ColeccionInputDTO,
+        //    y ahí usa titulo/descripcion/algoritmo/filtrosDePertenencia.
+        return webClientAgr.post()
+                .uri("/colecciones")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(coleccion)
+                .retrieve()
+                .bodyToMono(ColeccionDTO.class) // si el Agregador devuelve otro DTO, acá podés mapearlo
+                .block();
     }
+
+
 
     @Override
     public ColeccionDTO editarColeccion(UUID coleccionId, ColeccionDTO coleccionDTO, String nombre) {
         Usuario usuario = usuarioRepository.findByUsername(nombre).orElseThrow();
-        return webClientAgr.put()
+
+        List<FiltroRequestDTO> filtros = parseFiltrosJson(coleccionDTO.getFiltrosJson());
+        coleccionDTO.setFiltrosDePertenencia(filtros);
+
+        webClientAgr.put()
                 .uri(uriBuilder -> uriBuilder
                         .path("/colecciones/{coleccionId}")
                         .queryParam("personalId", usuario.getUsuarioId())
@@ -268,7 +290,11 @@ public class OrquestadorService implements IOrquestadorService {
                 .retrieve()
                 .bodyToMono(ColeccionDTO.class)
                 .block();
+
+        return coleccionDTO;
     }
+
+
 
     @Override
     public void solicitarEliminacion(SolicitudDTO solicitud) {
@@ -440,6 +466,35 @@ public class OrquestadorService implements IOrquestadorService {
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<List<String>>() {})
                 .block();
+    }
+
+    private List<FiltroRequestDTO> parseFiltrosJson(String filtrosJson) {
+        if (filtrosJson == null || filtrosJson.isBlank()) {
+            return Collections.emptyList();
+        }
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.registerModule(new JavaTimeModule());
+            return mapper.readValue(
+                    filtrosJson,
+                    new TypeReference<List<FiltroRequestDTO>>() {}
+            );
+        } catch (Exception e) {
+            throw new RuntimeException("Error al parsear filtrosJson de la colección", e);
+        }
+    }
+
+    private String serializarFiltros(List<FiltroRequestDTO> filtros) {
+        if (filtros == null || filtros.isEmpty()) {
+            return null;
+        }
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.registerModule(new JavaTimeModule());
+            return mapper.writeValueAsString(filtros);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al serializar filtrosDePertenencia a filtrosJson", e);
+        }
     }
 
 }

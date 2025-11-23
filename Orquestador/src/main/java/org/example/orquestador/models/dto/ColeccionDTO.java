@@ -19,8 +19,8 @@ public class ColeccionDTO {
     private String DescripcionColeccion;
     private AlgoritmosConsenso algoritmoDeConsenso;
     private List<HechoDTO> Hechos;
-    private CriterioStringDTO criterioStringDTO;
-    private CriterioFechaRangoDTO criterioFechaRangoDTO;
-    private CriterioUbicacionDTO criterioUbicacionDTO; // Para manejar '1900-2000' o un formato de rango
+
+    private String filtrosJson;
+    private List<FiltroRequestDTO> filtrosDePertenencia;
 }
 

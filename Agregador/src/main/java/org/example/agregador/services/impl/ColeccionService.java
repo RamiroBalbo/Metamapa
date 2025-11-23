@@ -5,11 +5,17 @@ import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.example.agregador.models.consenso.AlgoritmoDeConsenso;
 import org.example.agregador.models.dtos.inputDTOs.ColeccionInputDTO;
+import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
+import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioFechaDTO;
+import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioStringDTO;
+import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioUbicacionDTO;
 import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.dtos.outputDTOs.ColeccionOutputDTO;
 import org.example.agregador.models.entities.Coleccion;
 import org.example.agregador.models.entities.Hecho;
+import org.example.agregador.models.entities.filtro.FactoryFiltro;
 import org.example.agregador.models.entities.filtro.Filtro;
+import org.example.agregador.models.entities.filtro.TipoFiltro;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IFiltroRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
@@ -31,12 +37,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
+
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
+
+import static org.example.agregador.models.entities.filtro.TipoFiltro.*;
 
 @Slf4j
 @Import(ModelMapperConfig.class)
@@ -52,6 +58,8 @@ public class ColeccionService implements IColeccionService {
     private ModelMapper modelMapper;
     @Autowired
     private IFiltroRepository filtroRepository;
+    @Autowired
+    private FactoryFiltro factoryFiltro;
 
 
     public ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO) {
@@ -60,16 +68,14 @@ public class ColeccionService implements IColeccionService {
                 coleccionInputDTO.getDescripcionColeccion()
         );
 
-
         String algoritmoDeConsenso = coleccionInputDTO.getAlgoritmoDeConsenso();
         if (algoritmoDeConsenso == null || algoritmoDeConsenso.trim().isEmpty()) {
             throw new ValidationException("El algoritmo de consenso es obligatorio y no puede estar vacío");
         }
 
-
         algoritmoDeConsenso = algoritmoDeConsenso.toLowerCase().trim();
 
-        //TODO: Estaria bueno pasarlo a un enum
+        // TODO: llevar a enum algún día
         switch (algoritmoDeConsenso) {
             case "absoluta":
                 coleccion.setUnAlgoritmo(new AlgoritmoAbsoluto());
@@ -84,22 +90,71 @@ public class ColeccionService implements IColeccionService {
                 coleccion.setUnAlgoritmo(null);
                 break;
             default:
-                throw new ValidationException("Algoritmo de consenso no válido. Los valores permitidos son: 'absoluta', 'multiplesmenciones', 'mayoriasimple'");
+                throw new ValidationException(
+                        "Algoritmo de consenso no válido. Los valores permitidos son: 'absoluta', 'multiplesmenciones', 'mayoriasimple', 'sinalgoritmo'"
+                );
         }
 
-        List<Hecho> hechos = StreamSupport.stream(hechoRepository.findAll().spliterator(),false)
-                .toList();
+        // Guardo primero para tener ID
+        coleccion = coleccionRepository.save(coleccion);
 
-        if (!hechos.isEmpty()) {
-            addHechosToColeccion(coleccion, hechos);
-        } else {
-            System.out.println("No hay hechos para agregar, seguramente el importador de fuentes no trajo ninguno todavía");
+        // Si el DTO trae filtros, reemplazo los criterios de pertenencia
+        if (coleccionInputDTO.getFiltros() != null) {
+            reemplazarFiltros(coleccion, coleccionInputDTO.getFiltros());
+        }
+
+        // Siempre recalculo los hechos de la colección en base a los criterios actuales
+        reload(coleccion.getId());
+
+        Coleccion coleccionActualizada = coleccionRepository.findById(coleccion.getId())
+                .orElse(coleccion);
+
+        return modelMapper.map(coleccionActualizada, ColeccionOutputDTO.class);
+    }
+
+    public void update(UUID coleccionId, ColeccionInputDTO dto){
+        Coleccion coleccion = coleccionRepository.findById(coleccionId)
+                .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
+
+        coleccion.setTitulo(dto.getTituloColeccion());
+        coleccion.setDescripcion(dto.getDescripcionColeccion());
+
+        String algoritmo = dto.getAlgoritmoDeConsenso();
+        if (algoritmo == null || algoritmo.trim().isEmpty()) {
+            throw new ValidationException("El algoritmo de consenso es obligatorio y no puede estar vacío");
+        }
+
+        switch (algoritmo.toLowerCase().trim()) {
+            case "absoluta":
+                coleccion.setUnAlgoritmo(new AlgoritmoAbsoluto());
+                break;
+            case "multiplesmenciones":
+                coleccion.setUnAlgoritmo(new AlgoritmoMultiplesMenciones());
+                break;
+            case "mayoriasimple":
+                coleccion.setUnAlgoritmo(new AlgoritmoMayoriaSimple());
+                break;
+            case "sinalgoritmo":
+                coleccion.setUnAlgoritmo(null);
+                break;
+            default:
+                throw new ValidationException(
+                        "Algoritmo de consenso no válido. Los valores permitidos son: 'absoluta', 'multiplesmenciones', 'mayoriasimple', 'sinalgoritmo'"
+                );
         }
 
         coleccionRepository.save(coleccion);
 
-        return modelMapper.map(coleccion, ColeccionOutputDTO.class);
+        // Si el front manda filtros (lista vacía = sin criterios), los reemplazo todos
+        if (dto.getFiltros() != null) {
+            reemplazarFiltros(coleccion, dto.getFiltros());
+        }
+
+        // Siempre recalculo los hechos con el algoritmo y filtros actuales
+        reload(coleccionId);
     }
+
+
 
 
     public ColeccionOutputDTO findById(UUID id) {
@@ -215,32 +270,6 @@ public class ColeccionService implements IColeccionService {
         for (Hecho hecho : hechosFiltrados) {
             Hecho managedHecho = hechoRepository.findById(hecho.getId()).orElse(hecho);
             coleccion.getHechos().add(managedHecho);
-        }
-
-        coleccionRepository.save(coleccion);
-    }
-
-
-    public void update(UUID coleccionId, ColeccionInputDTO dto){
-        Coleccion coleccion = coleccionRepository.findById(coleccionId)
-                .orElseThrow(() -> new NotFoundException("No se encontró la colección con ID: " + coleccionId));
-
-        coleccion.setTitulo(dto.getTituloColeccion());
-        coleccion.setDescripcion(dto.getDescripcionColeccion());
-
-        //TODO: Estaria bueno pasarlo a un enum
-        switch (dto.getAlgoritmoDeConsenso().toLowerCase().trim()) {
-            case "absoluta":
-                coleccion.setUnAlgoritmo(new AlgoritmoAbsoluto());
-                break;
-            case "multiplesmenciones":
-                coleccion.setUnAlgoritmo(new AlgoritmoMultiplesMenciones());
-                break;
-            case "mayoriasimple":
-                coleccion.setUnAlgoritmo(new AlgoritmoMayoriaSimple());
-                break;
-            default:
-                throw new ValidationException("Algoritmo de consenso no válido. Los valores permitidos son: 'absoluta', 'multiplesmenciones', 'mayoriasimple'");
         }
 
         coleccionRepository.save(coleccion);
@@ -369,4 +398,92 @@ public class ColeccionService implements IColeccionService {
     public boolean coleccionExistsByTitulo(String titulo) {
         return coleccionRepository.existsByTitulo(titulo);
     }
+
+    private void reemplazarFiltros(Coleccion coleccion, List<FiltroRequestDTO> filtrosDTO) {
+        // Limpio los criterios actuales
+        coleccion.getCriteriosDePertenencia().clear();
+
+        if (filtrosDTO == null || filtrosDTO.isEmpty()) {
+            coleccionRepository.save(coleccion);
+            return;
+        }
+
+        List<Filtro> nuevosFiltros = construirFiltrosDesdeRequest(filtrosDTO);
+
+        for (Filtro filtro : nuevosFiltros) {
+            Filtro guardado = filtroRepository.save(filtro);
+            coleccion.getCriteriosDePertenencia().add(guardado);
+        }
+
+        coleccionRepository.save(coleccion);
+    }
+
+    /**
+     * Convierte la lista de FiltroRequestDTO en una lista de Filtro,
+     * validando que no haya dos filtros del mismo tipo.
+     */
+    private List<Filtro> construirFiltrosDesdeRequest(List<FiltroRequestDTO> filtrosDTO) {
+        List<Filtro> resultado = new ArrayList<>();
+        Set<TipoFiltro> tiposUsados = new HashSet<>();
+
+        for (FiltroRequestDTO req : filtrosDTO) {
+            if (req == null || req.getTipoFiltro() == null) {
+                continue;
+            }
+
+            TipoFiltro tipo = req.getTipoFiltro();
+
+            if (tiposUsados.contains(tipo)) {
+                throw new ValidationException("No se puede agregar más de un criterio del tipo " + tipo);
+            }
+
+            Filtro filtro = construirFiltroDesdeRequest(req);
+            if (filtro != null) {
+                resultado.add(filtro);
+                tiposUsados.add(tipo);
+            }
+        }
+
+        return resultado;
+    }
+
+    /**
+     * Mapea un FiltroRequestDTO "aplanado" a un CriterioXXXDTO y luego a un Filtro
+     * usando el FactoryFiltro existente.
+     */
+    private Filtro construirFiltroDesdeRequest(FiltroRequestDTO req) {
+        TipoFiltro tipo = req.getTipoFiltro();
+
+        switch (tipo) {
+            case FILTRO_POR_TITULO:
+            case FILTRO_POR_ETIQUETA:
+            case FILTRO_POR_CATEGORIA:
+            case FILTRO_POR_ORIGEN:
+            case FILTRO_POR_CONTRIBUYENTE: {
+                if (req.getValor() == null || req.getValor().isBlank()) {
+                    throw new ValidationException("El filtro " + tipo + " requiere un 'valor' no vacío");
+                }
+                CriterioStringDTO criterio = new CriterioStringDTO(req.getValor());
+                return factoryFiltro.crearFiltro(tipo, criterio);
+            }
+            case FILTRO_POR_UBICACION: {
+                CriterioUbicacionDTO criterio = new CriterioUbicacionDTO();
+                criterio.setProvincia(req.getProvincia());
+                criterio.setMunicipio(req.getMunicipio());
+                criterio.setCiudad(req.getCiudad());
+                return factoryFiltro.crearFiltro(TipoFiltro.FILTRO_POR_UBICACION, criterio);
+            }
+            case FILTRO_POR_FECHAS_DE_ACONTECIMIENTO:
+            case FILTRO_POR_FECHAS_DE_CARGA: {
+                CriterioFechaDTO criterio = new CriterioFechaDTO(
+                        req.getFechaDesde(),
+                        req.getFechaHasta()
+                );
+                return factoryFiltro.crearFiltro(tipo, criterio);
+            }
+            default:
+                throw new ValidationException("Tipo de filtro no soportado aún en create/update: " + tipo);
+        }
+    }
+
 }

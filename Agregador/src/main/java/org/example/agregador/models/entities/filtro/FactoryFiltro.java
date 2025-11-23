@@ -1,5 +1,6 @@
 package org.example.agregador.models.entities.filtro;
 
+import org.example.agregador.models.dtos.inputDTOs.FiltroRequestDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioFechaDTO;
 import org.example.agregador.models.dtos.inputDTOs.criteriosDTOs.CriterioStringDTO;
@@ -60,4 +61,5 @@ public class FactoryFiltro {
             throw new FiltroCreationException("Error al crear filtro para tipo: " + tipoFiltro, e);
         }
     }
+
 }
