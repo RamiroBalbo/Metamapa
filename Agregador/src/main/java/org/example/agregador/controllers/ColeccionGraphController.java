@@ -48,6 +48,11 @@ public class ColeccionGraphController {
     }
 
     @QueryMapping
+    public List<ColeccionOutputDTO> coleccionesDestacadas() {
+        return coleccionService.getDestacadas();
+    }
+
+    @QueryMapping
     public ColeccionOutputDTO coleccion(@Argument UUID id) {
         return coleccionService.findById(id);
     }
@@ -111,7 +116,7 @@ public class ColeccionGraphController {
     }
 
     @SchemaMapping(typeName = "ColeccionOutputDTO", field = "hechos")
-    public List<HechoOutputDTO> hechos(
+    public Page<HechoOutputDTO> hechos(
             ColeccionOutputDTO coleccion,
             @Argument int page,
             @Argument int size
@@ -122,6 +127,6 @@ public class ColeccionGraphController {
 
         Page<Hecho> paginaDeHechos = hechoRepository.findByColeccionId(coleccionId, pageable);
 
-        return paginaDeHechos.stream().map(HechoOutputDTO::fromEntity).toList();
+        return paginaDeHechos.map(HechoOutputDTO::fromEntity);
     }
 }

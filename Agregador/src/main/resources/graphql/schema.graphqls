@@ -58,7 +58,7 @@ type FiltroRequestDTO {
 type Query {
     colecciones(page: Int = 0,
             size: Int = 10,
-            titulo: String # Agregamos esto para que el buscador funcione
+            titulo: String
         ): PaginaDeColecciones
 
     coleccion(id: ID!): ColeccionOutputDTO
@@ -77,4 +77,6 @@ type Query {
         page: Int = 0,
         size: Int = 10
     ): PaginaDeHechos
+
+    coleccionesDestacadas: [ColeccionOutputDTO]
 }

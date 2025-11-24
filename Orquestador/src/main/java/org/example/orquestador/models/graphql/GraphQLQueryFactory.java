@@ -8,6 +8,29 @@ import java.util.UUID;
 @Component
 public class GraphQLQueryFactory {
 
+    public String buildDestacadasQuery(Integer page, Integer size){
+        return String.format("""
+            query {
+                coleccionesDestacadas {
+                    idColeccion
+                    tituloColeccion
+                    descripcionColeccion
+                    algoritmoDeConsenso
+                    hechos(page: %d, size: %d) {
+                        content {
+                            id
+                            titulo
+                            # Pedimos solo el título e ID para que sea liviano (como una vista previa)
+                            categoria {
+                                nombre
+                            }
+                        }
+                    }
+                }
+            }
+        """,page, size);
+    }
+
     public String buildColeccionQuery(UUID coleccionId){
 
         return String.format("""
