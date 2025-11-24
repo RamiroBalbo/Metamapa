@@ -274,7 +274,7 @@ public class OrquestadorService implements IOrquestadorService {
 
         } catch (WebClientResponseException ex) {
             if (ex.getStatusCode().is4xxClientError()) {
-                logger.error("Error del modulo dinamico ({}): {}", ex.getStatusCode(), ex.getResponseBodyAsString(),ex);
+                logger.error("Error del modulo dinamico Status: {} - Body: {}", ex.getStatusCode(), ex.getResponseBodyAsString(),ex);
                 throw new RuntimeException("Error del módulo dinámico (" + ex.getStatusCode() + "): " + ex.getResponseBodyAsString(), ex);
             }
             logger.error("Error de comunicacion con modulo dinamico.", ex);
@@ -310,19 +310,37 @@ public class OrquestadorService implements IOrquestadorService {
     public HechoDTO editarHecho(UUID hechoId, HechoDTO hechoDTO, String nombre){
         Usuario user = usuarioRepository.findByUsername(nombre).orElseThrow();
         UUID userId = user.getUsuarioId();
-        return webClientAgr.put().uri(uriBuilder -> uriBuilder.
-                path("/hechos/{id}")
-                .queryParam("userId", userId)
-                .build(hechoId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
+        try {
+            logger.info("Solicitud de edicion de hecho, id: {}, Usuario id: {}", hechoId, userId);
+            HechoDTO resultado = webClientAgr.put().uri(uriBuilder -> uriBuilder.
+                            path("/hechos/{id}")
+                            .queryParam("userId", userId)
+                            .build(hechoId))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
+            logger.info("Hecho id: {} editado correctamente", hechoId);
+            return resultado;
+        }catch(WebClientResponseException e){
+            logger.error("Error al editar hecho ID: {}. Status: {} - Body: {}",hechoId,e.getStatusCode(),e.getResponseBodyAsString());
+            throw new RuntimeException("Error al editar el hecho en el agregador", e);
+        }catch(Exception e){
+            logger.error("Error inesperado al editar Hecho ID: {}", hechoId,e);
+            throw e;
+        }
     }
 
     @Override
     public void eliminarHecho(UUID hechoId){
-        webClientAgr.delete().uri(uriBuilder -> uriBuilder
-                .path("/hechos/{hechoId}")
-                .build(hechoId)).retrieve().bodyToMono(Void.class).block();
+        logger.info("Solicitud de eliminacion de Hecho ID: {}", hechoId);
+        try {
+            webClientAgr.delete().uri(uriBuilder -> uriBuilder
+                    .path("/hechos/{hechoId}")
+                    .build(hechoId)).retrieve().bodyToMono(Void.class).block();
+            logger.info("Hecho ID: {} eliminado correctamente", hechoId);
+        }catch(WebClientResponseException e){
+            logger.error("Error al eliminar Hecho ID: {}. Status: {} - Body: {}", hechoId,e.getStatusCode(),e.getResponseBodyAsString());
+            throw new RuntimeException("Error al eliminar el Hecho",e);
+        }
     }
 
     @Override
@@ -346,6 +364,7 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public ColeccionDTO subirColeccion(ColeccionDTO coleccion) {
+        logger.info("Iniciando creacion de nueva Coleccion: {}", coleccion.getTituloColeccion());
 
         // Parseo filtrosJson -> lista (por si viene del form)
         List<FiltroRequestDTO> filtros = parseFiltrosJson(coleccion.getFiltrosJson());
@@ -355,16 +374,17 @@ public class OrquestadorService implements IOrquestadorService {
         ColeccionInputDTO body = mapToInput(coleccion);
 
         try {
-            return webClientAgr.post()
+            ColeccionDTO resultado = webClientAgr.post()
                     .uri("/colecciones")
                     .contentType(MediaType.APPLICATION_JSON)
                     .bodyValue(body)
                     .retrieve()
                     .bodyToMono(ColeccionDTO.class) // lo que devuelva el agregador
                     .block();
+            logger.info("Coleccion creada exitosamente. Id: {}", resultado.getIdColeccion());
+            return resultado;
         } catch (WebClientResponseException e) {
-            System.err.println("Error al crear coleccion en agregador: "
-                    + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            logger.error("Error al crear coleccion en agregador: Status: {} - Body: {} ",e.getStatusCode(),e.getResponseBodyAsString());
             throw new RuntimeException("Error al crear la colección", e);
         }
     }
@@ -373,6 +393,7 @@ public class OrquestadorService implements IOrquestadorService {
     @Override
     public ColeccionDTO editarColeccion(UUID coleccionId, ColeccionDTO coleccionDTO, String nombre) {
         Usuario usuario = usuarioRepository.findByUsername(nombre).orElseThrow();
+        logger.info("Usuario Id {} editando coleccion ID: {}", usuario.getUsuarioId(),coleccionId);
 
         // Parseo filtros del form si hace falta
         List<FiltroRequestDTO> filtros = parseFiltrosJson(coleccionDTO.getFiltrosJson());
@@ -390,12 +411,12 @@ public class OrquestadorService implements IOrquestadorService {
                     .retrieve()
                     .toBodilessEntity()   // el agregador devuelve 204 No Content
                     .block();
-
+            logger.info("Coleccion ID: {} actualizada correctamente", coleccionId);
             // Después de actualizar, leo la colección ya persistida
             return obtenerColeccion(coleccionId);
 
         } catch (WebClientResponseException e) {
-            logger.error("Error al editar coleccion en agregador: {} - {}"
+            logger.error("Error al editar coleccion en agregador: Status: {} - Body: {}"
                     ,e.getStatusCode(),e.getResponseBodyAsString());
             throw new RuntimeException("Error al editar la colección con ID " + coleccionId, e);
         } catch (Exception e) {
@@ -403,9 +424,6 @@ public class OrquestadorService implements IOrquestadorService {
             throw new RuntimeException("Error al editar la colección con ID " + coleccionId, e);
         }
     }
-
-
-
 
     @Override
     public void solicitarEliminacion(SolicitudDTO solicitud) {
@@ -459,7 +477,7 @@ public class OrquestadorService implements IOrquestadorService {
                 })
                 .bodyToMono(Void.class)
                 .block();
-    }
+    } // TODO: logs aca
 
     @Override
     public void realizarCambioSobreEstado(UUID solicitudId, Estado estado){
