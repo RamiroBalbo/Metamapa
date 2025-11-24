@@ -5,8 +5,10 @@ import com.example.estadistica.models.dtos.input.EstadisticaInputFrontDTO;
 import com.example.estadistica.models.dtos.output.EstadFechaOutputDTO;
 import com.example.estadistica.models.dtos.output.EstadNumOutputDTO;
 import com.example.estadistica.models.dtos.output.EstadStringOutputDTO;
+import org.example.agregador.models.dtos.outputDTOs.EstadisticaSalida;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface IEstadisticaService {
     void actualizarEstadistica(EstadisticaInputFrontDTO dto);

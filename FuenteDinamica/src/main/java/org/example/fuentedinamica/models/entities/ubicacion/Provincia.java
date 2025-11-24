@@ -17,7 +17,7 @@ import java.util.UUID;
 public class Provincia {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private UUID codprovincia;
 
     @Column(name = "Nombre", nullable = false)

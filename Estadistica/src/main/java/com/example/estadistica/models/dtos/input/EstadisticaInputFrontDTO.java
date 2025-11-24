@@ -1,6 +1,5 @@
 package com.example.estadistica.models.dtos.input;
 
-import com.example.estadistica.models.entities.TipoDeCampo;
 import lombok.Data;
 import lombok.Getter;
 
@@ -15,5 +14,5 @@ public class EstadisticaInputFrontDTO {
     private String descripcion;
 
     private Object valor;
-    private TipoDeCampo tipo;
+    private String tipo;
 }

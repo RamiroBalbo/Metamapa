@@ -19,28 +19,28 @@ public class Ubicacion {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "Latitud")
+    @Column(name = "Latitud", nullable = true)
     private Double latitud;
 
-    @Column(name = "Longitud")
+    @Column(name = "Longitud", nullable = true)
     private Double longitud;
 
-    @Column(name = "Calle")
+    @Column(name = "Calle", nullable = true)
     private String calle;
 
-    @Column(name = "Altura")
+    @Column(name = "Altura", nullable = true)
     private Integer altura;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "provincia_id")
+    @JoinColumn(name = "provincia_id", nullable = false)
     private Provincia provincia;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "municipio_id")
+    @JoinColumn(name = "municipio_id", nullable = true)
     private Municipio municipio;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "ciudad_id")
+    @JoinColumn(name = "ciudad_id", nullable = true)
     private Ciudad ciudad;
 
     String getNombreCompleto(){

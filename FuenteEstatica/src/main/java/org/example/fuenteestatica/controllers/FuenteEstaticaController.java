@@ -1,38 +1,25 @@
 package org.example.fuenteestatica.controllers;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.coyote.BadRequestException;
-import org.example.fuenteestatica.models.dtos.inputDTOs.FuenteInputDTO;
-import org.example.fuenteestatica.models.entities.enums.FormatoArchivo;
+import org.example.fuenteestatica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuenteestatica.services.IFuenteEstaticaService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
-@RequestMapping("/fuenteEstatica")
-@RequiredArgsConstructor
-@Slf4j
+@RequestMapping("/hechos")
 public class FuenteEstaticaController {
 
-    private final IFuenteEstaticaService fuenteService;
+    @Autowired
+    private IFuenteEstaticaService fuenteEstaticaService;
 
-
-    @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Void> createFuente(
-            @RequestParam("archivo") MultipartFile archivo,
-            @RequestParam("formato") FormatoArchivo formato
-    ) {
-        log.info("Recibida solicitud para crear fuente con archivo: {}", archivo.getOriginalFilename());
-
-        FuenteInputDTO dto = new FuenteInputDTO();
-        dto.setArchivo(archivo);
-        dto.setFormato(formato);
-
-        fuenteService.create(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+    @GetMapping
+    public List<HechoOutputDTO> findAll() {
+        return null;
     }
+
 }

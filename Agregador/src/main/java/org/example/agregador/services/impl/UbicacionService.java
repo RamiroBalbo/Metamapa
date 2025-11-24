@@ -22,7 +22,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
@@ -123,10 +122,8 @@ public class UbicacionService implements IUbicacionService {
     }
 
     @Override
-    @Transactional
     public Ubicacion create(UbicacionInputDTO dto) {
 
-        System.out.println("Creando ubicacion con datos: " + dto.getLatitud() + ", " + dto.getLongitud());
             
         if (dto == null) {
             throw new IllegalArgumentException("El DTO de ubicación no puede ser nulo");
@@ -143,6 +140,8 @@ public class UbicacionService implements IUbicacionService {
                 throw new NotFoundException("No se encontró la provincia: " + dto.getProvincia());
             }
             ubicacion.setProvincia(provinciaRepository.findByNombre(dto.getProvincia()));
+        } else {
+            throw new ValidationException("La provincia es obligatoria");
         }
             
             
@@ -150,7 +149,7 @@ public class UbicacionService implements IUbicacionService {
             if (!municipioRepository.existsByNombre(dto.getMunicipio())) {
                 throw new NotFoundException("No se encontró el municipio: " + dto.getMunicipio());
             }
-            ubicacion.setMunicipio(municipioRepository.findByNombreAndProvincia_Codprovincia(dto.getMunicipio(), ubicacion.getProvincia().getCodprovincia()));
+            ubicacion.setMunicipio(municipioRepository.findByNombre(dto.getMunicipio()));
         }
             
             
@@ -158,7 +157,7 @@ public class UbicacionService implements IUbicacionService {
             if (!ciudadRepository.existsByNombre(dto.getCiudad())) {
                 throw new NotFoundException("No se encontró la ciudad: " + dto.getCiudad());
             }
-            ubicacion.setCiudad(ciudadRepository.findByNombreAndMunicipio_Id(dto.getCiudad(), ubicacion.getMunicipio().getId()));
+            ubicacion.setCiudad(ciudadRepository.findByNombre(dto.getCiudad()));
         }
         
         return ubicacionRepository.save(ubicacion);
@@ -166,7 +165,6 @@ public class UbicacionService implements IUbicacionService {
 
 
     @Override
-    @Transactional
     public Ubicacion update(UUID id, UbicacionInputDTO dto) {
 
         Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(id);
@@ -189,30 +187,19 @@ public class UbicacionService implements IUbicacionService {
             if (!municipioRepository.existsByNombre(dto.getMunicipio())) {
                 throw new NotFoundException("No se encontró el municipio: " + dto.getMunicipio());
             }
-            ubicacion.setMunicipio(municipioRepository.findByNombreAndProvincia_Codprovincia(dto.getMunicipio(), ubicacion.getProvincia().getCodprovincia()));
+            ubicacion.setMunicipio(municipioRepository.findByNombre(dto.getMunicipio()));
         }
 
         if (dto.getCiudad() != null) {
             if (!ciudadRepository.existsByNombre(dto.getCiudad())) {
                 throw new NotFoundException("No se encontró la ciudad: " + dto.getCiudad());
             }
-            ubicacion.setCiudad(ciudadRepository.findByNombreAndMunicipio_Id(dto.getCiudad(), ubicacion.getMunicipio().getId()));
+            ubicacion.setCiudad(ciudadRepository.findByNombre(dto.getCiudad()));
         }
     
         return ubicacionRepository.save(ubicacion);
     }
 
-    public List<String> getProvincias() {
-        return provinciaRepository.findAllNombres();
-    }
-
-    public List<String> getMunicipiosByProvincia(String nombreProvincia) {
-        return municipioRepository.findNombresByProvinciaNombre(nombreProvincia);
-    }
-
-    public List<String> getCiudadesByMunicipio(String nombreMunicipio) {
-        return ciudadRepository.findNombresByMunicipioNombre(nombreMunicipio);
-    }
 
 
 }

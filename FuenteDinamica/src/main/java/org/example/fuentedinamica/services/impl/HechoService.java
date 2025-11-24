@@ -1,7 +1,5 @@
 package org.example.fuentedinamica.services.impl;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.UbicacionOutputDTO;
@@ -12,16 +10,13 @@ import org.example.fuentedinamica.models.entities.ubicacion.Ubicacion;
 import org.example.fuentedinamica.models.repositories.*;
 import org.example.fuentedinamica.services.IHechoService;
 import org.example.fuentedinamica.services.IUbicacionService;
+import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.List;
@@ -50,111 +45,83 @@ public class HechoService implements IHechoService {
     @Autowired
     private ICategoriaRepository categoriaRepository;
 
-    @PersistenceContext
-    private EntityManager entityManager;
-
-    @Transactional
     @Override
-    public UUID create(HechoInputDTO dto) throws Exception {
+    public HechoOutputDTO create(UUID contribuyenteId, HechoInputDTO dto) throws Exception {
+
+        // No tiene sentido esta validacion porque despues el hecho se manda a Agregador y se puede modificar ahi
+        /* if (hechoRepository.existsByTitulo(dto.getTitulo())) {
+            throw new ConflictException("Ya existe un hecho creado con el mismo titulo");
+        }*/
 
         Hecho hecho = new Hecho();
+
         hecho.setTitulo(dto.getTitulo());
         hecho.setDescripcion(dto.getDescripcion());
         hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
+
         hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
-        hecho.setMultimediaPaths(dto.getMultimediaPaths() != null ? dto.getMultimediaPaths() : List.of());
+        hecho.setMultimediaPaths(dto.getMultimediaPaths());
 
-        UUID contribuyenteId = dto.getContribuyente().getUsuarioId();
+        // TODO: Hay que ver mejor como es el tema de la validación de los usuarios
+        /* if (contribuyenteId != null) {
+            Optional<Persona> contribuyenteOpt = contribuyenteRepository.findById(contribuyenteId);
+            Persona contribuyente = contribuyenteOpt.orElseThrow(() ->
+                    new NotFoundException("No se encontró al contribuyente con id " + contribuyenteId));
 
-        Optional<Persona> optContribuyente = contribuyenteRepository.findById(contribuyenteId);
-        Persona contribuyente;
-
-        if (optContribuyente.isPresent()) {
-            contribuyente = optContribuyente.get();
-        } else {
-            contribuyente = new Persona();
-            contribuyente.setId(contribuyenteId);
-            contribuyente.setRol(dto.getContribuyente().getRol());
-            contribuyente.setApellido(dto.getContribuyente().getApellido());
-            contribuyente.setNombre(dto.getContribuyente().getNombre());
-            contribuyente = contribuyenteRepository.save(contribuyente);
-        }
-        hecho.setContribuyente(contribuyente);
+            hecho.setContribuyente(contribuyente);
+        }*/
 
         if (dto.getCategoria() != null) {
-            Categoria categoria = categoriaRepository.findByNombre(dto.getCategoria());
-            if (categoria == null) {
-                throw new NotFoundException("No se encontró la categoria: " + dto.getCategoria());
+            Categoria categoria = categoriaRepository.findByTitulo(dto.getCategoria());
+            if (categoria != null) {
+                hecho.setCategoria(categoria);
             }
+
+            // Si no existe la categoria, se crea
+            categoria = new Categoria(dto.getCategoria());
             hecho.setCategoria(categoria);
+            categoriaRepository.save(categoria);
         }
 
-        if (dto.getUbicacion() != null) {
-            Ubicacion ubicacion = ubicacionService.create(dto.getUbicacion());
-            if (ubicacion == null) {
-                throw new RuntimeException("No se pudo crear la ubicación");
-            }
+        if (dto.getInputUbicacion() != null) {
+            UbicacionOutputDTO ubicacionOutputDTO = this.ubicacionService.create(dto.getInputUbicacion());
+            //TODO: VER COMO INTERACTUA ESTO CON LA IMPORTACION DE UBICACIONES FIJAS, A VER EN LA INTEGRACION
+
+            // Busca la ubicacion que creo para referenciarla en el hecho
+            Optional<Ubicacion> ubicacionOpt = ubicacionRepository.findById(ubicacionOutputDTO.getId());
+            Ubicacion ubicacion = ubicacionOpt.orElseThrow(() ->
+                    new NotFoundException("No se encontró la ubicación con id " + ubicacionOutputDTO.getId()));
+
             hecho.setUbicacion(ubicacion);
         }
-        hechoRepository.save(hecho);
-        return hecho.getId();
+
+        this.hechoRepository.save(hecho);
+
+        return modelDTO.map(hecho, HechoOutputDTO.class);
     }
 
     @Override
     public List<HechoOutputDTO> findAll() {
         // Devuelve todos los hechos que no han sido consultados
         List<Hecho> hechos = this.hechoRepository.findHechosByConsultadoFalse();
-        hechos.forEach(h -> h.setConsultado(true));
-        this.hechoRepository.saveAll(hechos);
 
         // Mapear cada Hecho a HechoOutputDTO
         return hechos.stream()
-                .map(this::convertirAHechoOutputDTO)
+                .map(hecho -> {
+                    HechoOutputDTO dto = modelDTO.map(hecho, HechoOutputDTO.class);
+
+                    // Si el hecho tiene contribuyente, establecer su ID
+                    if (hecho.getContribuyente() != null) {
+                        dto.setIdContribuyente(hecho.getContribuyente().getId());
+                    }
+
+                    // Si el hecho tiene categoría, establecer su título
+                    if (hecho.getCategoria() != null) {
+                        dto.setCategoria(hecho.getCategoria().getNombre());
+                    }
+
+                    return dto;
+                })
                 .toList();
     }
-
-    private HechoOutputDTO convertirAHechoOutputDTO(Hecho hecho) {
-        HechoOutputDTO dto = modelDTO.map(hecho, HechoOutputDTO.class);
-
-        if (hecho.getContribuyente() != null) {
-            dto.setIdContribuyente(hecho.getContribuyente().getId());
-        }
-        if (hecho.getCategoria() != null) {
-            dto.setCategoria(hecho.getCategoria().getNombre());
-        }
-        if (hecho.getUbicacion() != null) {
-            UbicacionOutputDTO ubicacionDTO = getUbicacionOutputDTO(hecho);
-            dto.setUbicacionDTO(ubicacionDTO);
-        }
-        return dto;
-    }
-
-    private static UbicacionOutputDTO getUbicacionOutputDTO(Hecho hecho) {
-        UbicacionOutputDTO ubicacionDTO = new UbicacionOutputDTO();
-        Ubicacion ubicacion = hecho.getUbicacion();
-
-        ubicacionDTO.setId(ubicacion.getId());
-        ubicacionDTO.setLatitud(ubicacion.getLatitud());
-        ubicacionDTO.setLongitud(ubicacion.getLongitud());
-        ubicacionDTO.setCalle(ubicacion.getCalle());
-        ubicacionDTO.setAltura(ubicacion.getAltura());
-
-        // Mapear provincia
-        if (ubicacion.getProvincia() != null) {
-            ubicacionDTO.setProvincia(ubicacion.getProvincia().getNombre());
-        }
-
-        // Mapear municipio
-        if (ubicacion.getMunicipio() != null) {
-            ubicacionDTO.setMunicipio(ubicacion.getMunicipio().getNombre());
-        }
-
-        // Mapear ciudad
-        if (ubicacion.getCiudad() != null) {
-            ubicacionDTO.setCiudad(ubicacion.getCiudad().getNombre());
-        }
-        return ubicacionDTO;
-    }
-
-
 }

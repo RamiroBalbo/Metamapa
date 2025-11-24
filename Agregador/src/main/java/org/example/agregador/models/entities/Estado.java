@@ -4,6 +4,5 @@ public enum Estado {
     Pendiente,
     Aceptada,
     Rechazada,
-    Spam,
-    Todos
+    Spam
 }

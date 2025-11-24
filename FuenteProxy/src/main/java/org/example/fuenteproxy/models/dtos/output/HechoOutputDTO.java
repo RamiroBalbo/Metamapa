@@ -1,20 +1,26 @@
 package org.example.fuenteproxy.models.dtos.output;
 
-import lombok.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.ZonedDateTime; import java.time.ZoneId;
 
-@Data
 @Getter
 @Setter
-@AllArgsConstructor
-@NoArgsConstructor
 public class HechoOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
     private Double lat;
     private Double lon;
-    private ZonedDateTime fechaDeAcontecimiento;
-    private ZonedDateTime fechaDeCarga;
+    private ZonedDateTime fecha;
+
+    public HechoOutputDTO(String titulo, String descripcion, String categoria, Double lat, Double lon, ZonedDateTime fecha) {
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.categoria = categoria;
+        this.lat = lat;
+        this.lon = lon;
+        this.fecha = fecha;
+    }
 }

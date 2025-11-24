@@ -1,9 +1,12 @@
 package org.example.agregador.models.entities.Personas;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import java.time.ZonedDateTime;
+import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.UUID;
 
 
@@ -11,19 +14,16 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 @Entity
 @Table(name = "Personas")
 public class Persona {
 
+    //TODO:REVISAR CUANDO SE SETEA LA ID EN SERVICE
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "NombreUsuario", nullable = false)
-    private String nombreUsuario;
-
-    @Column(name = "Nombre")
+    @Column(name = "Nombre", nullable = false)
     private String nombre;
 
     @Column(name = "Apellido")

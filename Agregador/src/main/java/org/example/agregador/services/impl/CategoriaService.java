@@ -1,6 +1,5 @@
 package org.example.agregador.services.impl;
 
-import org.example.agregador.models.dtos.inputDTOs.CategoriaDTO;
 import org.example.agregador.models.dtos.inputDTOs.CategoriaInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.CategoriaOutputDTO;
 import org.example.agregador.models.entities.Categoria;
@@ -8,21 +7,15 @@ import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.repositories.ICategoriaRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.ICategoriaService;
-import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.web.client.RestTemplate;
 
 @Import(ModelMapperConfig.class)
 
@@ -39,6 +32,7 @@ public class CategoriaService implements ICategoriaService {
 
     @Autowired
     private ModelMapper modelMapper;
+
 
     public List<CategoriaOutputDTO> findAll() {
         List<Categoria> iterable = categoriaRepository.findAll();
@@ -61,36 +55,20 @@ public class CategoriaService implements ICategoriaService {
                 .orElseThrow(() -> new IllegalArgumentException("No existe una categoría con id " + id));
     }
 
-    public Categoria create(String nombre) {
+
+
+    public CategoriaOutputDTO create(String nombre) {
         if (StringUtils.isBlank(nombre)) {
-            throw new ValidationException("No se puede crear una categoria a partir de un nombre vacio");
+            throw new IllegalArgumentException("No se puede crear una categoria a partir de un nombre vacio");
         }
 
-
-        Categoria categoria = categoriaRepository.findByNombre(nombre);
-        if (categoria != null) {
-            return categoria;
+        if (categoriaRepository.findByNombre(nombre) != null) {
+            throw new IllegalArgumentException("Ya existe una categoría con nombre '" + nombre + "'.");
         }
 
+        Categoria categoria = categoriaRepository.save(new Categoria(nombre));
 
-        CategoriaDTO categoriaDTO = new CategoriaDTO();
-        categoriaDTO.setNombre(nombre);
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<CategoriaDTO> request = new HttpEntity<>(categoriaDTO, headers);
-
-        RestTemplate restTemplate = new RestTemplate();
-        restTemplate.exchange(
-                "http://localhost:8083/categorias",
-                HttpMethod.POST,
-                request,
-                String.class
-        );
-
-
-        return categoriaRepository.save(new Categoria(nombre));
+        return modelMapper.map(categoria, CategoriaOutputDTO.class);
     }
 
     @Transactional
