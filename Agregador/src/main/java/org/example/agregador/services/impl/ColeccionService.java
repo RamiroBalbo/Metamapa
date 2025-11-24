@@ -176,7 +176,6 @@ public class ColeccionService implements IColeccionService {
 
             if (titulo != null && !titulo.isBlank()) {
 
-
                 Predicate predicate = criteriaBuilder.like(
                         criteriaBuilder.lower(root.get("titulo")),
                         "%" + titulo.toLowerCase() + "%"
@@ -355,7 +354,7 @@ public class ColeccionService implements IColeccionService {
         int toIndex = Math.min(fromIndex + size, totalElements);
         List<Hecho> hechosPaginados = hechosFiltrados.subList(fromIndex, toIndex);
         List<HechoOutputDTO> contenido = hechosPaginados.stream()
-                .map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
+                .map(HechoOutputDTO::fromEntity)
                 .collect(Collectors.toList());
 
         return new PageImpl<>(contenido, pageable, totalElements);
@@ -373,6 +372,8 @@ public class ColeccionService implements IColeccionService {
         return hechosFiltrados;
     }
 
+
+
     public List<ColeccionOutputDTO> getDestacadas() {
 
         List<Coleccion> colecciones = coleccionRepository.findTop2ByOrderByIdAsc();
@@ -382,17 +383,20 @@ public class ColeccionService implements IColeccionService {
 
             ColeccionOutputDTO dto = modelMapper.map(coleccion, ColeccionOutputDTO.class);
 
+            /*
             List<Hecho> hechosLimitados = hechoRepository.findTop50HechosByColeccionId(coleccion.getId());
-
             List<HechoOutputDTO> hechosDTOs = hechosLimitados.stream()
                     .map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
                     .toList();
-
             dto.setHechos(hechosDTOs);
+
+            */ //NO SETEO MAS LOS HECHOS, PORQUE SE HACE LA LOGICA EN EL CONTROLLER, por graphql
 
             return dto;
         }).toList();
     }
+
+
 
     @Transactional
     public boolean coleccionExistsByTitulo(String titulo) {

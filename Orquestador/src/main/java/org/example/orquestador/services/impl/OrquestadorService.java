@@ -1,19 +1,22 @@
 package org.example.orquestador.services.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import jakarta.persistence.EntityManagerFactory;
 import org.example.orquestador.exceptions.NotFoundException;
 import org.example.orquestador.models.dto.*;
 import org.example.orquestador.models.entities.Estado;
 import org.example.orquestador.models.entities.AlgoritmosConsenso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
+import org.example.orquestador.models.graphql.*;
 import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.IOrquestadorService;
 import org.example.orquestador.utils.MultipartFileResource;
+import org.springframework.beans.factory.FactoryBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -31,7 +34,6 @@ import reactor.core.publisher.Mono;
 
 
 import java.io.IOException;
-import java.time.ZonedDateTime;
 import java.util.*;
 
 @Service
@@ -46,6 +48,11 @@ public class OrquestadorService implements IOrquestadorService {
     private UsuarioRepository usuarioRepository;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    private GraphQLQueryFactory queryFactory;
+    @Qualifier("entityManagerFactory")
+    @Autowired
+    private FactoryBean<EntityManagerFactory> factoryBean;
 
     public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, WebClient.Builder webClientMulti, UsuarioRepository usuarioRepository) {
         this.webClientAgr = webClientAgr.baseUrl("http://localhost:8080").build();
@@ -58,27 +65,34 @@ public class OrquestadorService implements IOrquestadorService {
     // TODO: Ver los block, por los temas de asincronismo. Ademas ver lo que dijo rama de los dto con mayus
 
     @Override
-    public PageResponseDTO<ColeccionDTO> obtenerColeccionesDisponibles(int page, int size) {
-        String uri = UriComponentsBuilder.fromPath("/colecciones")
-                .queryParam("page", page)
-                .queryParam("size", size)
-                .toUriString();
-        return webClientAgr.get()
-                .uri(uri)
+    public PageResponseDTO<ColeccionDTO> obtenerColeccionesDisponibles(String titulo, int page, int size) {
+
+        String query = queryFactory.buildColeccionesQuery(titulo, page, size);
+
+
+        GraphQLColeccionesDTO response = webClientAgr.post()
+                .uri("/graphql")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of("query", query))
                 .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<ColeccionDTO>>() {
-                })
+                .bodyToMono(GraphQLColeccionesDTO.class)
                 .block();
+
+        if (response != null && response.getData() != null && response.getData().getColecciones() != null) {
+            return response.getData().getColecciones();
+        }
+
+        return new PageResponseDTO<>();
     }
 
     @Override
     public List<CategoriaDTO> getAllCategorias(){
-        return webClientDin.get().uri("/categorias").retrieve().bodyToFlux(CategoriaDTO.class).collectList().block();
+        return webClientAgr.get().uri("/categorias").retrieve().bodyToFlux(CategoriaDTO.class).collectList().block();
     }
 
     @Override
     public CategoriaDTO obtenerCategoria(UUID id){
-        return webClientDin.get().uri(uriBuilder -> uriBuilder
+        return webClientAgr.get().uri(uriBuilder -> uriBuilder
                 .path("/categorias/{id}")
                 .build(id)).retrieve().bodyToMono(CategoriaDTO.class).block();
     }
@@ -104,33 +118,58 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public ColeccionDTO obtenerColeccion(UUID coleccionId){
-        return webClientAgr.get().uri(uriBuilder -> uriBuilder
-                .path("/colecciones/{coleccionId}")
-                .build(coleccionId)).retrieve().bodyToMono(ColeccionDTO.class).block();
+
+        try{
+            String query = queryFactory.buildColeccionQuery(coleccionId);
+
+            GraphQLColeccionDTO response = webClientAgr.post()
+                    .uri("/graphql")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(Map.of("query", query))
+                    .retrieve()
+                    .bodyToMono(GraphQLColeccionDTO.class)
+                    .block();
+
+            if (response != null && response.getData() != null) {
+                return response.getData().getColeccion();
+            } else {
+                return null;
+            }
+        }catch (Exception e){
+            System.err.println(e.getMessage());
+        }
+        return null;
     }
 
 
-    public PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
-                                                   String categoria, String provincia, String municipio, String ciudad, ZonedDateTime fechaInicio, ZonedDateTime fechaFin,
-                                                              int page, int size) {
+    public PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, ColeccionFiltradaRequest filtros) {
 
-        return webClientAgr.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/colecciones/{coleccionId}/filtrada")
-                        .queryParam("tipoConsenso", tipoDeNavegacion)
-                        .queryParamIfPresent("origen", Optional.ofNullable(origen))
-                        .queryParamIfPresent("categoria", Optional.ofNullable(categoria))
-                        .queryParamIfPresent("provincia", Optional.ofNullable(provincia))
-                        .queryParamIfPresent("municipio", Optional.ofNullable(municipio))
-                        .queryParamIfPresent("ciudad", Optional.ofNullable(ciudad))
-                        .queryParamIfPresent("fechaDeInicioDelAcontecimiento", Optional.ofNullable(fechaInicio))
-                        .queryParamIfPresent("fechaDeFinDelAcontecimiento", Optional.ofNullable(fechaFin))
-                        .queryParam("page", page)
-                        .queryParam("size", size)
-                        .build(coleccionId))
-                .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoDTO>>() {})
-                .block();
+        try {
+            String query = queryFactory.buildColeccionFiltradaQuery(coleccionId, filtros);
+
+            GraphQLColeccionFiltradaDTO response = webClientAgr.post()
+                    .uri("/graphql")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(Map.of("query", query))
+                    .retrieve()
+                    .bodyToMono(GraphQLColeccionFiltradaDTO.class)
+                    .block();
+
+            if (response != null && response.getErrors() != null && !response.getErrors().isEmpty()) {
+                System.err.println("ERROR DE GRAPHQL EN AGREGADOR:");
+                response.getErrors().forEach(e -> System.err.println(" - " + e.getMessage()));
+            }
+
+            if (response != null && response.getData() != null && response.getData().getHechosFiltrados() != null) {
+                return response.getData().getHechosFiltrados();
+            }
+
+        } catch (WebClientResponseException e) {
+            System.err.println("ERROR DE CONEXIÓN/HTTP: " + e.getResponseBodyAsString());
+        }
+
+        System.out.println("La respuesta de GraphQL vino vacía o nula.");
+        return new PageResponseDTO<>();
     }
 
     @Override
@@ -150,8 +189,8 @@ public class OrquestadorService implements IOrquestadorService {
     @Override
     public PageResponseDTO<HechoMapaDTO> obtenerHechosMapa(int page, int size) {
         String uri = UriComponentsBuilder.fromPath("/hechos/hechosMapa")
-                .queryParam("page", page) // Se pasa el número de página
-                .queryParam("size", size) // Se pasa el tamaño de página
+                .queryParam("page", page)
+                .queryParam("size", size)
                 .toUriString();
 
         return webClientAgr.get()
@@ -162,8 +201,49 @@ public class OrquestadorService implements IOrquestadorService {
                 .block();
     }
 
-    public List<ColeccionDTO> getColeccionesDestacadas(){
-        return webClientAgr.get().uri("/colecciones/destacadas").retrieve().bodyToFlux(ColeccionDTO.class).collectList().block();
+    @Override
+    public List<ColeccionDTO> getColeccionesDestacadas() {
+
+        String query = queryFactory.buildDestacadasQuery(0, 6);
+
+        try {
+            GraphQLDestacadasDTO response = webClientAgr.post()
+                    .uri("/graphql")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(Map.of("query", query))
+                    .retrieve()
+                    .bodyToMono(GraphQLDestacadasDTO.class)
+                    .block();
+
+            if (response != null && response.getData() != null && response.getData().getColeccionesDestacadas() != null) {
+
+
+                return response.getData().getColeccionesDestacadas().stream()
+                        .map(item -> {
+                            ColeccionDTO dto = new ColeccionDTO();
+                            dto.setIdColeccion(item.getIdColeccion());
+                            dto.setTituloColeccion(item.getTituloColeccion());
+                            dto.setDescripcionColeccion(item.getDescripcionColeccion());
+                            dto.setAlgoritmoDeConsenso(
+                                    item.getAlgoritmoDeConsenso() != null ? AlgoritmosConsenso.valueOf(item.getAlgoritmoDeConsenso()) : null
+                            );
+
+                            if (item.getHechos() != null && item.getHechos().getContent() != null) {
+                                dto.setHechos(item.getHechos().getContent());
+                            } else {
+                                dto.setHechos(Collections.emptyList());
+                            }
+
+                            return dto;
+                        })
+                        .toList();
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error al obtener destacadas GraphQL: " + e.getMessage());
+        }
+
+        return Collections.emptyList();
     }
 
     @Override

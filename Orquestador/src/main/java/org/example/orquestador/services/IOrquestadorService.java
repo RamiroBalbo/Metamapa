@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface IOrquestadorService {
-    PageResponseDTO<ColeccionDTO> obtenerColeccionesDisponibles(int page, int size);
+    PageResponseDTO<ColeccionDTO> obtenerColeccionesDisponibles(String titulo, int page, int size);
     List<HechoDTO> modoNavegacion(UUID coleccionId, AlgoritmosConsenso algoritmosConsenso);
     HechoDTO obtenerHecho(UUID hechoId);
     PageResponseDTO<HechoMapaDTO> obtenerHechosMapa(int page, int size);
@@ -61,8 +61,6 @@ public interface IOrquestadorService {
 
     List<String> obtenerProvincias();
 
-    PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
-                                                       String categoria, String provincia, String municipio, String ciudad,
-                                                       ZonedDateTime fechaDeInicioDelAcontecimiento, ZonedDateTime fechaDeFinDelAcontecimiento, int page, int size);
+    PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, ColeccionFiltradaRequest filtros);
 }
 

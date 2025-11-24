@@ -20,7 +20,7 @@ public class ColeccionOutputDTO {
     private String TituloColeccion;
     private String DescripcionColeccion;
     private AlgoritmoDeConsenso algoritmoDeConsenso;
-    private List<HechoOutputDTO> Hechos;
+    private List<HechoOutputDTO> hechos;
 
     // Criterio de pertenencia
     private List<FiltroRequestDTO> filtros;
