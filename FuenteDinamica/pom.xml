@@ -112,7 +112,7 @@
                         <image>eclipse-temurin:17-jre</image>
                     </from>
                     <to>
-                        <image>ghcr.io/tuuser/fuenteDinamica</image>
+                        <image>ghcr.io/tuuser/fuentedinamica</image>
                         <tags>
                             <tag>${project.version}</tag>
                             <tag>latest</tag>

@@ -109,7 +109,7 @@
                         <image>eclipse-temurin:17-jre</image>
                     </from>
                     <to>
-                        <image>ghcr.io/tuuser/fuenteProxy</image>
+                        <image>ghcr.io/tuuser/fuenteproxy</image>
                         <tags>
                             <tag>${project.version}</tag>
                             <tag>latest</tag>

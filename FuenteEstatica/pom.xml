@@ -99,7 +99,7 @@
                         <image>eclipse-temurin:17-jre</image>
                     </from>
                     <to>
-                        <image>ghcr.io/tuuser/fuenteEstatica</image>
+                        <image>ghcr.io/tuuser/fuenteestatica</image>
                         <tags>
                             <tag>${project.version}</tag>
                             <tag>latest</tag>
