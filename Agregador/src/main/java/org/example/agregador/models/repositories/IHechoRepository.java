@@ -109,5 +109,17 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
             nativeQuery = true
     )
     Page<Hecho> findHechosSinProvinciaYMunicipio(Pageable pageable);
+
+    @Query(
+            value = "SELECT h.* FROM hechos h " +
+                    "JOIN coleccion_hechos ch ON h.id = ch.hecho_id " +
+                    "WHERE ch.coleccion_id = :coleccionId " +
+                    "ORDER BY h.id DESC",
+            countQuery = "SELECT count(*) FROM hechos h " +
+                    "JOIN coleccion_hechos ch ON h.id = ch.hecho_id " +
+                    "WHERE ch.coleccion_id = :coleccionId",
+            nativeQuery = true
+    )
+    Page<Hecho> findByColeccionId(UUID coleccionId, Pageable pageable);
 }
 

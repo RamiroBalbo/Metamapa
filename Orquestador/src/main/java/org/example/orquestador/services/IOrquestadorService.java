@@ -61,8 +61,6 @@ public interface IOrquestadorService {
 
     List<String> obtenerProvincias();
 
-    PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
-                                                       String categoria, String provincia, String municipio, String ciudad,
-                                                       ZonedDateTime fechaDeInicioDelAcontecimiento, ZonedDateTime fechaDeFinDelAcontecimiento, int page, int size);
+    PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, ColeccionFiltradaRequest filtros);
 }
 

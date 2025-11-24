@@ -1,6 +1,5 @@
 package org.example.orquestador.services.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -10,6 +9,8 @@ import org.example.orquestador.models.entities.Estado;
 import org.example.orquestador.models.entities.AlgoritmosConsenso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
+import org.example.orquestador.models.graphql.GraphQLColeccionFiltradaDTO;
+import org.example.orquestador.models.graphql.GraphQLQueryFactory;
 import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.IOrquestadorService;
 import org.example.orquestador.utils.MultipartFileResource;
@@ -31,7 +32,6 @@ import reactor.core.publisher.Mono;
 
 
 import java.io.IOException;
-import java.time.ZonedDateTime;
 import java.util.*;
 
 @Service
@@ -46,6 +46,8 @@ public class OrquestadorService implements IOrquestadorService {
     private UsuarioRepository usuarioRepository;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    private GraphQLQueryFactory queryFactory;
 
     public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, WebClient.Builder webClientMulti, UsuarioRepository usuarioRepository) {
         this.webClientAgr = webClientAgr.baseUrl("http://localhost:8080").build();
@@ -110,27 +112,34 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
 
-    public PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, String tipoDeNavegacion, String origen,
-                                                   String categoria, String provincia, String municipio, String ciudad, ZonedDateTime fechaInicio, ZonedDateTime fechaFin,
-                                                              int page, int size) {
+    public PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, ColeccionFiltradaRequest filtros) {
 
-        return webClientAgr.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/colecciones/{coleccionId}/filtrada")
-                        .queryParam("tipoConsenso", tipoDeNavegacion)
-                        .queryParamIfPresent("origen", Optional.ofNullable(origen))
-                        .queryParamIfPresent("categoria", Optional.ofNullable(categoria))
-                        .queryParamIfPresent("provincia", Optional.ofNullable(provincia))
-                        .queryParamIfPresent("municipio", Optional.ofNullable(municipio))
-                        .queryParamIfPresent("ciudad", Optional.ofNullable(ciudad))
-                        .queryParamIfPresent("fechaDeInicioDelAcontecimiento", Optional.ofNullable(fechaInicio))
-                        .queryParamIfPresent("fechaDeFinDelAcontecimiento", Optional.ofNullable(fechaFin))
-                        .queryParam("page", page)
-                        .queryParam("size", size)
-                        .build(coleccionId))
-                .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoDTO>>() {})
-                .block();
+        try {
+            String query = queryFactory.buildColeccionFiltradaQuery(coleccionId, filtros);
+
+            GraphQLColeccionFiltradaDTO response = webClientAgr.post()
+                    .uri("/graphql")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(Map.of("query", query))
+                    .retrieve()
+                    .bodyToMono(GraphQLColeccionFiltradaDTO.class)
+                    .block();
+
+            if (response != null && response.getErrors() != null && !response.getErrors().isEmpty()) {
+                System.err.println("ERROR DE GRAPHQL EN AGREGADOR:");
+                response.getErrors().forEach(e -> System.err.println(" - " + e.getMessage()));
+            }
+
+            if (response != null && response.getData() != null && response.getData().getHechosFiltrados() != null) {
+                return response.getData().getHechosFiltrados();
+            }
+
+        } catch (WebClientResponseException e) {
+            System.err.println("ERROR DE CONEXIÓN/HTTP: " + e.getResponseBodyAsString());
+        }
+
+        System.out.println("La respuesta de GraphQL vino vacía o nula.");
+        return new PageResponseDTO<>();
     }
 
     @Override

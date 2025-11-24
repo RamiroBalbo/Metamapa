@@ -176,7 +176,6 @@ public class ColeccionService implements IColeccionService {
 
             if (titulo != null && !titulo.isBlank()) {
 
-
                 Predicate predicate = criteriaBuilder.like(
                         criteriaBuilder.lower(root.get("titulo")),
                         "%" + titulo.toLowerCase() + "%"

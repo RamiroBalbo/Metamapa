@@ -76,7 +76,9 @@ public class UbicadorDeHechosScheduler {
                     if ("Ciudad Autónoma de Buenos Aires".equals(nuevaProvincia)) {
                         nuevaProvincia = "Ciudad de Buenos Aires";
                     }
-                    //ESTO LO METI PORQUE NOSOTROS LA GUARDAMOS CON NOMBRE DISTINTO
+                    if ("Tierra del Fuego, Antártida e Islas del Atlántico Sur".equals(nuevaProvincia)) {
+                        nuevaProvincia = "Tierra del Fuego";
+                    }//ESTO LO METI PORQUE NOSOTROS LA GUARDAMOS CON NOMBRE DISTINTO
 
                     input.setProvincia(nuevaProvincia);
                     input.setMunicipio(nuevoMunicipio);

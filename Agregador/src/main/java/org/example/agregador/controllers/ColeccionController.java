@@ -58,6 +58,7 @@ public class ColeccionController {
         return ResponseEntity.noContent().build();
     }
 
+    /*
     @GetMapping
     @Tag(name = "public")
     @Operation(summary = "Obtener todas las colecciones disponibles")
@@ -75,7 +76,7 @@ public class ColeccionController {
     public ColeccionOutputDTO getColeccionById(@PathVariable UUID coleccionId) {
         return coleccionService.findById(coleccionId);
     }
-
+     */
 
     @PostMapping("/{coleccionId}/{hechoId}")
     @Tag(name = "public")
@@ -106,6 +107,7 @@ public class ColeccionController {
     }
 
 
+    /*
     @GetMapping("/{coleccionId}/filtrada")
     @Tag(name = "public")
     @Operation(summary = "Navega una colección, aplicando opcionalmente filtros sobre una base curada o irrestricta.")
@@ -160,14 +162,19 @@ public class ColeccionController {
         return PageResponseDTO.fromPage(hechos);
     }
 
+     */
+
     @PutMapping("/{coleccionId}/algoritmo")
     public ColeccionOutputDTO configurarAlgoritmoConsenso(@PathVariable UUID coleccionId, @RequestParam AlgoritmoDeConsenso algoritmo){
         return coleccionService.configurarAlgoritmoConsenso(coleccionId,algoritmo);
     }
 
+    /*
     @GetMapping("/destacadas")
     public List<ColeccionOutputDTO> getDestacadas(){
 
         return coleccionService.getDestacadas();
     }
+
+     */
 }
