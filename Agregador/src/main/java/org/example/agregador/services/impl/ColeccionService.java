@@ -354,7 +354,7 @@ public class ColeccionService implements IColeccionService {
         int toIndex = Math.min(fromIndex + size, totalElements);
         List<Hecho> hechosPaginados = hechosFiltrados.subList(fromIndex, toIndex);
         List<HechoOutputDTO> contenido = hechosPaginados.stream()
-                .map(hecho -> modelMapper.map(hecho, HechoOutputDTO.class))
+                .map(HechoOutputDTO::fromEntity)
                 .collect(Collectors.toList());
 
         return new PageImpl<>(contenido, pageable, totalElements);

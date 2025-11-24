@@ -3,8 +3,17 @@ type ColeccionOutputDTO {
     tituloColeccion: String
     descripcionColeccion: String
     algoritmoDeConsenso: String
-    hechos(page: Int = 0, size: Int = 10): [HechoOutputDTO]
+    hechos(page: Int = 0, size: Int = 10): PaginaDeHechos
     filtros: [FiltroRequestDTO]
+}
+
+type PaginaDeHechos {
+    content: [HechoOutputDTO]
+    totalPages: Int
+    totalElements: Int
+    size: Int
+    number: Int
+    last: Boolean
 }
 
 type HechoOutputDTO {
@@ -35,15 +44,6 @@ type CategoriaOutputDTO {
 type FiltroRequestDTO {
     tipo: String
     valor: String
-}
-
-type PaginaDeHechos {
-    content: [HechoOutputDTO]
-    totalPages: Int
-    totalElements: Int
-    size: Int
-    number: Int
-    last: Boolean
 }
 
 type Query {

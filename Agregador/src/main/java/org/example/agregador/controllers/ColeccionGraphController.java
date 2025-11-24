@@ -118,6 +118,6 @@ public class ColeccionGraphController {
 
         Page<Hecho> paginaDeHechos = hechoRepository.findByColeccionId(coleccionId, pageable);
 
-        return paginaDeHechos.stream().map(h -> modelMapper.map(h, HechoOutputDTO.class)).toList();
+        return paginaDeHechos.stream().map(HechoOutputDTO::fromEntity).toList();
     }
 }

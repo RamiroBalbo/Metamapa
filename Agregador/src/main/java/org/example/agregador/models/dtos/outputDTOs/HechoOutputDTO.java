@@ -37,25 +37,44 @@ public class HechoOutputDTO {
 
         HechoOutputDTO dto = new HechoOutputDTO();
         dto.setId(e.getId());
-
-        // Mapear strings simples
         dto.setTitulo(e.getTitulo());
         dto.setDescripcion(e.getDescripcion());
-        dto.setProvincia(e.getUbicacion().getProvincia().getNombre());
-        dto.setMunicipio(e.getUbicacion().getMunicipio().getNombre());
-        dto.setCiudad(e.getUbicacion().getCiudad().getNombre());
-        dto.setCalle(e.getUbicacion().getCalle());
-        dto.setAltura(e.getUbicacion().getAltura());
+
+        if (e.getUbicacion() != null) {
+
+            if (e.getUbicacion().getProvincia() != null) {
+                dto.setProvincia(e.getUbicacion().getProvincia().getNombre());
+            }
+
+            if (e.getUbicacion().getMunicipio() != null) {
+                dto.setMunicipio(e.getUbicacion().getMunicipio().getNombre());
+            }
+
+            if (e.getUbicacion().getCiudad() != null) {
+                dto.setCiudad(e.getUbicacion().getCiudad().getNombre());
+            }
+
+            if (e.getUbicacion().getCalle() != null) {
+                dto.setCalle(e.getUbicacion().getCalle());
+            }
+
+            if (e.getUbicacion().getAltura() != null) {
+                dto.setAltura(e.getUbicacion().getAltura());
+            }
+
+            dto.setLat(e.getUbicacion().getLatitud());
+            dto.setLon(e.getUbicacion().getLongitud());
+        }
+
         dto.setOrigen(e.getOrigen());
-        dto.setFilePath(e.getMultimediaPaths()); // si existe
+        dto.setFilePath(e.getMultimediaPaths());
 
-        dto.setLat(e.getUbicacion().getLatitud());
-        dto.setLon(e.getUbicacion().getLongitud());
-
-        CategoriaOutputDTO categoriaOutputDTO = new CategoriaOutputDTO();
-        categoriaOutputDTO.setId(e.getCategoria().getId());
-        categoriaOutputDTO.setNombre(e.getCategoria().getNombre());
-        dto.setCategoria(categoriaOutputDTO);
+        if (e.getCategoria() != null) {
+            CategoriaOutputDTO categoriaOutputDTO = new CategoriaOutputDTO();
+            categoriaOutputDTO.setId(e.getCategoria().getId());
+            categoriaOutputDTO.setNombre(e.getCategoria().getNombre());
+            dto.setCategoria(categoriaOutputDTO);
+        }
 
         dto.setFechaDelAcontecimiento(e.getFechaDelAcontecimiento());
         dto.setFechaDeCarga(e.getFechaDeCarga());
