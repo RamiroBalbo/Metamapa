@@ -1,3 +1,12 @@
+type PaginaDeColecciones {
+    content: [ColeccionOutputDTO]
+    totalPages: Int
+    totalElements: Int
+    size: Int
+    number: Int
+    last: Boolean
+}
+
 type ColeccionOutputDTO {
     idColeccion: ID!
     tituloColeccion: String
@@ -47,7 +56,10 @@ type FiltroRequestDTO {
 }
 
 type Query {
-    colecciones: [ColeccionOutputDTO]
+    colecciones(page: Int = 0,
+            size: Int = 10,
+            titulo: String # Agregamos esto para que el buscador funcione
+        ): PaginaDeColecciones
 
     coleccion(id: ID!): ColeccionOutputDTO
 

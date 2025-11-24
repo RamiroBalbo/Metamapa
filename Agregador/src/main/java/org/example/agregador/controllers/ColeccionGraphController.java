@@ -39,8 +39,12 @@ public class ColeccionGraphController {
     private ModelMapper modelMapper;
 
     @QueryMapping
-    public List<ColeccionOutputDTO> colecciones() {
-        return coleccionService.findAll(0, 100, null).getContent();
+    public Page<ColeccionOutputDTO> colecciones(
+            @Argument int page,
+            @Argument int size,
+            @Argument String titulo // Opcional
+    ) {
+        return coleccionService.findAll(page, size, titulo);
     }
 
     @QueryMapping

@@ -8,6 +8,48 @@ import java.util.UUID;
 @Component
 public class GraphQLQueryFactory {
 
+    public String buildColeccionQuery(UUID coleccionId){
+
+        return String.format("""
+            query {
+                coleccion(id: "%s") {
+                    idColeccion
+                    tituloColeccion
+                    descripcionColeccion
+                    algoritmoDeConsenso
+                    filtros {
+                        tipo
+                        valor
+                    }
+                    # No pedimos 'hechos' aquí para mantenerlo ligero.
+                    # El frontend los pide paginados después.
+                }
+            }
+        """, coleccionId);
+    }
+
+    public String buildColeccionesQuery(String titulo, int page, int size){
+        String tituloFiltro = (titulo != null) ? titulo : "";
+
+        return String.format("""
+            query {
+                colecciones(page: %d, size: %d, titulo: "%s") {
+                    content {
+                        idColeccion
+                        tituloColeccion
+                        descripcionColeccion
+                        algoritmoDeConsenso
+                    }
+                    totalPages
+                    totalElements
+                    size
+                    number
+                    last
+                }
+            }
+        """, page, size, tituloFiltro);
+    }
+
     public String buildColeccionFiltradaQuery(UUID coleccionId, ColeccionFiltradaRequest filtros) {
 
         String tipoConsenso = valorPorDefecto(filtros.getTipoDeNavegacion(), "Irrestricta");

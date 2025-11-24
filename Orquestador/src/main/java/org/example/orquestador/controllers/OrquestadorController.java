@@ -41,8 +41,9 @@ public class OrquestadorController {
 
     @GetMapping("/colecciones")
     public ResponseEntity<PageResponseDTO<ColeccionDTO>> obtenerColeccionesDisponibles(@RequestParam(defaultValue = "0") int page,
-                                                                                       @RequestParam(defaultValue = "10") int size){
-        PageResponseDTO<ColeccionDTO> resultado = orquestadorService.obtenerColeccionesDisponibles(page,size);
+                                                                                       @RequestParam(defaultValue = "10") int size,
+                                                                                       @RequestParam(required = false) String titulo){
+        PageResponseDTO<ColeccionDTO> resultado = orquestadorService.obtenerColeccionesDisponibles( titulo,page,size);
         return ResponseEntity.ok(resultado);
     }
 
@@ -72,7 +73,7 @@ public class OrquestadorController {
     @GetMapping("/colecciones/{coleccionId}/navegacion")
     public List<HechoDTO> modoNavegacion(@PathVariable UUID coleccionId,@RequestParam AlgoritmosConsenso algoritmosConsenso){ // deberia ser a partir de una coleccion y devuelve hechos
         return orquestadorService.modoNavegacion(coleccionId, algoritmosConsenso);
-    }
+    }//TODO: ESTE METODO CREO QUE NO SE USA MAS, LA LOGICA SE FUE PARA obtenerColeccionesFiltradas
 
 
     @GetMapping("/hechos/{hechoId}")

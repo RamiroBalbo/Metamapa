@@ -3,18 +3,23 @@ package org.example.orquestador.services.impl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import jakarta.persistence.EntityManagerFactory;
 import org.example.orquestador.exceptions.NotFoundException;
 import org.example.orquestador.models.dto.*;
 import org.example.orquestador.models.entities.Estado;
 import org.example.orquestador.models.entities.AlgoritmosConsenso;
 import org.example.orquestador.models.entities.Usuario.Usuario;
 import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
+import org.example.orquestador.models.graphql.GraphQLColeccionDTO;
 import org.example.orquestador.models.graphql.GraphQLColeccionFiltradaDTO;
+import org.example.orquestador.models.graphql.GraphQLColeccionesDTO;
 import org.example.orquestador.models.graphql.GraphQLQueryFactory;
 import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.IOrquestadorService;
 import org.example.orquestador.utils.MultipartFileResource;
+import org.springframework.beans.factory.FactoryBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -48,6 +53,9 @@ public class OrquestadorService implements IOrquestadorService {
     private ObjectMapper objectMapper;
     @Autowired
     private GraphQLQueryFactory queryFactory;
+    @Qualifier("entityManagerFactory")
+    @Autowired
+    private FactoryBean<EntityManagerFactory> factoryBean;
 
     public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, WebClient.Builder webClientMulti, UsuarioRepository usuarioRepository) {
         this.webClientAgr = webClientAgr.baseUrl("http://localhost:8080").build();
@@ -60,17 +68,24 @@ public class OrquestadorService implements IOrquestadorService {
     // TODO: Ver los block, por los temas de asincronismo. Ademas ver lo que dijo rama de los dto con mayus
 
     @Override
-    public PageResponseDTO<ColeccionDTO> obtenerColeccionesDisponibles(int page, int size) {
-        String uri = UriComponentsBuilder.fromPath("/colecciones")
-                .queryParam("page", page)
-                .queryParam("size", size)
-                .toUriString();
-        return webClientAgr.get()
-                .uri(uri)
+    public PageResponseDTO<ColeccionDTO> obtenerColeccionesDisponibles(String titulo, int page, int size) {
+
+        String query = queryFactory.buildColeccionesQuery(titulo, page, size);
+
+
+        GraphQLColeccionesDTO response = webClientAgr.post()
+                .uri("/graphql")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of("query", query))
                 .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<ColeccionDTO>>() {
-                })
+                .bodyToMono(GraphQLColeccionesDTO.class)
                 .block();
+
+        if (response != null && response.getData() != null && response.getData().getColecciones() != null) {
+            return response.getData().getColecciones();
+        }
+
+        return new PageResponseDTO<>();
     }
 
     @Override
@@ -106,9 +121,22 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public ColeccionDTO obtenerColeccion(UUID coleccionId){
-        return webClientAgr.get().uri(uriBuilder -> uriBuilder
-                .path("/colecciones/{coleccionId}")
-                .build(coleccionId)).retrieve().bodyToMono(ColeccionDTO.class).block();
+
+        String query = queryFactory.buildColeccionQuery(coleccionId);
+
+        GraphQLColeccionDTO response = webClientAgr.post()
+                .uri("/graphql")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of("query", query))
+                .retrieve()
+                .bodyToMono(GraphQLColeccionDTO.class)
+                .block();
+
+        if (response != null && response.getData() != null) {
+            return response.getData().getColeccion();
+        } else {
+            return null;
+        }
     }
 
 
