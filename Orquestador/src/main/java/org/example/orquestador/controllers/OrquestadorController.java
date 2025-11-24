@@ -26,12 +26,10 @@ import java.util.UUID;
 @RequestMapping("/api")
 public class OrquestadorController {
 
-    private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
+    private static final Logger logger = LoggerFactory.getLogger(OrquestadorController.class);
 
     @Autowired
     private final IOrquestadorService orquestadorService;
-
-    //TODO: Eze nombró la inyeccion del autenticador, ver si hace falta y para que ja
 
     public OrquestadorController(IOrquestadorService orquestadorService) {
         this.orquestadorService = orquestadorService;
@@ -130,6 +128,7 @@ public class OrquestadorController {
     @PostMapping("/hechos")
     public ResponseEntity<UUID> subirHecho(@RequestBody HechoDTO hechoDTO, Authentication auth){
         String username = auth.getName();
+        logger.info("Solicitud de subida de un hecho de usuario:{}",username);
         UUID hechoId = orquestadorService.subirHecho(username,hechoDTO);
         return new ResponseEntity<>(hechoId, HttpStatus.CREATED);
     }
@@ -140,6 +139,7 @@ public class OrquestadorController {
     @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','ADMINISTRADOR')")
     public HechoDTO editarHecho(@PathVariable UUID hechoId, @RequestBody HechoDTO hechoDTO, Authentication auth){
         String nombre = auth.getName();
+        logger.info("Solicitud de edicion de un hecho de usuario:{}",nombre);
         return orquestadorService.editarHecho(hechoId,hechoDTO, nombre);
     }
 
@@ -155,11 +155,14 @@ public class OrquestadorController {
     //------Acceso restringido a admin----
     @DeleteMapping("/hechos/{hechoId}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public void deleteHecho(@PathVariable UUID hechoId) {orquestadorService.eliminarHecho(hechoId);}
+    public void deleteHecho(@PathVariable UUID hechoId,Authentication auth) {
+        logger.info("Solicitud de eliminacion de un hecho de usuario:{}",auth.getName());
+        orquestadorService.eliminarHecho(hechoId);}
 
     @PostMapping("/colecciones")
     @PreAuthorize("hasRole('ADMINISTRADOR')") // capaz no hace falta el permiso
-    public ColeccionDTO subirColeccion(@RequestBody ColeccionDTO coleccionDTO){
+    public ColeccionDTO subirColeccion(@RequestBody ColeccionDTO coleccionDTO, Authentication auth){
+        logger.info("Solicitud de subida de una coleccion de usuario:{}",auth.getName());
         return orquestadorService.subirColeccion(coleccionDTO);
     }
 
@@ -167,6 +170,7 @@ public class OrquestadorController {
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ColeccionDTO editarColeccion(@PathVariable UUID coleccionId,@RequestBody ColeccionDTO coleccionDTO,Authentication auth){
         String nombre = auth.getName();
+        logger.info("Solicitud de edicion de una coleccion de usuario:{}",nombre);
         return orquestadorService.editarColeccion(coleccionId,coleccionDTO,nombre);
     } //TODO: Ver lo de persona id
 
@@ -176,7 +180,7 @@ public class OrquestadorController {
         try {
             orquestadorService.eliminarColeccion(coleccionId);
         } catch (Exception e) {
-            System.out.print("Error al eliminar coleccion de id: {coleccionId}");
+            logger.error("Error al eliminar coleccion de id: {}. Causa: {}", coleccionId, e.getMessage(),e);
             throw new RuntimeException("Error al eliminar la colección con ID " + coleccionId, e);
         }
     }

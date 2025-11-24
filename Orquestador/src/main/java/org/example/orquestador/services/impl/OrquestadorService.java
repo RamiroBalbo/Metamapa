@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.persistence.EntityManagerFactory;
+import org.example.orquestador.controllers.OrquestadorController;
 import org.example.orquestador.exceptions.NotFoundException;
 import org.example.orquestador.models.dto.*;
 import org.example.orquestador.models.entities.Estado;
@@ -14,6 +15,8 @@ import org.example.orquestador.models.graphql.*;
 import org.example.orquestador.models.repositories.UsuarioRepository;
 import org.example.orquestador.services.IOrquestadorService;
 import org.example.orquestador.utils.MultipartFileResource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.FactoryBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -53,6 +56,8 @@ public class OrquestadorService implements IOrquestadorService {
     @Qualifier("entityManagerFactory")
     @Autowired
     private FactoryBean<EntityManagerFactory> factoryBean;
+
+    private static final Logger logger = LoggerFactory.getLogger(OrquestadorService.class);
 
     public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, WebClient.Builder webClientMulti, UsuarioRepository usuarioRepository) {
         this.webClientAgr = webClientAgr.baseUrl("http://localhost:8080").build();
@@ -252,9 +257,10 @@ public class OrquestadorService implements IOrquestadorService {
                 orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
         UsuarioDTO userDto = UsuarioDTO.fromEntity(usuario);
         HechoDinamicaDTO hechoDin = hechoToHechoDin(hechoDTO, userDto);
-        System.out.println("Subiendo un hecho dinamico: " + hechoDin);
+        logger.debug("Subiendo un hecho dinamico: {}", hechoDin);
 
         try {
+            long startTime = System.currentTimeMillis(); // sE inicia medicion de tiempo para ver cuanto tarda en realizar la tarea
             UUID hechoId = webClientDin.post()
                     .uri(uriBuilder -> uriBuilder.path("/hechos/{contribuyenteId}").build(usuario.getUsuarioId()))
                     .contentType(MediaType.APPLICATION_JSON)
@@ -262,13 +268,16 @@ public class OrquestadorService implements IOrquestadorService {
                     .retrieve()
                     .bodyToMono(UUID.class)
                     .block();
-            System.out.print("Recibido id: " + hechoId);
+            long endTime= System.currentTimeMillis(); //finaliza
+            logger.info("Recibido id {} del servicio dinamico. Tiempo de respuesta: {} ms", hechoId, endTime-startTime);
             return hechoId;
 
         } catch (WebClientResponseException ex) {
             if (ex.getStatusCode().is4xxClientError()) {
+                logger.error("Error del modulo dinamico ({}): {}", ex.getStatusCode(), ex.getResponseBodyAsString(),ex);
                 throw new RuntimeException("Error del módulo dinámico (" + ex.getStatusCode() + "): " + ex.getResponseBodyAsString(), ex);
             }
+            logger.error("Error de comunicacion con modulo dinamico.", ex);
             throw new RuntimeException("Error en comunicación con módulo dinámico.", ex);
         }
     }
@@ -386,10 +395,11 @@ public class OrquestadorService implements IOrquestadorService {
             return obtenerColeccion(coleccionId);
 
         } catch (WebClientResponseException e) {
-            System.err.println("Error al editar coleccion en agregador: "
-                    + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            logger.error("Error al editar coleccion en agregador: {} - {}"
+                    ,e.getStatusCode(),e.getResponseBodyAsString());
             throw new RuntimeException("Error al editar la colección con ID " + coleccionId, e);
         } catch (Exception e) {
+            logger.error("Error inesperado al editar la coleccion con id {}: {}", coleccionId,e.getMessage());
             throw new RuntimeException("Error al editar la colección con ID " + coleccionId, e);
         }
     }
@@ -411,7 +421,7 @@ public class OrquestadorService implements IOrquestadorService {
                 .retrieve()
                 .onStatus(status -> status.isError(), clientResponse ->
                         clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
-                            System.err.println("Error 8080: " + clientResponse.statusCode() + " - Cuerpo: " + errorBody);
+                            logger.error("Error 800: {} - Cuerpo: {}", clientResponse.statusCode(), errorBody);
                             return Mono.error(new WebClientResponseException(
                                     "Fallo del servicio de solicitudes (8080)",
                                     clientResponse.statusCode().value(),
