@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ICategoriaService {
-    CategoriaOutputDTO create(String nombre);
+    Categoria create(String nombre);
     List<CategoriaOutputDTO> findAll();
     CategoriaOutputDTO findById(UUID id);
     void replaceCategoria(CategoriaInputDTO vieja, CategoriaInputDTO nueva);

@@ -1,0 +1,636 @@
+package org.example.orquestador.services.impl;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import jakarta.persistence.EntityManagerFactory;
+import org.example.orquestador.exceptions.NotFoundException;
+import org.example.orquestador.models.dto.*;
+import org.example.orquestador.models.entities.Estado;
+import org.example.orquestador.models.entities.AlgoritmosConsenso;
+import org.example.orquestador.models.entities.Usuario.Usuario;
+import org.example.orquestador.models.entities.consenso.AlgoritmoDeConsenso;
+import org.example.orquestador.models.graphql.*;
+import org.example.orquestador.models.repositories.UsuarioRepository;
+import org.example.orquestador.services.IOrquestadorService;
+import org.example.orquestador.utils.MultipartFileResource;
+import org.springframework.beans.factory.FactoryBean;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.BodyInserters;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.util.UriComponentsBuilder;
+import reactor.core.publisher.Mono;
+
+
+import java.io.IOException;
+import java.util.*;
+
+@Service
+public class OrquestadorService implements IOrquestadorService {
+
+    private final WebClient webClientAgr;
+    private final WebClient webClientDin;
+    private final WebClient webClientEst;
+    private final WebClient webClientMulti;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+    @Autowired
+    private ObjectMapper objectMapper;
+    @Autowired
+    private GraphQLQueryFactory queryFactory;
+    @Qualifier("entityManagerFactory")
+    @Autowired
+    private FactoryBean<EntityManagerFactory> factoryBean;
+
+    public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, WebClient.Builder webClientMulti, UsuarioRepository usuarioRepository) {
+        this.webClientAgr = webClientAgr.baseUrl("http://localhost:8080").build();
+        this.webClientDin = webClientDin.baseUrl("http://localhost:8083").build();
+        this.webClientEst = webClientEst.baseUrl("http://localhost:8081").build();
+        this.webClientMulti = webClientMulti.baseUrl("http://localhost:8087").build();
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    // TODO: Ver los block, por los temas de asincronismo. Ademas ver lo que dijo rama de los dto con mayus
+
+    @Override
+    public PageResponseDTO<ColeccionDTO> obtenerColeccionesDisponibles(String titulo, int page, int size) {
+
+        String query = queryFactory.buildColeccionesQuery(titulo, page, size);
+
+
+        GraphQLColeccionesDTO response = webClientAgr.post()
+                .uri("/graphql")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of("query", query))
+                .retrieve()
+                .bodyToMono(GraphQLColeccionesDTO.class)
+                .block();
+
+        if (response != null && response.getData() != null && response.getData().getColecciones() != null) {
+            return response.getData().getColecciones();
+        }
+
+        return new PageResponseDTO<>();
+    }
+
+    @Override
+    public List<CategoriaDTO> getAllCategorias(){
+        return webClientAgr.get().uri("/categorias").retrieve().bodyToFlux(CategoriaDTO.class).collectList().block();
+    }
+
+    @Override
+    public CategoriaDTO obtenerCategoria(UUID id){
+        return webClientAgr.get().uri(uriBuilder -> uriBuilder
+                .path("/categorias/{id}")
+                .build(id)).retrieve().bodyToMono(CategoriaDTO.class).block();
+    }
+
+    public List<String> obtenerProvincias() {
+        return List.of(Objects.requireNonNull(webClientAgr.get().uri("/ubicaciones/provincias")
+                .retrieve().bodyToMono(String[].class).block()));
+    }
+
+    public List<String> obtenerMunicipios(String provincia) {
+        return List.of(Objects.requireNonNull(webClientAgr.get().uri(uriBuilder -> uriBuilder
+                        .path("/ubicaciones/provincia/municipios")
+                        .queryParam("provincia", provincia).build())
+                .retrieve().bodyToMono(String[].class).block()));
+    }
+
+    public List<String> obtenerCiudades(String municipio) {
+        return List.of(Objects.requireNonNull(webClientAgr.get().uri(uriBuilder -> uriBuilder
+                        .path("/ubicaciones/municipio/ciudades")
+                        .queryParam("municipio", municipio).build())
+                .retrieve().bodyToMono(String[].class).block()));
+    }
+
+    @Override
+    public ColeccionDTO obtenerColeccion(UUID coleccionId){
+
+        try{
+            String query = queryFactory.buildColeccionQuery(coleccionId);
+
+            GraphQLColeccionDTO response = webClientAgr.post()
+                    .uri("/graphql")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(Map.of("query", query))
+                    .retrieve()
+                    .bodyToMono(GraphQLColeccionDTO.class)
+                    .block();
+
+            if (response != null && response.getData() != null) {
+                return response.getData().getColeccion();
+            } else {
+                return null;
+            }
+        }catch (Exception e){
+            System.err.println(e.getMessage());
+        }
+        return null;
+    }
+
+
+    public PageResponseDTO<HechoDTO> obtenerColeccionFiltrada(UUID coleccionId, ColeccionFiltradaRequest filtros) {
+
+        try {
+            String query = queryFactory.buildColeccionFiltradaQuery(coleccionId, filtros);
+
+            GraphQLColeccionFiltradaDTO response = webClientAgr.post()
+                    .uri("/graphql")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(Map.of("query", query))
+                    .retrieve()
+                    .bodyToMono(GraphQLColeccionFiltradaDTO.class)
+                    .block();
+
+            if (response != null && response.getErrors() != null && !response.getErrors().isEmpty()) {
+                System.err.println("ERROR DE GRAPHQL EN AGREGADOR:");
+                response.getErrors().forEach(e -> System.err.println(" - " + e.getMessage()));
+            }
+
+            if (response != null && response.getData() != null && response.getData().getHechosFiltrados() != null) {
+                return response.getData().getHechosFiltrados();
+            }
+
+        } catch (WebClientResponseException e) {
+            System.err.println("ERROR DE CONEXIÓN/HTTP: " + e.getResponseBodyAsString());
+        }
+
+        System.out.println("La respuesta de GraphQL vino vacía o nula.");
+        return new PageResponseDTO<>();
+    }
+
+    @Override
+    public List<HechoDTO> modoNavegacion(UUID coleccionId, AlgoritmosConsenso algoritmosConsenso) {
+        return webClientAgr.get().uri(uriBuilder -> uriBuilder.path("/colecciones/{coleccionId}/navegacion").
+                queryParam("navegacion", algoritmosConsenso).build(coleccionId)).retrieve().bodyToFlux(HechoDTO.class).collectList() // convierte Flux en Mono<List<ColeccionDTO>>
+                .block();
+    }
+
+    @Override
+    public HechoDTO obtenerHecho(UUID hechoId) {
+        return webClientAgr.get().uri(uriBuilder -> uriBuilder
+                .path("/hechos/{hechoId}")
+                .build(hechoId)).retrieve().bodyToMono(HechoDTO.class).block();
+    }
+
+    @Override
+    public PageResponseDTO<HechoMapaDTO> obtenerHechosMapa(int page, int size) {
+        String uri = UriComponentsBuilder.fromPath("/hechos/hechosMapa")
+                .queryParam("page", page)
+                .queryParam("size", size)
+                .toUriString();
+
+        return webClientAgr.get()
+                .uri(uri)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoMapaDTO>>() {
+                })
+                .block();
+    }
+
+    @Override
+    public List<ColeccionDTO> getColeccionesDestacadas() {
+
+        String query = queryFactory.buildDestacadasQuery(0, 6);
+
+        try {
+            GraphQLDestacadasDTO response = webClientAgr.post()
+                    .uri("/graphql")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(Map.of("query", query))
+                    .retrieve()
+                    .bodyToMono(GraphQLDestacadasDTO.class)
+                    .block();
+
+            if (response != null && response.getData() != null && response.getData().getColeccionesDestacadas() != null) {
+
+
+                return response.getData().getColeccionesDestacadas().stream()
+                        .map(item -> {
+                            ColeccionDTO dto = new ColeccionDTO();
+                            dto.setIdColeccion(item.getIdColeccion());
+                            dto.setTituloColeccion(item.getTituloColeccion());
+                            dto.setDescripcionColeccion(item.getDescripcionColeccion());
+                            dto.setAlgoritmoDeConsenso(
+                                    item.getAlgoritmoDeConsenso() != null ? AlgoritmosConsenso.valueOf(item.getAlgoritmoDeConsenso()) : null
+                            );
+
+                            if (item.getHechos() != null && item.getHechos().getContent() != null) {
+                                dto.setHechos(item.getHechos().getContent());
+                            } else {
+                                dto.setHechos(Collections.emptyList());
+                            }
+
+                            return dto;
+                        })
+                        .toList();
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error al obtener destacadas GraphQL: " + e.getMessage());
+        }
+
+        return Collections.emptyList();
+    }
+
+    @Override
+    public UUID subirHecho(String username,HechoDTO hechoDTO){
+        Usuario usuario = usuarioRepository.findByUsername(username).
+                orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
+        UsuarioDTO userDto = UsuarioDTO.fromEntity(usuario);
+        HechoDinamicaDTO hechoDin = hechoToHechoDin(hechoDTO, userDto);
+        System.out.println("Subiendo un hecho dinamico: " + hechoDin);
+
+        try {
+            UUID hechoId = webClientDin.post()
+                    .uri(uriBuilder -> uriBuilder.path("/hechos/{contribuyenteId}").build(usuario.getUsuarioId()))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(hechoDin)
+                    .retrieve()
+                    .bodyToMono(UUID.class)
+                    .block();
+            System.out.print("Recibido id: " + hechoId);
+            return hechoId;
+
+        } catch (WebClientResponseException ex) {
+            if (ex.getStatusCode().is4xxClientError()) {
+                throw new RuntimeException("Error del módulo dinámico (" + ex.getStatusCode() + "): " + ex.getResponseBodyAsString(), ex);
+            }
+            throw new RuntimeException("Error en comunicación con módulo dinámico.", ex);
+        }
+    }
+
+    private UbicacionDinamicaDTO hechoToUbiDin (HechoDTO hechoDTO){
+        UbicacionDinamicaDTO ubi = new UbicacionDinamicaDTO();
+        ubi.setAltura(hechoDTO.getAltura());
+        ubi.setCiudad(hechoDTO.getCiudad());
+        ubi.setCalle(hechoDTO.getCalle());
+        ubi.setProvincia(hechoDTO.getProvincia());
+        ubi.setMunicipio(hechoDTO.getMunicipio());
+
+        return ubi;
+    }
+
+    private HechoDinamicaDTO hechoToHechoDin (HechoDTO hechoDTO, UsuarioDTO userDTO){
+        HechoDinamicaDTO hecho = new HechoDinamicaDTO();
+        hecho.setTitulo(hechoDTO.getTitulo());
+        hecho.setDescripcion(hechoDTO.getDescripcion());
+        hecho.setFechaDelAcontecimiento(hechoDTO.getFechaDelAcontecimiento());
+        hecho.setMultimediaPaths(hechoDTO.getMultimedia());
+        hecho.setUbicacion(hechoToUbiDin(hechoDTO));
+        hecho.setContribuyente(userDTO);
+        hecho.setCategoria(hechoDTO.getCategoria().getNombre());
+
+        return hecho;
+    }
+
+    @Override
+    public HechoDTO editarHecho(UUID hechoId, HechoDTO hechoDTO, String nombre){
+        Usuario user = usuarioRepository.findByUsername(nombre).orElseThrow();
+        UUID userId = user.getUsuarioId();
+        return webClientAgr.put().uri(uriBuilder -> uriBuilder.
+                path("/hechos/{id}")
+                .queryParam("userId", userId)
+                .build(hechoId))
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
+    }
+
+    @Override
+    public void eliminarHecho(UUID hechoId){
+        webClientAgr.delete().uri(uriBuilder -> uriBuilder
+                .path("/hechos/{hechoId}")
+                .build(hechoId)).retrieve().bodyToMono(Void.class).block();
+    }
+
+    @Override
+    public PageResponseDTO<HechoDTO> getMisHechos(String nombre, int page, int size) {
+        Usuario user = usuarioRepository.findByUsername(nombre)
+                .orElseThrow();
+        UUID contribuyenteId = user.getUsuarioId();
+
+        String uri = UriComponentsBuilder.fromPath("/hechos/historial/{contribuyenteId}")
+                .queryParam("page", page)
+                .queryParam("size", size)
+                .buildAndExpand(contribuyenteId)
+                .toUriString();
+
+        return webClientAgr.get()
+                .uri(uri)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoDTO>>() {})
+                .block();
+    }
+
+    @Override
+    public ColeccionDTO subirColeccion(ColeccionDTO coleccion) {
+
+        // Parseo filtrosJson -> lista (por si viene del form)
+        List<FiltroRequestDTO> filtros = parseFiltrosJson(coleccion.getFiltrosJson());
+        coleccion.setFiltrosDePertenencia(filtros);
+
+        // Armo el body que el Agregador entiende
+        ColeccionInputDTO body = mapToInput(coleccion);
+
+        try {
+            return webClientAgr.post()
+                    .uri("/colecciones")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(body)
+                    .retrieve()
+                    .bodyToMono(ColeccionDTO.class) // lo que devuelva el agregador
+                    .block();
+        } catch (WebClientResponseException e) {
+            System.err.println("Error al crear coleccion en agregador: "
+                    + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw new RuntimeException("Error al crear la colección", e);
+        }
+    }
+
+
+    @Override
+    public ColeccionDTO editarColeccion(UUID coleccionId, ColeccionDTO coleccionDTO, String nombre) {
+        Usuario usuario = usuarioRepository.findByUsername(nombre).orElseThrow();
+
+        // Parseo filtros del form si hace falta
+        List<FiltroRequestDTO> filtros = parseFiltrosJson(coleccionDTO.getFiltrosJson());
+        coleccionDTO.setFiltrosDePertenencia(filtros);
+
+        // Body que el agregador entiende
+        ColeccionInputDTO body = mapToInput(coleccionDTO);
+
+        try {
+            // Llamada al AGREGADOR (8080) → webClientAgr
+            webClientAgr.put()
+                    .uri("/colecciones/{id}", coleccionId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(body)
+                    .retrieve()
+                    .toBodilessEntity()   // el agregador devuelve 204 No Content
+                    .block();
+
+            // Después de actualizar, leo la colección ya persistida
+            return obtenerColeccion(coleccionId);
+
+        } catch (WebClientResponseException e) {
+            System.err.println("Error al editar coleccion en agregador: "
+                    + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw new RuntimeException("Error al editar la colección con ID " + coleccionId, e);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al editar la colección con ID " + coleccionId, e);
+        }
+    }
+
+
+
+
+    @Override
+    public void solicitarEliminacion(SolicitudDTO solicitud) {
+        SolicitudInputDTO newSoli = new SolicitudInputDTO();
+        newSoli.setDescripcion(solicitud.getDescripcion());
+        newSoli.setHechoId(solicitud.getHechoId());
+        newSoli.setContribuyenteId(solicitud.getContribuyenteId());
+        newSoli.setContribuyenteUsuario(solicitud.getContribuyenteUsuario());
+
+        webClientAgr.post().uri("/solicitudes/nueva")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(newSoli)
+                .retrieve()
+                .onStatus(status -> status.isError(), clientResponse ->
+                        clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                            System.err.println("Error 8080: " + clientResponse.statusCode() + " - Cuerpo: " + errorBody);
+                            return Mono.error(new WebClientResponseException(
+                                    "Fallo del servicio de solicitudes (8080)",
+                                    clientResponse.statusCode().value(),
+                                    clientResponse.statusCode().toString(),
+                                    clientResponse.headers().asHttpHeaders(),
+                                    errorBody.getBytes(),
+                                    null));
+                        }))
+                .bodyToMono(Void.class)
+                .block();
+        }
+
+    @Override
+    public void eliminarColeccion(UUID coleccionId) {
+        webClientAgr.delete()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/colecciones/{coleccionId}")
+                        .build(coleccionId))
+                .retrieve()
+                .onStatus(status -> status.is4xxClientError(), clientResponse -> {
+                    if (clientResponse.statusCode().value() == 404) {
+                        return Mono.error(new NotFoundException(coleccionId.toString(), "Colección no encontrada en el Agregador."));
+                    }
+                    return clientResponse.bodyToMono(String.class)
+                            .flatMap(errorBody -> {
+                                // Si el error del body es el confuso, se lanza uno mejor
+                                if (errorBody != null && errorBody.contains("El nombre de la colección es obligatorio")) {
+                                    return Mono.error(new RuntimeException("Fallo en la eliminación. El Agregador devolvió un error de validación inesperado."));
+                                }
+                                return Mono.error(new RuntimeException("Error en la eliminación del Agregador: " + errorBody));
+                            });
+                })
+                .onStatus(HttpStatusCode::is5xxServerError, clientResponse -> {
+                    return Mono.error(new RuntimeException("Error interno del servidor del Agregador."));
+                })
+                .bodyToMono(Void.class)
+                .block();
+    }
+
+    @Override
+    public void realizarCambioSobreEstado(UUID solicitudId, Estado estado){
+        webClientAgr.put().uri( uriBuilder -> uriBuilder
+                        .path("/solicitudes/{solicitudId}")
+                        .build(solicitudId)).contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(estado).retrieve().bodyToMono(Void.class).block();
+    }
+    @Override
+    public void importarFuente(ArchivoDTO dto) throws IOException {
+        byte[] bytes = Base64.getDecoder().decode(dto.getContenido());
+
+        MultipartFile archivo = new MockMultipartFile(
+                dto.getNombreArchivo(),
+                dto.getNombreArchivo(),
+                null,
+                bytes) {
+        };
+
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("archivo", new MultipartFileResource(archivo));
+        body.add("formato", dto.getFormato().name());
+
+        webClientEst.put()
+                .uri("/fuenteEstatica")
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(BodyInserters.fromMultipartData(body))
+                .retrieve()
+                .toBodilessEntity()
+                .block();
+    }
+
+    @Override
+    public ColeccionDTO configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo) {
+        return webClientAgr.put()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/colecciones/{id}/algoritmo")
+                        .queryParam("tipoAlgoritmo", algoritmo.name())
+                        .build(coleccionId))
+                .retrieve()
+                .bodyToMono(ColeccionDTO.class)
+                .block();
+    }
+
+    @Override
+    public List<SolicitudDTO> obtenerSolicitudesPendientes(Estado estado){
+        if(estado==Estado.Todos){
+            return webClientAgr.get().uri("/solicitudes").retrieve().bodyToFlux(SolicitudDTO.class).collectList().block();
+        }
+
+        return webClientAgr.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/solicitudes/porEstado")
+                        .queryParam("estado", estado.name())
+                        .build())
+                .retrieve()
+                .bodyToFlux(SolicitudDTO.class)
+                .collectList()
+                .block();
+
+    }
+
+    @Override
+    public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
+        webClientAgr.put().uri("/hechos/realizarCambio").contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(dto).retrieve().bodyToMono(Void.class).block();
+    }
+
+    @Override
+    public PageResponseDTO<HechoDTO> obtenerHechosPaginados(int page,int size){
+        return webClientAgr.get().uri("/hechos/paginados?page=" +page+"&size="+size).retrieve().
+                bodyToMono(new ParameterizedTypeReference<PageResponseDTO<HechoDTO>>() {}).block();
+    }
+
+    @Override
+    public List<HechoDTO> obtenerHechosContribuyentes(){
+        return webClientDin.get().uri("/hechos").retrieve().bodyToFlux(HechoDTO.class).collectList().block();
+    }
+
+    @Override
+    public UsuarioDTO findByIdUsuario(UUID id){
+        Usuario usuario = usuarioRepository.findById(id).orElseThrow();
+        return UsuarioDTO.fromEntity(usuario);
+    }
+
+
+    private ColeccionInputDTO mapToInput(ColeccionDTO dto) {
+        ColeccionInputDTO input = new ColeccionInputDTO();
+
+        input.setTituloColeccion(dto.getTituloColeccion());
+        input.setDescripcionColeccion(dto.getDescripcionColeccion());
+
+        // Enum -> String para el agregador
+        input.setAlgoritmoDeConsenso(
+                dto.getAlgoritmoDeConsenso() != null
+                        ? dto.getAlgoritmoDeConsenso().name()  // Ej: "SIN_ALGORITMO"
+                        : null
+        );
+
+        // Si querés mandar hechos (si no, dejalo en null)
+        input.setHechos(dto.getHechos());
+
+        // --- Filtros ---
+        List<FiltroRequestDTO> filtros = dto.getFiltrosDePertenencia();
+
+        // Si no está seteado pero viene filtrosJson desde el form, lo parseo
+        if ((filtros == null || filtros.isEmpty())
+                && dto.getFiltrosJson() != null
+                && !dto.getFiltrosJson().isBlank()) {
+
+            filtros = parseFiltrosJson(dto.getFiltrosJson());
+            dto.setFiltrosDePertenencia(filtros);
+        }
+
+        input.setFiltros(filtros);
+
+        return input;
+    }
+
+    @Override
+    public List<String> subirArchivosMultimedia(List<MultipartFile> files) {
+        System.out.println("Subiendo archivos multimedia..." + files.size() + " archivos ej: " + files.get(0).getName() + " - " + files.get(0).getContentType() + " - " + files.get(0).getSize() + " bytes");
+        // 1. Filtrar archivos no nulos o vacíos
+        List<MultipartFile> validFiles = files.stream()
+                .filter(file -> file != null && !file.isEmpty())
+                .toList();
+
+        if (validFiles.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // 2. Construir el body multipart/form-data
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        try {
+            for (MultipartFile file : validFiles) {
+                // IMPORTANTE: Asegúrate de que el nombre aquí "file" coincide con el
+                // @RequestParam("file") del servicio de multimedia real.
+                body.add("file", new MultipartFileResource(file));
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Error al leer archivos multimedia", e);
+        }
+
+        System.out.println("Subiendo archivos multimedia a multimedia proxy...");
+        return webClientMulti.post()
+                .uri("/multimedia")
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(BodyInserters.fromMultipartData(body))
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<List<String>>() {})
+                .block();
+    }
+
+    private List<FiltroRequestDTO> parseFiltrosJson(String filtrosJson) {
+        if (filtrosJson == null || filtrosJson.isBlank()) {
+            return Collections.emptyList();
+        }
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.registerModule(new JavaTimeModule());
+            return mapper.readValue(
+                    filtrosJson,
+                    new TypeReference<List<FiltroRequestDTO>>() {}
+            );
+        } catch (Exception e) {
+            throw new RuntimeException("Error al parsear filtrosJson de la colección", e);
+        }
+    }
+
+    private String serializarFiltros(List<FiltroRequestDTO> filtros) {
+        if (filtros == null || filtros.isEmpty()) {
+            return null;
+        }
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.registerModule(new JavaTimeModule());
+            return mapper.writeValueAsString(filtros);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al serializar filtrosDePertenencia a filtrosJson", e);
+        }
+    }
+
+}
+

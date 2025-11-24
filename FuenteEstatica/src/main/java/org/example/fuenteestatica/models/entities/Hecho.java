@@ -22,27 +22,30 @@ public class Hecho {
     private UUID id;
 
     @CsvBindByName(column = "Título")
-    @Column(name="Titulo")
+    @Column(name="Titulo", nullable = false)
     private String Titulo;
 
     @CsvBindByName(column = "Descripción")
-    @Column(name="Descripcion")
+    @Column(name="Descripcion", length=500, nullable = false)
     private String Descripcion;
 
     @CsvBindByName(column = "Categoría")
-    @Column(name="Categoria")
+    @Column(name="Categoria", nullable = false)
     private String Categoria;
 
     @CsvBindByName(column = "Latitud")
-    @Column(name="Latitud")
+    @Column(name="Latitud", nullable = false)
     private float Latitud;
 
     @CsvBindByName(column = "Longitud")
-    @Column(name="Longitud")
+    @Column(name="Longitud", nullable = false)
     private float Longitud;
 
     @CsvBindByName(column = "Fechadelhecho")
-    @Column(name="Fecha_hecho")
+    @Column(name="Fecha_hecho", nullable = false)
     private String Fechadelhecho;
+
+    @Column(name = "hecho_consultado", nullable = false)
+    private Boolean consultado;
 
 }

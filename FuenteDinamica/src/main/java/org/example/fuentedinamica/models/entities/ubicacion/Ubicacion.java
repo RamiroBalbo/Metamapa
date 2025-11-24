@@ -16,19 +16,19 @@ import java.util.UUID;
 @NoArgsConstructor
 public class Ubicacion {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @Column(name = "Latitud", nullable = true)
+    @Column(name = "latitud", nullable = true)
     private Double latitud;
 
-    @Column(name = "Longitud", nullable = true)
+    @Column(name = "longitud", nullable = true)
     private Double longitud;
 
-    @Column(name = "Calle", nullable = true)
+    @Column(name = "calle", nullable = true)
     private String calle;
 
-    @Column(name = "Altura", nullable = true)
+    @Column(name = "altura", nullable = true)
     private Integer altura;
 
     @ManyToOne(fetch = FetchType.EAGER)

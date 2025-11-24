@@ -4,14 +4,14 @@ import lombok.Data;
 import lombok.Setter;
 import org.example.agregador.models.entities.Estado;
 
-import java.time.ZonedDateTime; import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 @Data
 @Setter
 public class SolicitudOutputDTO {
     private UUID solicitudId;
-    private HechoOutputDTO hecho;
+    private UUID hechoId;
     private String descripcion;
     private Estado estado;
     private ContribuyenteOutputDTO contribuyente;

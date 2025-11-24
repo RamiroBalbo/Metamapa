@@ -27,4 +27,19 @@ public class UbicacionController {
         List<UbicacionFijaOutputDTO> ubicaciones = ubicacionService.findAllUbicacionesFijas();
         return ResponseEntity.ok().body(ubicaciones);
     }
+
+    @GetMapping("/provincias")
+    public List<String> getProvincias() {
+        return ubicacionService.getProvincias();
+    }
+
+    @GetMapping("/provincia/municipios")
+    public List<String> getMunicipios(@RequestParam String provincia) {
+        return ubicacionService.getMunicipiosByProvincia(provincia);
+    }
+
+    @GetMapping("/municipio/ciudades")
+    public List<String> getCiudades(@RequestParam String municipio) {
+        return ubicacionService.getCiudadesByMunicipio(municipio);
+    }
 }

@@ -36,12 +36,13 @@ public class Coleccion {
     private IAlgoritmoConsenso unAlgoritmo;
 
     @ManyToMany
-    @JoinTable(name = "hechos", joinColumns = @JoinColumn(name = "coleccion_id"),
+    @JoinTable(name = "coleccion_hechos", joinColumns = @JoinColumn(name = "coleccion_id"),
             inverseJoinColumns = @JoinColumn(name = "hecho_id"))
     private List<Hecho> hechos = new ArrayList<>();
 
-    @ElementCollection
-    @CollectionTable(name = "Filtros", joinColumns = @JoinColumn(name = "coleccion_id"))
+
+    @JoinColumn(name = "coleccion_id")
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Filtro> criteriosDePertenencia = new ArrayList<>();
 
     public Coleccion(String titulo, String descripcion) {

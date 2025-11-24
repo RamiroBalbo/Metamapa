@@ -17,7 +17,7 @@ import java.util.UUID;
 public class Municipio {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
     @Column(name = "Nombre", nullable = false)
