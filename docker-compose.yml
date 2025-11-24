@@ -31,7 +31,7 @@ services:
     image: ghcr.io/tuuser/multimediaproxy:latest
     restart: unless-stopped
     ports:
-      - "8082:8087"
+      - "8087:8087"
 
   estadistica:
     image: ghcr.io/tuuser/estadistica:latest
