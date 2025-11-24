@@ -310,18 +310,21 @@ public class OrquestadorService implements IOrquestadorService {
     public HechoDTO editarHecho(UUID hechoId, HechoDTO hechoDTO, String nombre){
         Usuario user = usuarioRepository.findByUsername(nombre).orElseThrow();
         UUID userId = user.getUsuarioId();
+        long startTime = System.currentTimeMillis();
+        logger.info("Solicitud de edicion de hecho, id: {}, Usuario id: {}", hechoId, userId);
         try {
-            logger.info("Solicitud de edicion de hecho, id: {}, Usuario id: {}", hechoId, userId);
             HechoDTO resultado = webClientAgr.put().uri(uriBuilder -> uriBuilder.
                             path("/hechos/{id}")
                             .queryParam("userId", userId)
                             .build(hechoId))
                     .contentType(MediaType.APPLICATION_JSON)
                     .bodyValue(hechoDTO).retrieve().bodyToMono(HechoDTO.class).block();
-            logger.info("Hecho id: {} editado correctamente", hechoId);
+            long endTime = System.currentTimeMillis()-startTime;
+            logger.info("Hecho id: {} editado correctamente. Tiempo: {}", hechoId, endTime);
             return resultado;
         }catch(WebClientResponseException e){
-            logger.error("Error al editar hecho ID: {}. Status: {} - Body: {}",hechoId,e.getStatusCode(),e.getResponseBodyAsString());
+            logger.error("Error al editar hecho ID: {}. Status: {} - Body: {}",hechoId,e.getStatusCode(),
+                    e.getResponseBodyAsString());
             throw new RuntimeException("Error al editar el hecho en el agregador", e);
         }catch(Exception e){
             logger.error("Error inesperado al editar Hecho ID: {}", hechoId,e);
@@ -332,11 +335,13 @@ public class OrquestadorService implements IOrquestadorService {
     @Override
     public void eliminarHecho(UUID hechoId){
         logger.info("Solicitud de eliminacion de Hecho ID: {}", hechoId);
+        long startTime = System.currentTimeMillis();
         try {
             webClientAgr.delete().uri(uriBuilder -> uriBuilder
                     .path("/hechos/{hechoId}")
                     .build(hechoId)).retrieve().bodyToMono(Void.class).block();
-            logger.info("Hecho ID: {} eliminado correctamente", hechoId);
+            long endTime = System.currentTimeMillis()-startTime;
+            logger.info("Hecho ID: {} eliminado correctamente. Tiempo: {}", hechoId, endTime);
         }catch(WebClientResponseException e){
             logger.error("Error al eliminar Hecho ID: {}. Status: {} - Body: {}", hechoId,e.getStatusCode(),e.getResponseBodyAsString());
             throw new RuntimeException("Error al eliminar el Hecho",e);
@@ -372,7 +377,7 @@ public class OrquestadorService implements IOrquestadorService {
 
         // Armo el body que el Agregador entiende
         ColeccionInputDTO body = mapToInput(coleccion);
-
+        long startTime = System.currentTimeMillis();
         try {
             ColeccionDTO resultado = webClientAgr.post()
                     .uri("/colecciones")
@@ -381,7 +386,8 @@ public class OrquestadorService implements IOrquestadorService {
                     .retrieve()
                     .bodyToMono(ColeccionDTO.class) // lo que devuelva el agregador
                     .block();
-            logger.info("Coleccion creada exitosamente. Id: {}", resultado.getIdColeccion());
+            long endTime = System.currentTimeMillis() -startTime;
+            logger.info("Coleccion creada exitosamente. Id: {}. Tiempo: {}", resultado.getIdColeccion(), endTime);
             return resultado;
         } catch (WebClientResponseException e) {
             logger.error("Error al crear coleccion en agregador: Status: {} - Body: {} ",e.getStatusCode(),e.getResponseBodyAsString());
@@ -402,6 +408,8 @@ public class OrquestadorService implements IOrquestadorService {
         // Body que el agregador entiende
         ColeccionInputDTO body = mapToInput(coleccionDTO);
 
+        long startTime = System.currentTimeMillis();
+
         try {
             // Llamada al AGREGADOR (8080) → webClientAgr
             webClientAgr.put()
@@ -411,7 +419,8 @@ public class OrquestadorService implements IOrquestadorService {
                     .retrieve()
                     .toBodilessEntity()   // el agregador devuelve 204 No Content
                     .block();
-            logger.info("Coleccion ID: {} actualizada correctamente", coleccionId);
+            long endTime = System.currentTimeMillis() -startTime;
+            logger.info("Coleccion ID: {} actualizada correctamente. Tiempo: {}", coleccionId, endTime);
             // Después de actualizar, leo la colección ya persistida
             return obtenerColeccion(coleccionId);
 
