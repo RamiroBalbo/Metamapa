@@ -234,7 +234,6 @@ public class OrquestadorController {
      * @return Lista de URLs/Paths de los archivos subidos.
      */
     @PostMapping(value = "/multimediaProxy", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('CONTRIBUYENTE_REGISTRADO','CONTRIBUYENTE_ANONIMO','ADMINISTRADOR')")
     public ResponseEntity<List<String>> uploadFileProxy(@RequestParam("file") List<MultipartFile> files) {
 
         List<String> result = orquestadorService.subirArchivosMultimedia(files);
