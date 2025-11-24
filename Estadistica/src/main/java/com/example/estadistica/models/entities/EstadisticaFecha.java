@@ -9,7 +9,12 @@ import java.time.ZonedDateTime;
 @Setter
 @Getter
 @Entity
-public class EstadisticaFecha extends Estadistica {
+@Table(name = "EstadisticasFecha")
+public class EstadisticaFecha extends Estadistica{
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @Column(name = "Fecha")
     private ZonedDateTime valor;

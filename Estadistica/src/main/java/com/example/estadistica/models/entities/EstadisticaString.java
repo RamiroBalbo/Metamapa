@@ -7,7 +7,12 @@ import lombok.Setter;
 @Setter
 @Getter
 @Entity
-public class EstadisticaString extends Estadistica {
+@Table(name = "EstadisticasString")
+public class EstadisticaString {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @Column(name = "String")
     private String valor;

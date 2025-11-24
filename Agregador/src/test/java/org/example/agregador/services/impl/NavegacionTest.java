@@ -109,7 +109,7 @@ public class NavegacionTest {
         );
     }
 
-    /*@Test
+    @Test
     @DisplayName("La navegacion filtrada con categoria ") 
     void testNavegacionFiltradaConCategoria() throws Exception {
         Categoria catAgua = new Categoria("agua");
@@ -127,7 +127,7 @@ public class NavegacionTest {
         assertEquals(1, outputs.size(), "El output solo contiene los hechos con categoria agua");
 
 
-    }*/
+    }
 
     @Test
     @DisplayName("La navegacion consensuada solo trae los hechos consensuados de una coleccion")

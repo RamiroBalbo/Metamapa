@@ -18,12 +18,8 @@ public class Estadistica {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
-
-    @Column(name = "Nombre")
     private String nombre;
-    @Column(name = "Cantidad")
     private Long cantidad;
-    @Column(name = "FechaGeneracion")
     private ZonedDateTime timestamp;
 }
 

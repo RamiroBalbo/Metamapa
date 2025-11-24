@@ -20,10 +20,10 @@ public class Hecho {
     @GeneratedValue(strategy= GenerationType.AUTO)
     private UUID id;
 
-    @Column(name="titulo", nullable = false, unique = true)
+    @Column(name="titulo", nullable = false)
     private String titulo;
 
-    @Column(name="Descripcion", nullable = false, length = 500)
+    @Column(name="Descripcion", nullable = false)
     private String descripcion;
 
     @Column(name="Categoria", nullable = false)
@@ -35,14 +35,7 @@ public class Hecho {
     @Column(name="Longitud", nullable = false)
     private Double lon;
 
-    @Column(name="FechaAcontecimiento", nullable = false)
-    private ZonedDateTime fechaAcontecimiento;
-
-    @Column(name="FechaCarga", nullable = false)
-    private ZonedDateTime fechaCarga;
-
-    @Column(name = "hechoConsultado", nullable = false)
-    private Boolean consultado;
-
+    @Column(name="Fecha", nullable = false)
+    private ZonedDateTime fecha;
 
 }

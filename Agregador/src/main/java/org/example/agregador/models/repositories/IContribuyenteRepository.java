@@ -7,5 +7,4 @@ import org.springframework.data.repository.CrudRepository;
 import java.util.UUID;
 
 public interface IContribuyenteRepository extends JpaRepository<Persona, UUID> {
-    Persona findByNombreUsuario(String nombreUsuario);
 }

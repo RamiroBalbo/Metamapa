@@ -1,8 +1,6 @@
 package org.example.fuentedinamica.services.impl;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.persistence.EntityNotFoundException;
-import org.example.fuentedinamica.models.dtos.inputDTOs.UbicacionInputCSVDTO;
 import org.example.fuentedinamica.models.dtos.inputDTOs.UbicacionInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.UbicacionOutputDTO;
 import org.example.fuentedinamica.models.entities.ubicacion.Ciudad;
@@ -16,18 +14,13 @@ import org.example.fuentedinamica.models.repositories.IUbicacionRepository;
 import org.example.fuentedinamica.services.IUbicacionService;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
-import org.example.utils.MapperDAO.CsvDaoMapper;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -51,18 +44,24 @@ public class UbicacionService implements IUbicacionService {
     @Autowired
     private IMunicipioRepository municipioRepository;
 
-    @Autowired
-    private ResourceLoader resourceLoader;
+    public void sincronizarUbicacionesFijas(){
 
-    @PostConstruct
-    public void inicializarUbicaciones() throws IOException {
-        Resource resource = resourceLoader.getResource("classpath:localidad_bahra.csv");
-        File file = resource.getFile();
-        List<UbicacionInputCSVDTO> inputs = CsvDaoMapper.map(file.getAbsolutePath(), UbicacionInputCSVDTO.class);
-        inputs.forEach(this::crearUbicacionFija);
+        List<UbicacionInputDTO> ubicacionesFijas = WebClient.create("http://localhost:8085")//TODO: tener los urls de las fuentes en un config
+                .get()
+                .uri("/fija")
+                .retrieve()
+                .bodyToFlux(UbicacionInputDTO.class)
+                .collectList()
+                .block();
+
+        if(ubicacionesFijas == null){
+            throw new NotFoundException("No se encontraron ubicaciones fijas desde agregador");
+        }
+        ubicacionesFijas.forEach(this::crearUbicacionFija);
+
     }
 
-    private void crearUbicacionFija(UbicacionInputCSVDTO dto) {
+    private void crearUbicacionFija(UbicacionInputDTO dto) {
 
         Provincia provincia;
         if (provinciaRepository.existsByNombre(dto.getProvincia())) {
@@ -104,7 +103,7 @@ public class UbicacionService implements IUbicacionService {
         }
     }
 
-    public Ubicacion create(UbicacionInputDTO dto) {
+    public UbicacionOutputDTO create(UbicacionInputDTO dto) {
 
             
         if (dto == null) {
@@ -118,33 +117,31 @@ public class UbicacionService implements IUbicacionService {
         // ubicacion.setLongitud(dto.getLongitud());
 
         if (dto.getProvincia() != null) {
-            Provincia provincia = provinciaRepository.findByNombre(dto.getProvincia());
-            if (provincia == null) {
+            if (!provinciaRepository.existsByNombre(dto.getProvincia())) {
                 throw new NotFoundException("No se encontró la provincia: " + dto.getProvincia());
             }
-            ubicacion.setProvincia(provincia);
+            ubicacion.setProvincia(provinciaRepository.findByNombre(dto.getProvincia()));
         } else {
             throw new ValidationException("La provincia es obligatoria");
         }
-
-
+            
+            
         if (dto.getMunicipio() != null) {
-            Municipio municipio = municipioRepository.findByNombreAndProvincia_Codprovincia(dto.getMunicipio(), ubicacion.getProvincia().getCodprovincia());
-            if (municipio == null) {
+            if (!municipioRepository.existsByNombre(dto.getMunicipio())) {
                 throw new NotFoundException("No se encontró el municipio: " + dto.getMunicipio());
             }
-            ubicacion.setMunicipio(municipio);
+            ubicacion.setMunicipio(municipioRepository.findByNombre(dto.getMunicipio()));
         }
-
-
+            
+            
         if (dto.getCiudad() != null) {
-            Ciudad ciudad = ciudadRepository.findByNombreAndMunicipio_Id(dto.getCiudad(), ubicacion.getMunicipio().getId());
-            if (ciudad == null) {
+            if (!ciudadRepository.existsByNombre(dto.getCiudad())) {
                 throw new NotFoundException("No se encontró la ciudad: " + dto.getCiudad());
             }
-            ubicacion.setCiudad(ciudad);
+            ubicacion.setCiudad(ciudadRepository.findByNombre(dto.getCiudad()));
         }
-
-        return ubicacionRepository.save(ubicacion);
+        
+        Ubicacion savedUbicacion = ubicacionRepository.save(ubicacion);
+        return modelDTO.map(savedUbicacion, UbicacionOutputDTO.class);
     }
 }

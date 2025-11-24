@@ -42,7 +42,7 @@ public class Hecho {
     @Column(name = "Titulo", nullable = false)
     private String titulo;
 
-    @Column(name = "Descripccion", length = 500, nullable = false)
+    @Column(name = "Descripccion", nullable = false)
     private String descripcion;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -66,8 +66,6 @@ public class Hecho {
 
     @Column(name = "Denunciado", nullable = true)
     private Boolean hechoDenunciado;
-
-    private Estado estado;
 
     @ElementCollection
     @CollectionTable(name = "hecho_algoritmos", joinColumns = @JoinColumn(name = "hecho_id"))

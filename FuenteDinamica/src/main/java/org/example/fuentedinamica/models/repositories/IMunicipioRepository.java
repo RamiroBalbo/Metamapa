@@ -8,6 +8,8 @@ import java.util.UUID;
 
 @Repository
 public interface IMunicipioRepository extends JpaRepository <Municipio, UUID> {
+    boolean existsByNombre(String municipio);
+
     Municipio findByNombre(String nombre);
 
     Municipio findByNombreAndProvincia_Codprovincia(String municipio, UUID codprovincia);

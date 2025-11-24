@@ -1,5 +1,4 @@
 package org.example.fuenteestatica.models.dtos.outputDTOs;
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -7,7 +6,7 @@ import java.time.ZonedDateTime; import java.time.ZoneId;
 
 @Getter
 @Setter
-@Data
+
 public class HechoOutputDTO {
     private String titulo;
     private String descripcion;
@@ -15,4 +14,14 @@ public class HechoOutputDTO {
     private Double lat;
     private Double lon;
     private ZonedDateTime fecha;
+
+
+    public HechoOutputDTO(String titulo, String descripcion, String categoria, Double lat, Double lon, ZonedDateTime fecha) {
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.categoria = categoria;
+        this.lat = lat;
+        this.lon = lon;
+        this.fecha = fecha;
+    }
 }

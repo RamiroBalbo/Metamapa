@@ -14,6 +14,7 @@ import java.util.UUID;
 public class Persona {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
     @Column(name = "nombre", nullable = false)
@@ -21,6 +22,9 @@ public class Persona {
 
     @Column(name = "apellido", nullable = false)
     private String apellido;
+
+    @Column(name = "fechaNacimiento", nullable = false)
+    private ZonedDateTime fechaNacimiento;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "rol", nullable = false)
