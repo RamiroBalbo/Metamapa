@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -121,5 +122,7 @@ public interface IHechoRepository extends JpaRepository<Hecho, UUID> {
             nativeQuery = true
     )
     Page<Hecho> findByColeccionId(UUID coleccionId, Pageable pageable);
+
+    List<Hecho> findByTitulo(String titulo);
 }
 

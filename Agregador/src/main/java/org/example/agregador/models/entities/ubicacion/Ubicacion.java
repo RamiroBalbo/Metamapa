@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Getter
@@ -63,5 +64,23 @@ public class Ubicacion {
         }
 
         return nombreCompleto;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Ubicacion ubicacion = (Ubicacion) o;
+        // Compara lo que consideres que hace única a una ubicación
+        // Usualmente latitud y longitud es suficiente, o provincia/municipio/ciudad
+        return Objects.equals(latitud, ubicacion.latitud) &&
+                Objects.equals(longitud, ubicacion.longitud) &&
+                Objects.equals(calle, ubicacion.calle) &&
+                Objects.equals(altura, ubicacion.altura);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(latitud, longitud, calle, altura);
     }
 }

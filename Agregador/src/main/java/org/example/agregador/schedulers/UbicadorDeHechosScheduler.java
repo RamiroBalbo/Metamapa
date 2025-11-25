@@ -45,6 +45,12 @@ public class UbicadorDeHechosScheduler {
         System.out.println("[Ubicador GEOREF] Procesando " + hechosParaProcesar.getNumberOfElements() + " hechos.");
 
         for (Hecho hecho : hechosParaProcesar) {
+
+            if (Thread.currentThread().isInterrupted()) {
+                System.out.println("[Ubicador GEOREF] Deteniendo tarea por cierre de aplicación.");
+                break;
+            }
+
             try {
                 Double lat = hecho.getUbicacion().getLatitud();
                 Double lon = hecho.getUbicacion().getLongitud();

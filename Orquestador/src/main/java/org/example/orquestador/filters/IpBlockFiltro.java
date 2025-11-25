@@ -44,7 +44,7 @@ public class IpBlockFiltro implements Filter {
         if (blacklistedIps.contains(clientIp)) {
             logger.warn(" Acceso bloqueado para IP maliciosa: {}", clientIp);
 
-            response.setStatus(HttpStatus.FORBIDDEN.value());
+            response.setStatus(HttpStatus.LOCKED.value());
             response.setContentType("application/json");
             response.getWriter().write("{\"message\": \"Acceso denegado: Tu dirección IP ha sido bloqueada.\"}");
             return;
