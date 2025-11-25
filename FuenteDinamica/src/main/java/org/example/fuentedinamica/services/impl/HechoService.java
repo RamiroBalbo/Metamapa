@@ -15,6 +15,8 @@ import org.example.fuentedinamica.services.IUbicacionService;
 import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
@@ -53,10 +55,13 @@ public class HechoService implements IHechoService {
     @PersistenceContext
     private EntityManager entityManager;
 
+    private static final Logger logger = LoggerFactory.getLogger(HechoService.class);
+
     @Transactional
     @Override
     public UUID create(HechoInputDTO dto) throws Exception {
-
+        logger.debug("Iniciando creacion de un Hecho: '{}'", dto.getTitulo());
+        long startTime = System.currentTimeMillis();
         Hecho hecho = new Hecho();
         hecho.setTitulo(dto.getTitulo());
         hecho.setDescripcion(dto.getDescripcion());
@@ -64,26 +69,33 @@ public class HechoService implements IHechoService {
         hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
         hecho.setMultimediaPaths(dto.getMultimediaPaths() != null ? dto.getMultimediaPaths() : List.of());
 
-        UUID contribuyenteId = dto.getContribuyente().getUsuarioId();
+        if(dto.getContribuyente()!= null && dto.getContribuyente().getUsuarioId() != null){
 
-        Optional<Persona> optContribuyente = contribuyenteRepository.findById(contribuyenteId);
-        Persona contribuyente;
+            UUID contribuyenteId = dto.getContribuyente().getUsuarioId();
+            Optional<Persona> optContribuyente = contribuyenteRepository.findById(contribuyenteId);
+            Persona contribuyente;
 
-        if (optContribuyente.isPresent()) {
-            contribuyente = optContribuyente.get();
+            if (optContribuyente.isPresent()) {
+                logger.debug("Contribuyente existente encontrado: {}", contribuyenteId);
+                contribuyente = optContribuyente.get();
+            } else {
+                logger.info("Contribuyente no existe localmente. Registrando nuevo contribuyente: {}", contribuyenteId);
+                contribuyente = new Persona();
+                contribuyente.setId(contribuyenteId);
+                contribuyente.setRol(dto.getContribuyente().getRol());
+                contribuyente.setApellido(dto.getContribuyente().getApellido());
+                contribuyente.setNombre(dto.getContribuyente().getNombre());
+                contribuyente = contribuyenteRepository.save(contribuyente);
+            }
+            hecho.setContribuyente(contribuyente);
         } else {
-            contribuyente = new Persona();
-            contribuyente.setId(contribuyenteId);
-            contribuyente.setRol(dto.getContribuyente().getRol());
-            contribuyente.setApellido(dto.getContribuyente().getApellido());
-            contribuyente.setNombre(dto.getContribuyente().getNombre());
-            contribuyente = contribuyenteRepository.save(contribuyente);
+            hecho.setContribuyente(null);
         }
-        hecho.setContribuyente(contribuyente);
 
         if (dto.getCategoria() != null) {
             Categoria categoria = categoriaRepository.findByNombre(dto.getCategoria());
             if (categoria == null) {
+                logger.error("Error: Categoría no encontrada '{}'", dto.getCategoria());
                 throw new NotFoundException("No se encontró la categoria: " + dto.getCategoria());
             }
             hecho.setCategoria(categoria);
@@ -92,22 +104,31 @@ public class HechoService implements IHechoService {
         if (dto.getUbicacion() != null) {
             Ubicacion ubicacion = ubicacionService.create(dto.getUbicacion());
             if (ubicacion == null) {
+                logger.error("Error crítico: El servicio de ubicación devolvió null para {}", dto.getUbicacion());
                 throw new RuntimeException("No se pudo crear la ubicación");
             }
             hecho.setUbicacion(ubicacion);
         }
         hechoRepository.save(hecho);
+        long endTime = System.currentTimeMillis()-startTime;
+        logger.info("Hecho creado correctamente, Hecho ID. ID: {}. Tiempo: {}", hecho.getId(), endTime);
         return hecho.getId();
     }
 
     @Override
     public List<HechoOutputDTO> findAll() {
-        // Devuelve todos los hechos que no han sido consultados
+        logger.debug("Consultando DB para hechos no consultados.");
         List<Hecho> hechos = this.hechoRepository.findHechosByConsultadoFalse();
         hechos.forEach(h -> h.setConsultado(true));
         this.hechoRepository.saveAll(hechos);
 
-        // Mapear cada Hecho a HechoOutputDTO
+        if (!hechos.isEmpty()) {
+            logger.info("Encontrados {} hechos nuevos. Marcando como consultados.", hechos.size());
+            hechos.forEach(h -> h.setConsultado(true));
+            this.hechoRepository.saveAll(hechos);
+        } else {
+            logger.debug("No hay hechos nuevos para reportar.");
+        }
         return hechos.stream()
                 .map(this::convertirAHechoOutputDTO)
                 .toList();
