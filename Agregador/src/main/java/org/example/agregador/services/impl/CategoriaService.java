@@ -12,6 +12,7 @@ import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -39,6 +40,8 @@ public class CategoriaService implements ICategoriaService {
 
     @Autowired
     private ModelMapper modelMapper;
+
+    @Value("${dinamica.url}") String dinamicaUrl;
 
     public List<CategoriaOutputDTO> findAll() {
         List<Categoria> iterable = categoriaRepository.findAll();
@@ -83,7 +86,7 @@ public class CategoriaService implements ICategoriaService {
 
         RestTemplate restTemplate = new RestTemplate();
         restTemplate.exchange(
-                "http://localhost:8083/categorias",
+                dinamicaUrl + "/categorias",
                 HttpMethod.POST,
                 request,
                 String.class

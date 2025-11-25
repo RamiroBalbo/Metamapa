@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.FactoryBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -59,12 +60,20 @@ public class OrquestadorService implements IOrquestadorService {
 
     private static final Logger logger = LoggerFactory.getLogger(OrquestadorService.class);
 
-    public OrquestadorService(WebClient.Builder webClientAgr, WebClient.Builder webClientDin, WebClient.Builder webClientEst, WebClient.Builder webClientMulti, UsuarioRepository usuarioRepository) {
-        this.webClientAgr = webClientAgr.baseUrl("http://localhost:8080").build();
-        this.webClientDin = webClientDin.baseUrl("http://localhost:8083").build();
-        this.webClientEst = webClientEst.baseUrl("http://localhost:8081").build();
-        this.webClientMulti = webClientMulti.baseUrl("http://localhost:8087").build();
+    public OrquestadorService(
+            WebClient.Builder webClientBuilder,
+            UsuarioRepository usuarioRepository,
+            @Value("${agregador.url}") String agregadorUrl,
+            @Value("${dinamica.url}") String dinamicaUrl,
+            @Value("${estatica.url}") String estaticaUrl,
+            @Value("${multimedia.url}") String multimediaUrl
+    ) {
         this.usuarioRepository = usuarioRepository;
+
+        this.webClientAgr = webClientBuilder.baseUrl(agregadorUrl).build();
+        this.webClientDin = webClientBuilder.baseUrl(dinamicaUrl).build();
+        this.webClientEst = webClientBuilder.baseUrl(estaticaUrl).build();
+        this.webClientMulti = webClientBuilder.baseUrl(multimediaUrl).build();
     }
 
     // TODO: Ver los block, por los temas de asincronismo. Ademas ver lo que dijo rama de los dto con mayus

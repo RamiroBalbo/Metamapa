@@ -11,6 +11,7 @@ import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.schedulers.estadisticas.entidades.TipoDeCampo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,8 @@ public class GeneradorDeEstadisticaService {
     @Autowired
     private IColeccionesRepository coleccionesRepository;
 
+    @Value("${estadistica.url}") String estadisticaUrl;
+
     @Scheduled(cron = "0 0 0 * * *")
     public void generarEstadisticas() {
         List<EstadisticaCalculada> estadisticas = new ArrayList<>();
@@ -43,7 +46,7 @@ public class GeneradorDeEstadisticaService {
 
     private void enviarTodasLasEstadisticas(List<EstadisticaCalculada> estadisticas) {
         try {
-            WebClient webClient = WebClient.create("http://localhost:8084");
+            WebClient webClient = WebClient.create(estadisticaUrl);
 
             webClient.post()
                     .uri("/estadisticas")

@@ -12,6 +12,7 @@ import org.example.agregador.services.ICategoriaService;
 import org.example.agregador.services.IUbicacionService;
 import org.example.agregador.services.IimportadorDeFuentes;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
@@ -35,21 +36,25 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
     @Autowired
     private IContribuyenteRepository contribuyenteRepository;
 
+    @Value("${dinamica.url}") String dinamicaUrl;
+    @Value("${estatica.url}") String estaticaUrl;
+    @Value("${proxy.url}") String proxyUrl;
+
     public List<Hecho> traerHechosDeFuentes() {
         List<Hecho> hechosProxy = templateTraerHechosFuente(
-                "http://localhost:8082",
+                proxyUrl,
                 HechoProxyDTO.class,
                 this::ProxyAHecho
         );
 
         List<Hecho> hechosDinamicos = templateTraerHechosFuente(
-                "http://localhost:8083",
+                dinamicaUrl,
                 HechoDinamicoInputDTO.class,
                 this::DinamicoAHecho
         );
 
         List<Hecho> hechosEstaticos = templateTraerHechosFuente(
-                "http://localhost:8081",
+                estaticaUrl,
                 HechoEstaticoInputDTO.class,
                 this::EstaticoAHecho
         );
