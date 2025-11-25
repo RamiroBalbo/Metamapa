@@ -25,7 +25,7 @@ public class HechoDTO {
     private String calle;
     private Integer altura;
     private Origen origen;
-    private String filePath;
+    private List<String> filePath;
 
     private List<String> multimedia;
 }

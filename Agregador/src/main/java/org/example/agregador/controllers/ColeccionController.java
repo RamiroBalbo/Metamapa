@@ -15,6 +15,8 @@ import org.example.agregador.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.agregador.models.entities.filtro.*;
 import org.example.agregador.services.IColeccionService;
 import org.example.agregador.strategies.IAlgoritmoConsenso;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -29,6 +31,8 @@ import java.util.stream.Stream;
 @RequestMapping("/colecciones")
 public class ColeccionController {
 
+    private static final Logger logger = LoggerFactory.getLogger(ColeccionController.class);
+
     @Autowired
     private IColeccionService coleccionService;
 
@@ -39,14 +43,19 @@ public class ColeccionController {
     @Tag(name = "public")
     @Operation(summary = "Crear una nueva colección")
     public ColeccionOutputDTO create(@RequestBody ColeccionInputDTO coleccionInputDTO) {
-        return coleccionService.create(coleccionInputDTO);
+        logger.info("Solicitud para crear nueva colección. Título: {}", coleccionInputDTO.getTituloColeccion());
+        ColeccionOutputDTO result = coleccionService.create(coleccionInputDTO);
+        logger.info("Colección creada exitosamente con ID: {}", result.getIdColeccion());
+        return result;
     }
 
     @DeleteMapping("/{coleccionId}")
     @Tag(name = "private")
     @Operation(summary = "Borrar una coleccion")
     public void deleteColeccionById(@PathVariable UUID coleccionId) {
+        logger.info("Solicitud para eliminar colección ID: {}", coleccionId);
         coleccionService.deleteColeccionById(coleccionId);
+        logger.info("Colección ID: {} eliminada correctamente.", coleccionId);
     }
 
     @PutMapping("/{coleccionId}")
@@ -54,7 +63,9 @@ public class ColeccionController {
             @PathVariable("coleccionId") UUID id,
             @RequestBody ColeccionInputDTO dto) {
 
+        logger.info("Solicitud para actualizar colección ID: {}", id);
         coleccionService.update(id, dto);
+        logger.info("Colección ID: {} actualizada correctamente.", id);
         return ResponseEntity.noContent().build();
     }
 
@@ -82,7 +93,9 @@ public class ColeccionController {
     @Tag(name = "public")
     @Operation(summary = "Agregar un hecho a una colección por IDs")
     public void addHechoToColeccion(@PathVariable UUID hechoId, @PathVariable UUID coleccionId) {
+        logger.info("Solicitud para agregar Hecho ID: {} a Colección ID: {}", hechoId, coleccionId);
         coleccionService.addHechoToColeccionById(hechoId, coleccionId);
+        logger.info("Hecho agregado a la colección correctamente.");
     }
 
     @PostMapping("/{coleccionId}/criterio")
@@ -91,7 +104,9 @@ public class ColeccionController {
     public void addCriterioCriterioDePertenencia(@PathVariable UUID coleccionId,
                                                  @RequestBody CriterioDTO criterioDTO)
     {
+        logger.info("Agregando criterio {} a Colección ID: {}", criterioDTO.getTipoFiltro(), coleccionId);
         coleccionService.addFiltroAndReload(coleccionId, factoryFiltro.crearFiltro(criterioDTO.getTipoFiltro(), criterioDTO));
+        logger.info("Criterio agregado y colección recargada correctamente.");
     }
 
     //TODO: Endpoint que devuelve Filtros disponibles
@@ -102,7 +117,9 @@ public class ColeccionController {
     public ResponseEntity<Void> deleteCriterioDePertenencia(@PathVariable UUID coleccionId,
                                                             @RequestBody CriterioDTO criterioDTO)
     {
+        logger.info("Eliminando criterio {} de Colección ID: {}", criterioDTO.getTipoFiltro(), coleccionId);
         coleccionService.deleteFiltroAndReload(coleccionId, factoryFiltro.crearFiltro(criterioDTO.getTipoFiltro(), criterioDTO));
+        logger.info("Criterio eliminado y colección recargada correctamente.");
         return ResponseEntity.status(204).build();
     }
 
@@ -166,7 +183,10 @@ public class ColeccionController {
 
     @PutMapping("/{coleccionId}/algoritmo")
     public ColeccionOutputDTO configurarAlgoritmoConsenso(@PathVariable UUID coleccionId, @RequestParam AlgoritmoDeConsenso algoritmo){
-        return coleccionService.configurarAlgoritmoConsenso(coleccionId,algoritmo);
+        logger.info("Configurando algoritmo de consenso '{}' para Colección ID: {}", algoritmo, coleccionId);
+        ColeccionOutputDTO result = coleccionService.configurarAlgoritmoConsenso(coleccionId, algoritmo);
+        logger.info("Algoritmo configurado exitosamente.");
+        return result;
     }
 
     /*

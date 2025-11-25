@@ -11,21 +11,25 @@ import org.example.agregador.models.repositories.IContribuyenteRepository;
 import org.example.agregador.services.ICategoriaService;
 import org.example.agregador.services.IUbicacionService;
 import org.example.agregador.services.IimportadorDeFuentes;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 
-import java.time.ZonedDateTime; import java.time.ZoneId;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
-import java.util.function.IntConsumer;
 
 @Service
 public class ImportadorDeFuentes implements IimportadorDeFuentes {
+
+    private static final Logger logger = LoggerFactory.getLogger(ImportadorDeFuentes.class);
 
     @Autowired
     private IUbicacionService ubicacionService;
@@ -41,6 +45,9 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
     @Value("${proxy.url}") String proxyUrl;
 
     public List<Hecho> traerHechosDeFuentes() {
+        logger.info("Iniciando proceso de importación de hechos desde fuentes externas.");
+        long startTime = System.currentTimeMillis();
+
         List<Hecho> hechosProxy = templateTraerHechosFuente(
                 proxyUrl,
                 HechoProxyDTO.class,
@@ -64,11 +71,18 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
         hechos.addAll(hechosDinamicos);
         hechos.addAll(hechosEstaticos);
 
+        long endTime = System.currentTimeMillis() - startTime;
+        logger.info("Proceso de importación finalizado. Total hechos recuperados: {} (Proxy: {}, Dinámico: {}, Estático: {}). Tiempo total: {} ms",
+                hechos.size(), hechosProxy.size(), hechosDinamicos.size(), hechosEstaticos.size(), endTime);
+
         return hechos;
     }
 
     private <T> List<Hecho> templateTraerHechosFuente(String baseUrl, Class<T> dtoClass, Function<T, Hecho> mapper) {
+        logger.info("Consultando fuente de datos: {}", baseUrl);
+        long startTime = System.currentTimeMillis();
         List<T> dtos;
+
         try {
             dtos = WebClient.create(baseUrl)
                     .get()
@@ -78,23 +92,30 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
                     .collectList()
                     .block();
 
-        } catch (WebClientRequestException e) {
+            if (dtos == null) {
+                logger.warn("La fuente {} devolvió una lista nula.", baseUrl);
+                return new ArrayList<>();
+            }
 
-            System.err.println("ADVERTENCIA: No se pudo conectar a la fuente de datos: " + baseUrl + ". Error: " + e.getMessage());
-            return new ArrayList<>();
-        } catch (Exception e) {
-            System.err.println("ERROR inesperado al traer hechos de: " + baseUrl + ". Error: " + e.getMessage());
-            return new ArrayList<>();
-        }
+            logger.info("Se recuperaron {} registros crudos de {}. Procesando mapeo...", dtos.size(), baseUrl);
 
-        if (dtos != null) {
-            return dtos.stream()
+            List<Hecho> result = dtos.stream()
                     .map(mapper)
                     .filter(Objects::nonNull)
                     .toList();
-        }
 
-        return new ArrayList<>();
+            long endTime = System.currentTimeMillis() - startTime;
+            logger.info("Finalizado procesamiento de {}. Hechos válidos: {}. Tiempo: {} ms", baseUrl, result.size(), endTime);
+
+            return result;
+
+        } catch (WebClientRequestException e) {
+            logger.warn("No se pudo conectar a la fuente de datos: {}. Error: {}", baseUrl, e.getMessage());
+            return new ArrayList<>();
+        } catch (Exception e) {
+            logger.error("Error inesperado al traer hechos de: {}. Error: {}", baseUrl, e.getMessage(), e);
+            return new ArrayList<>();
+        }
     }
 
     Hecho EstaticoAHecho(HechoEstaticoInputDTO hechoEstaticoInputDTO) {
@@ -114,13 +135,12 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
 
             return hecho;
         } catch (Exception e) {
-            System.err.println("ADVERTENCIA: No se pudo importar hecho Estático '" + hechoEstaticoInputDTO.getTitulo() + "'. Causa: " + e.getMessage());
+            logger.error("Error al importar hecho Estático '{}'. Causa: {}", hechoEstaticoInputDTO.getTitulo(), e.getMessage());
             return null;
         }
     }
 
     Hecho ProxyAHecho(HechoProxyDTO desastre) {
-
         try{
             Hecho hecho = new Hecho();
             hecho.setTitulo(desastre.getTitulo());
@@ -141,10 +161,9 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
             return hecho;
 
         } catch (Exception e) {
-            System.err.println("ADVERTENCIA: No se pudo importar hecho de Proxy '" + desastre.getTitulo() + "'. Causa: " + e.getMessage());
+            logger.error("Error al importar hecho de Proxy '{}'. Causa: {}", desastre.getTitulo(), e.getMessage());
             return null;
         }
-
     }
 
     Hecho DinamicoAHecho(HechoDinamicoInputDTO hechoDinamicoInputDTO) {
@@ -159,6 +178,7 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
                 contribuyente = new Persona();
                 contribuyente.setId(hechoDinamicoInputDTO.getIdContribuyente());
                 contribuyenteRepository.save(contribuyente);
+                logger.debug("Nuevo contribuyente registrado ID: {}", hechoDinamicoInputDTO.getIdContribuyente());
             }
             hecho.setContribuyente(contribuyente);
 
@@ -170,12 +190,11 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
             hecho.setOrigen(Origen.contribuyente);
             hecho.setMultimediaPaths(hechoDinamicoInputDTO.getMultimediaPaths());
 
-            System.out.println("======================================================================================");
-            System.out.println("Hecho Dinamico: " + hecho);
+            logger.debug("Hecho Dinámico procesado correctamente: {}", hecho.getTitulo());
 
             return hecho;
         } catch (Exception e) {
-            System.err.println("ADVERTENCIA: No se pudo importar hecho Dinámico '" + hechoDinamicoInputDTO.getTitulo() + "'. Causa: " + e.getMessage());
+            logger.error("Error al importar hecho Dinámico '{}'. Causa: {}", hechoDinamicoInputDTO.getTitulo(), e.getMessage());
             return null;
         }
     }
