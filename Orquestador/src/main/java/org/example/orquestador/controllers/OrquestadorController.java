@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -127,8 +128,11 @@ public class OrquestadorController {
 
     @PostMapping("/hechos")
     public ResponseEntity<UUID> subirHecho(@RequestBody HechoDTO hechoDTO, Authentication auth){
-        String username = auth.getName();
-        logger.info("Solicitud de subida de un hecho de usuario:{}",username);
+        String username = null;
+        if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
+            username = auth.getName();
+            logger.info("Solicitud de subida de un hecho de usuario:{}",username);
+        }
         UUID hechoId = orquestadorService.subirHecho(username,hechoDTO);
         return new ResponseEntity<>(hechoId, HttpStatus.CREATED);
     }

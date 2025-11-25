@@ -46,7 +46,7 @@ public class SecurityConfig {
                             "/api/ubicaciones/municipio/ciudades"
                     ).permitAll();
 
-                    // Permite a CUALQUIERA enviar una solicitud de denuncia
+                    // Permite a CUALQUIERA enviar una solicitud de denuncia y crear un hecho
                     auth.requestMatchers(HttpMethod.POST, "/api/hechos/solicitud/**").permitAll();
                     auth.requestMatchers(HttpMethod.POST, "/api/hechos").permitAll();
 

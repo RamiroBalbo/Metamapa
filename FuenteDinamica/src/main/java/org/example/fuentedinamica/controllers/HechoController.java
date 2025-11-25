@@ -22,8 +22,8 @@ public class HechoController {
 
     //TODO: Falta editarHecho
 
-    @PostMapping("/{contribuyenteId}")
-    public ResponseEntity<UUID> createHecho(@PathVariable UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
+    @PostMapping()
+    public ResponseEntity<UUID> createHecho(@RequestBody HechoInputDTO dto) throws Exception {
         UUID idHechoCreado = hechoService.create(dto);
 
         return new ResponseEntity<>(idHechoCreado, HttpStatus.CREATED);

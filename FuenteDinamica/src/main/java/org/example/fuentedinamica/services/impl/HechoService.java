@@ -64,22 +64,26 @@ public class HechoService implements IHechoService {
         hecho.setFechaDeCarga(ZonedDateTime.now(ZoneId.of("UTC")));
         hecho.setMultimediaPaths(dto.getMultimediaPaths() != null ? dto.getMultimediaPaths() : List.of());
 
-        UUID contribuyenteId = dto.getContribuyente().getUsuarioId();
+        if(dto.getContribuyente()!= null && dto.getContribuyente().getUsuarioId() != null){
 
-        Optional<Persona> optContribuyente = contribuyenteRepository.findById(contribuyenteId);
-        Persona contribuyente;
+            UUID contribuyenteId = dto.getContribuyente().getUsuarioId();
+            Optional<Persona> optContribuyente = contribuyenteRepository.findById(contribuyenteId);
+            Persona contribuyente;
 
-        if (optContribuyente.isPresent()) {
-            contribuyente = optContribuyente.get();
+            if (optContribuyente.isPresent()) {
+                contribuyente = optContribuyente.get();
+            } else {
+                contribuyente = new Persona();
+                contribuyente.setId(contribuyenteId);
+                contribuyente.setRol(dto.getContribuyente().getRol());
+                contribuyente.setApellido(dto.getContribuyente().getApellido());
+                contribuyente.setNombre(dto.getContribuyente().getNombre());
+                contribuyente = contribuyenteRepository.save(contribuyente);
+            }
+            hecho.setContribuyente(contribuyente);
         } else {
-            contribuyente = new Persona();
-            contribuyente.setId(contribuyenteId);
-            contribuyente.setRol(dto.getContribuyente().getRol());
-            contribuyente.setApellido(dto.getContribuyente().getApellido());
-            contribuyente.setNombre(dto.getContribuyente().getNombre());
-            contribuyente = contribuyenteRepository.save(contribuyente);
+            hecho.setContribuyente(null);
         }
-        hecho.setContribuyente(contribuyente);
 
         if (dto.getCategoria() != null) {
             Categoria categoria = categoriaRepository.findByNombre(dto.getCategoria());
