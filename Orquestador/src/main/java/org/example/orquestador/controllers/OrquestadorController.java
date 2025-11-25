@@ -157,13 +157,13 @@ public class OrquestadorController {
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public void deleteHecho(@PathVariable UUID hechoId,Authentication auth) {
         logger.info("Solicitud de eliminacion de un hecho de usuario:{}",auth.getName());
-        orquestadorService.eliminarHecho(hechoId);}
+        orquestadorService.eliminarHecho(hechoId, auth.getName());}
 
     @PostMapping("/colecciones")
     @PreAuthorize("hasRole('ADMINISTRADOR')") // capaz no hace falta el permiso
     public ColeccionDTO subirColeccion(@RequestBody ColeccionDTO coleccionDTO, Authentication auth){
         logger.info("Solicitud de subida de una coleccion de usuario:{}",auth.getName());
-        return orquestadorService.subirColeccion(coleccionDTO);
+        return orquestadorService.subirColeccion(coleccionDTO,auth.getName());
     }
 
     @PostMapping("/colecciones/{coleccionId}")
@@ -176,9 +176,9 @@ public class OrquestadorController {
 
     @DeleteMapping("/colecciones/{coleccionId}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public void eliminarColeccion(@PathVariable UUID coleccionId){
+    public void eliminarColeccion(@PathVariable UUID coleccionId, Authentication auth){
         try {
-            orquestadorService.eliminarColeccion(coleccionId);
+            orquestadorService.eliminarColeccion(coleccionId, auth.getName());
         } catch (Exception e) {
             logger.error("Error al eliminar coleccion de id: {}. Causa: {}", coleccionId, e.getMessage(),e);
             throw new RuntimeException("Error al eliminar la colección con ID " + coleccionId, e);
@@ -187,23 +187,23 @@ public class OrquestadorController {
 
     @PutMapping("/colecciones/solicitudes/{solicitudId}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public void realizarCambioSolicitud(@PathVariable UUID solicitudId,@RequestBody Estado estado){
-        orquestadorService.realizarCambioSobreEstado(solicitudId,estado);
+    public void realizarCambioSolicitud(@PathVariable UUID solicitudId,@RequestBody Estado estado, Authentication auth){
+        orquestadorService.realizarCambioSobreEstado(solicitudId,estado, auth.getName());
     }
 
     @PutMapping("/{coleccionId}/algoritmo")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ColeccionDTO configurarAlgoritmo(
             @PathVariable UUID coleccionId,
-            @RequestParam AlgoritmoDeConsenso tipoAlgoritmo
+            @RequestParam AlgoritmoDeConsenso tipoAlgoritmo, Authentication auth
     ) {
-        return orquestadorService.configurarAlgoritmo(coleccionId,tipoAlgoritmo);
+        return orquestadorService.configurarAlgoritmo(coleccionId,tipoAlgoritmo, auth.getName());
     }
 
     @PostMapping("/fuente")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public void importarFuente(@RequestBody ArchivoDTO archivoDto) throws IOException { // TODO: Rev, lo puse por intellij, ni idea
-        orquestadorService.importarFuente(archivoDto);
+    public void importarFuente(@RequestBody ArchivoDTO archivoDto, Authentication auth) throws IOException { // TODO: Rev, lo puse por intellij, ni idea
+        orquestadorService.importarFuente(archivoDto, auth.getName());
     }
 
     @GetMapping("/solicitudes/pendientes")
@@ -214,8 +214,8 @@ public class OrquestadorController {
 
     @PutMapping("/colecciones/hechos/modificacion")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public void realizarCambioSolicitud(@RequestBody CambioDeHechoDTO cambio){
-        orquestadorService.realizarCambioSobreHecho(cambio);
+    public void realizarCambioSolicitud(@RequestBody CambioDeHechoDTO cambio, Authentication auth){
+        orquestadorService.realizarCambioSobreHecho(cambio, auth.getName());
     }
 
     @GetMapping("/hechos/dinamica")

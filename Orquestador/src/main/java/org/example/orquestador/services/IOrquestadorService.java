@@ -21,15 +21,15 @@ public interface IOrquestadorService {
     UUID subirHecho(String contribuyente,HechoDTO hechoDTO);
     HechoDTO editarHecho(UUID hechoId,HechoDTO hechoDTO, String nombre);
 
-    ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO);
+    ColeccionDTO subirColeccion(ColeccionDTO coleccionDTO, String username);
     ColeccionDTO editarColeccion(UUID coleccionId, ColeccionDTO coleccionDTO, String nombre);
 
     void solicitarEliminacion(SolicitudDTO solicitud);
-    void eliminarColeccion(UUID coleccionId);
-    void realizarCambioSobreEstado(UUID solicitudId,Estado estado);
+    void eliminarColeccion(UUID coleccionId, String username);
+    void realizarCambioSobreEstado(UUID solicitudId,Estado estado, String username);
 
-    void importarFuente(ArchivoDTO archivoDto) throws IOException;
-    ColeccionDTO configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo);
+    void importarFuente(ArchivoDTO archivoDto, String username) throws IOException;
+    ColeccionDTO configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo, String username);
 
     List<ColeccionDTO> getColeccionesDestacadas();
 
@@ -37,9 +37,9 @@ public interface IOrquestadorService {
 
     List<SolicitudDTO> obtenerSolicitudesPendientes(Estado estado);
 
-    void realizarCambioSobreHecho(CambioDeHechoDTO dto);
+    void realizarCambioSobreHecho(CambioDeHechoDTO dto, String username);
 
-    void eliminarHecho(UUID hechoId);
+    void eliminarHecho(UUID hechoId, String user);
 
     PageResponseDTO<HechoDTO> obtenerHechosPaginados(int page, int size);
 

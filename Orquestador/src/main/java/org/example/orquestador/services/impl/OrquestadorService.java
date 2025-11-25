@@ -333,8 +333,8 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public void eliminarHecho(UUID hechoId){
-        logger.info("Solicitud de eliminacion de Hecho ID: {}", hechoId);
+    public void eliminarHecho(UUID hechoId,String username){
+        logger.info("Solicitud de eliminacion de Hecho ID: {}. Solicitado por Administrador: {}", hechoId,username);
         long startTime = System.currentTimeMillis();
         try {
             webClientAgr.delete().uri(uriBuilder -> uriBuilder
@@ -368,8 +368,8 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public ColeccionDTO subirColeccion(ColeccionDTO coleccion) {
-        logger.info("Iniciando creacion de nueva Coleccion: {}", coleccion.getTituloColeccion());
+    public ColeccionDTO subirColeccion(ColeccionDTO coleccion, String username) {
+        logger.info("Iniciando creacion de nueva Coleccion: {}. Creada por Administrador: {}", coleccion.getTituloColeccion(), username);
 
         List<FiltroRequestDTO> filtros = parseFiltrosJson(coleccion.getFiltrosJson());
         coleccion.setFiltrosDePertenencia(filtros);
@@ -384,7 +384,7 @@ public class OrquestadorService implements IOrquestadorService {
                     .retrieve()
                     .bodyToMono(ColeccionDTO.class)
                     .block();
-            long endTime = System.currentTimeMillis() -startTime;
+            long endTime = System.currentTimeMillis()-startTime;
             logger.info("Coleccion creada exitosamente. Id: {}. Tiempo: {}", resultado.getIdColeccion(), endTime);
             return resultado;
         } catch (WebClientResponseException e) {
@@ -392,7 +392,6 @@ public class OrquestadorService implements IOrquestadorService {
             throw new RuntimeException("Error al crear la colección", e);
         }
     }
-
 
     @Override
     public ColeccionDTO editarColeccion(UUID coleccionId, ColeccionDTO coleccionDTO, String nombre) {
@@ -414,7 +413,7 @@ public class OrquestadorService implements IOrquestadorService {
                     .retrieve()
                     .toBodilessEntity()
                     .block();
-            long endTime = System.currentTimeMillis() -startTime;
+            long endTime = System.currentTimeMillis()-startTime;
             logger.info("Coleccion ID: {} actualizada correctamente. Tiempo: {}", coleccionId, endTime);
 
             return obtenerColeccion(coleccionId);
@@ -431,33 +430,46 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public void solicitarEliminacion(SolicitudDTO solicitud) {
+        logger.info("Iniciando solicitud de eliminación para Hecho ID: {} por Contribuyente: {}",
+                solicitud.getHechoId(), solicitud.getContribuyenteUsuario());
         SolicitudInputDTO newSoli = new SolicitudInputDTO();
         newSoli.setDescripcion(solicitud.getDescripcion());
         newSoli.setHechoId(solicitud.getHechoId());
         newSoli.setContribuyenteId(solicitud.getContribuyenteId());
         newSoli.setContribuyenteUsuario(solicitud.getContribuyenteUsuario());
 
-        webClientAgr.post().uri("/solicitudes/nueva")
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(newSoli)
-                .retrieve()
-                .onStatus(status -> status.isError(), clientResponse ->
-                        clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
-                            logger.error("Error 800: {} - Cuerpo: {}", clientResponse.statusCode(), errorBody);
-                            return Mono.error(new WebClientResponseException(
-                                    "Fallo del servicio de solicitudes (8080)",
-                                    clientResponse.statusCode().value(),
-                                    clientResponse.statusCode().toString(),
-                                    clientResponse.headers().asHttpHeaders(),
-                                    errorBody.getBytes(),
-                                    null));
-                        }))
-                .bodyToMono(Void.class)
-                .block();
+        long startTime = System.currentTimeMillis();
+        try {
+            webClientAgr.post().uri("/solicitudes/nueva")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(newSoli)
+                    .retrieve()
+                    .onStatus(status -> status.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                logger.error("Error 800: {} - Cuerpo: {}", clientResponse.statusCode(), errorBody);
+                                return Mono.error(new WebClientResponseException(
+                                        "Fallo del servicio de solicitudes (8080)",
+                                        clientResponse.statusCode().value(),
+                                        clientResponse.statusCode().toString(),
+                                        clientResponse.headers().asHttpHeaders(),
+                                        errorBody.getBytes(),
+                                        null));
+                            }))
+                    .bodyToMono(Void.class)
+                    .block();
+            long endTime = System.currentTimeMillis()-startTime;
+            logger.info("Solicitud de eliminación creada correctamente. Tiempo Agregador: {} ms", endTime);
+        } catch (Exception e) {
+            logger.error("Fallo al procesar solicitud de eliminación", e);
+            throw e;
         }
+    }
 
     @Override
-    public void eliminarColeccion(UUID coleccionId) {
+    public void eliminarColeccion(UUID coleccionId, String username) {
+
+        logger.info("Solicitando la eliminacion de Coleccion ID: {}. Solicitado por Administrador: {}", coleccionId,username);
+        long startTime = System.currentTimeMillis();
         webClientAgr.delete()
                 .uri(uriBuilder -> uriBuilder
                         .path("/colecciones/{coleccionId}")
@@ -465,10 +477,12 @@ public class OrquestadorService implements IOrquestadorService {
                 .retrieve()
                 .onStatus(status -> status.is4xxClientError(), clientResponse -> {
                     if (clientResponse.statusCode().value() == 404) {
+                        logger.warn("Coleccion no encontrada ID: {} inexistente", coleccionId);
                         return Mono.error(new NotFoundException(coleccionId.toString(), "Colección no encontrada en el Agregador."));
                     }
                     return clientResponse.bodyToMono(String.class)
                             .flatMap(errorBody -> {
+                                logger.error("Error 4xx al intentar eliminar Coleccion ID: {} - Body:{}", coleccionId,errorBody);
                                 if (errorBody != null && errorBody.contains("El nombre de la colección es obligatorio")) {
                                     return Mono.error(new RuntimeException("Fallo en la eliminación. El Agregador devolvió un error de validación inesperado."));
                                 }
@@ -476,53 +490,91 @@ public class OrquestadorService implements IOrquestadorService {
                             });
                 })
                 .onStatus(HttpStatusCode::is5xxServerError, clientResponse -> {
+                    logger.error("Error 5xx al intentar eliminar Coleccion ID: {}. Error interno", coleccionId);
                     return Mono.error(new RuntimeException("Error interno del servidor del Agregador."));
                 })
                 .bodyToMono(Void.class)
                 .block();
-    } // TODO: logs aca
+        long endTime = System.currentTimeMillis()-startTime;
+        logger.info("Coleccion ID: {} eliminada correctamente. Tiempo: {}", coleccionId,endTime);
+    }
 
     @Override
-    public void realizarCambioSobreEstado(UUID solicitudId, Estado estado){
-        webClientAgr.put().uri( uriBuilder -> uriBuilder
-                        .path("/solicitudes/{solicitudId}")
-                        .build(solicitudId)).contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(estado).retrieve().bodyToMono(Void.class).block();
+    public void realizarCambioSobreEstado(UUID solicitudId, Estado estado, String username){
+        logger.info("Cambiando estado de Solicitud ID: {} a {}. Solicitado por Administrador: {}", solicitudId, estado,username);
+        long startTime = System.currentTimeMillis();
+        try {
+            webClientAgr.put().uri(uriBuilder -> uriBuilder
+                            .path("/solicitudes/{solicitudId}")
+                            .build(solicitudId)).contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(estado).retrieve().bodyToMono(Void.class).block();
+            long duration = System.currentTimeMillis() - startTime;
+            logger.info("Estado de solicitud actualizado correctamente. Tiempo: {} ms", duration);
+        }catch (WebClientResponseException e) {
+        logger.error("Error al cambiar estado de solicitud en Agregador. Status: {}, Body: {}", e.getStatusCode(), e.getResponseBodyAsString());
+        throw new RuntimeException("Error en Agregador al cambiar estado", e);
+        }
     }
+
+
     @Override
-    public void importarFuente(ArchivoDTO dto) throws IOException {
+    public void importarFuente(ArchivoDTO dto, String username) throws IOException {
+        logger.info("Iniciando importación de fuente estática: {}. Subido por Administrador: {}", dto.getNombreArchivo(), username);
+        long startTime = System.currentTimeMillis();
+
         byte[] bytes = Base64.getDecoder().decode(dto.getContenido());
 
         MultipartFile archivo = new MockMultipartFile(
                 dto.getNombreArchivo(),
                 dto.getNombreArchivo(),
                 null,
-                bytes) {
-        };
+                bytes);
 
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("archivo", new MultipartFileResource(archivo));
         body.add("formato", dto.getFormato().name());
 
-        webClientEst.put()
-                .uri("/fuenteEstatica")
-                .contentType(MediaType.MULTIPART_FORM_DATA)
-                .body(BodyInserters.fromMultipartData(body))
-                .retrieve()
-                .toBodilessEntity()
-                .block();
+        try {
+            webClientEst.put()
+                    .uri("/fuenteEstatica")
+                    .contentType(MediaType.MULTIPART_FORM_DATA)
+                    .body(BodyInserters.fromMultipartData(body))
+                    .retrieve()
+                    .toBodilessEntity()
+                    .block();
+
+            long duration = System.currentTimeMillis() - startTime;
+            logger.info("Fuente importada exitosamente en Servicio Estático. Tiempo: {} ms", duration);
+
+        } catch (WebClientResponseException e) {
+            logger.error("Error al importar fuente en Servicio Estático. Status: {}", e.getStatusCode());
+            throw new RuntimeException("Fallo al importar fuente estática", e);
+        }
     }
 
     @Override
-    public ColeccionDTO configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo) {
-        return webClientAgr.put()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/colecciones/{id}/algoritmo")
-                        .queryParam("tipoAlgoritmo", algoritmo.name())
-                        .build(coleccionId))
-                .retrieve()
-                .bodyToMono(ColeccionDTO.class)
-                .block();
+    public ColeccionDTO configurarAlgoritmo(UUID coleccionId, AlgoritmoDeConsenso algoritmo, String username) {
+        logger.info("Configurando algoritmo {} para colección ID: {}. Solicitado por Administrador: {}", algoritmo, coleccionId,username);
+        long startTime = System.currentTimeMillis();
+
+        try {
+            ColeccionDTO result = webClientAgr.put()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/colecciones/{id}/algoritmo")
+                            .queryParam("tipoAlgoritmo", algoritmo.name())
+                            .build(coleccionId))
+                    .retrieve()
+                    .bodyToMono(ColeccionDTO.class)
+                    .block();
+
+            long endTime = System.currentTimeMillis() - startTime;
+            logger.info("Algoritmo configurado correctamente. Tiempo: {} ms", endTime);
+            return result;
+
+        } catch (WebClientResponseException e) {
+            logger.error("Error al configurar algoritmo en Agregador: {}", e.getResponseBodyAsString());
+            throw e;
+        }
     }
 
     @Override
@@ -544,9 +596,25 @@ public class OrquestadorService implements IOrquestadorService {
     }
 
     @Override
-    public void realizarCambioSobreHecho(CambioDeHechoDTO dto){
-        webClientAgr.put().uri("/hechos/realizarCambio").contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(dto).retrieve().bodyToMono(Void.class).block();
+    public void realizarCambioSobreHecho(CambioDeHechoDTO dto, String username){
+        logger.info("Realizando cambio sobre Hecho ID: {}. Realizado por: {}", dto.getHechoId(), username);
+        long startTime = System.currentTimeMillis();
+
+        try {
+            webClientAgr.put().uri("/hechos/realizarCambio")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(dto)
+                    .retrieve()
+                    .bodyToMono(Void.class)
+                    .block();
+
+            long endTime = System.currentTimeMillis() - startTime;
+            logger.info("Cambio sobre hecho aplicado correctamente en Agregador. Tiempo: {} ms", endTime);
+
+        } catch (WebClientResponseException e) {
+            logger.error("Error al realizar cambio sobre hecho en Agregador. Status: {}", e.getStatusCode());
+            throw new RuntimeException("Error en Agregador al moderar hecho", e);
+        }
     }
 
     @Override
