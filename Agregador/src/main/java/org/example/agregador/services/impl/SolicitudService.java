@@ -1,5 +1,7 @@
 package org.example.agregador.services.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.Transient;
 import jakarta.transaction.Transactional;
 import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
@@ -20,12 +22,17 @@ import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -36,19 +43,23 @@ import java.util.stream.Collectors;
 @Service
 public class SolicitudService implements ISolicitudService {
 
+
     private static final Logger logger = LoggerFactory.getLogger(SolicitudService.class);
-    @Autowired
-    private ISolicitudRepository solicitudRepository;
-    @Autowired
-    private IContribuyenteRepository contribuyenteRepository;
-    @Autowired
-    private IHechoRepository hechoRepository;
-    @Autowired
-    private IHechoService hechoService;
-    @Autowired
-    private ModelMapper modelMapper;
-    @Autowired
-    private ICambioDeEstadoRepository cambioDeEstadoRepository;
+
+    @Autowired private ISolicitudRepository solicitudRepository;
+    @Autowired private IContribuyenteRepository contribuyenteRepository;
+    @Autowired private IHechoRepository hechoRepository;
+    @Autowired private IHechoService hechoService;
+    @Autowired private ModelMapper modelMapper;
+    @Autowired private ICambioDeEstadoRepository cambioDeEstadoRepository;
+
+    @Autowired private ObjectMapper objectMapper;
+
+    @Value("${spamcheck.apiKey}")
+    private String spamApiKey;
+
+    private static final HttpClient HTTP = HttpClient.newHttpClient();
+    private static final String SPAMCHECK_URL = "https://api.spamcheck.ai/api/v1/spam/check";
 
 
     @Override
@@ -60,34 +71,76 @@ public class SolicitudService implements ISolicitudService {
 
             Solicitud solicitud = new Solicitud(hecho, solicitudDTO.getDescripcion());
 
-            if (!solicitud.descripcionValida()) {       //TODO: Hacer esto en el front
+            if (!solicitud.descripcionValida()) {
                 throw new ValidationException("La descripción de la solicitud no es válida");
             }
 
-            String nombreUsuario = solicitudDTO.getContribuyenteUsuario();
+            boolean esSpam = false;
+            try {
+                esSpam = checkSpamApi(solicitud.getDescripcion());
+            } catch (Exception ex) {
+                logger.warn("SpamCheckAI falló, se guarda como Pendiente. {}", ex.getMessage());
+            }
 
+            solicitud.setEstado(esSpam ? Estado.Spam : Estado.Pendiente);
+
+            //TODO: Corregir esto el nombreUsuario no esta en la BD porq solo se gaurda el ID, codigo Legacy?
+            String nombreUsuario = solicitudDTO.getContribuyenteUsuario();
             if (nombreUsuario != null && !nombreUsuario.isBlank()) {
                 try {
                     Persona denunciante = contribuyenteRepository.findByNombreUsuario(nombreUsuario);
-
                     if (denunciante == null) {
                         denunciante = new Persona();
                         denunciante.setNombreUsuario(nombreUsuario);
                     }
-                     solicitud.setPersona(denunciante);
-                    
+                    solicitud.setPersona(denunciante);
                 } catch (Exception e) {
-                    System.out.println("No se pudo asociar el usuario '" + nombreUsuario + "' a la denuncia. Se guardará como anónima. Error: " + e.getMessage());
+                    System.out.println("No se pudo asociar el usuario '" + nombreUsuario +
+                            "' a la denuncia. Se guardará como anónima. Error: " + e.getMessage());
                 }
             }
 
             solicitudRepository.save(solicitud);
 
-            hechoService.marcarHechoComoDenunciado(solicitudDTO.getHechoId());
+            if (!esSpam) {
+                hechoService.marcarHechoComoDenunciado(solicitudDTO.getHechoId());
+            }
 
         } catch (Exception e) {
             throw new Exception("Error al guardar la denuncia: " + e.getMessage());
         }
+    }
+
+    private boolean checkSpamApi(String text) throws Exception {
+        if (text == null || text.isBlank()) return false;
+
+        String payload = """
+          {"body":{"content":%s}}
+        """.formatted(objectMapper.writeValueAsString(text));
+
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(SPAMCHECK_URL))
+                .header("Api-Key", spamApiKey)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(payload))
+                .build();
+
+        HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+        if (resp.statusCode() / 100 != 2) {
+            throw new RuntimeException("SpamCheckAI status=" + resp.statusCode() + " body=" + resp.body());
+        }
+
+        JsonNode json = objectMapper.readTree(resp.body());
+
+        if (json.has("spam")) return json.get("spam").asBoolean();
+        if (json.has("content") && json.get("content").has("spam"))
+            return json.get("content").get("spam").asBoolean();
+
+        double score =
+                json.path("spam_score").asDouble(
+                        json.path("content").path("spam_score").asDouble(0.0));
+
+        return score > 0.5;
     }
 
     public SolicitudOutputDTO getSolicitud(UUID denunciaID){

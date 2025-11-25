@@ -1,6 +1,5 @@
 package org.example.agregador.services.impl;
 
-import lombok.extern.log4j.Log4j;
 import lombok.extern.slf4j.Slf4j;
 import org.example.agregador.models.dtos.inputDTOs.CambioDeEstadoInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.CambioDeEstadoOutputDTO;
@@ -8,7 +7,6 @@ import org.example.agregador.models.entities.CambioDeEstadoDeSolicitud;
 import org.example.agregador.models.entities.Estado;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Solicitud;
-import org.example.agregador.models.entities.spam.DetectorSpam;
 import org.example.agregador.models.repositories.ICambioDeEstadoRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.ISolicitudRepository;
@@ -21,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
 import java.time.ZonedDateTime; import java.time.ZoneId;
 import java.util.UUID;
 
@@ -54,15 +51,6 @@ public class CambioDeEstadoService implements ICambiosDeEstadoService {
         CambioDeEstadoDeSolicitud cambio = modelMapper.map(cambioDTO, CambioDeEstadoDeSolicitud.class);
 
         cambioDeEstadoRepository.save(cambio);
-
-        if (cambioDTO.getEstado().equals(Estado.Spam)) {
-            try {
-                DetectorSpam.agregarSolicitudSpam(solicitud.getDescripcion());
-            } catch (Exception e) {
-                log.error("Error al agregar la solicitud a la lista de spam: {}", e.getMessage());
-                throw new InternalServerException("Error al agregar la solicitud a la lista de spam");
-            }
-        }
 
         if (cambioDTO.getEstado().equals(Estado.Aceptada)) {
             Hecho hecho = solicitud.getHecho();

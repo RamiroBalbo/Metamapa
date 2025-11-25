@@ -4,7 +4,6 @@ import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
 import org.example.agregador.models.entities.Hecho;
 import org.example.agregador.models.entities.Personas.Persona;
 import org.example.agregador.models.entities.Solicitud;
-import org.example.agregador.models.entities.spam.DetectorSpam;
 import org.example.agregador.models.repositories.*;
 import org.example.fuentedinamica.models.repositories.IMultimediaRepository;
 import org.junit.jupiter.api.BeforeEach;
