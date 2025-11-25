@@ -17,10 +17,12 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -96,9 +98,19 @@ public class OrquestadorController {
 
 
     @PostMapping("/hechos/solicitud/{hechoId}")
-    public ResponseEntity<Void> solicitudEliminacion(@RequestBody SolicitudDTO solicitud){ // TODO: Hacer input output en todo
-        orquestadorService.solicitarEliminacion(solicitud);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<?> solicitudEliminacion(@RequestBody SolicitudDTO solicitud){ // TODO: Hacer input output en todo
+        try{
+            orquestadorService.solicitarEliminacion(solicitud);
+            return ResponseEntity.ok().build();
+        } catch (WebClientResponseException e) {
+            String mensajeErrorBackend = e.getResponseBodyAsString();
+            return ResponseEntity.status(e.getStatusCode())
+                    .body(Map.of("message", mensajeErrorBackend));
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "Error interno: " + e.getMessage()));
+        }
     }
 
     @GetMapping("/categorias")

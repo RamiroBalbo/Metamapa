@@ -5,9 +5,13 @@ import org.example.agregador.models.dtos.inputDTOs.SolicitudInputDTO;
 import org.example.agregador.models.dtos.outputDTOs.SolicitudOutputDTO;
 import org.example.agregador.models.entities.Estado;
 import org.example.agregador.services.ISolicitudService;
+import org.example.utils.ErrorHandler.gloabalExceptions.NotFoundException;
+import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,12 +26,26 @@ public class SolicitudController {
     @Autowired
     private ISolicitudService solicitudService;
 
-    @PostMapping("/nueva") //TODO: revisar nombres
-    @Tag(name = "public")
-    public void cargarDenuncia(@RequestBody SolicitudInputDTO solicitud) throws Exception {
+    @PostMapping("/nueva")
+    public ResponseEntity<?> cargarDenuncia(@RequestBody SolicitudInputDTO solicitud) {
         logger.info("Solicitud para crear nueva Solicitud/Denuncia.");
-        solicitudService.cargarDenuncia(solicitud);
-        logger.info("Nueva Solicitud creada correctamente.");
+        try {
+            solicitudService.cargarDenuncia(solicitud);
+            logger.info("Nueva Solicitud creada correctamente.");
+            return ResponseEntity.ok().build();
+
+        } catch (ValidationException e) {
+            logger.warn("Solicitud rechazada por validación: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(e.getMessage());
+
+        } catch (NotFoundException e) {
+            logger.error("Error: Recurso no encontrado.", e);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+
+        } catch (Exception e) {
+            logger.error("Error interno al cargar denuncia", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error interno al procesar la solicitud.");
+        }
     }
 
     @GetMapping("/{solicitudId}")

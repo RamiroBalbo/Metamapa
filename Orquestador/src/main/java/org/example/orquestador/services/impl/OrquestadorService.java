@@ -444,6 +444,7 @@ public class OrquestadorService implements IOrquestadorService {
     public void solicitarEliminacion(SolicitudDTO solicitud) {
         logger.info("Iniciando solicitud de eliminación para Hecho ID: {} por Contribuyente: {}",
                 solicitud.getHechoId(), solicitud.getContribuyenteUsuario());
+
         SolicitudInputDTO newSoli = new SolicitudInputDTO();
         newSoli.setDescripcion(solicitud.getDescripcion());
         newSoli.setHechoId(solicitud.getHechoId());
@@ -451,29 +452,38 @@ public class OrquestadorService implements IOrquestadorService {
         newSoli.setContribuyenteUsuario(solicitud.getContribuyenteUsuario());
 
         long startTime = System.currentTimeMillis();
+
         try {
-            webClientAgr.post().uri("/solicitudes/nueva")
+            webClientAgr.post()
+                    .uri("/solicitudes/nueva")
                     .contentType(MediaType.APPLICATION_JSON)
                     .bodyValue(newSoli)
                     .retrieve()
-                    .onStatus(status -> status.isError(), clientResponse ->
+                    .onStatus(HttpStatusCode::isError, clientResponse ->
                             clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
-                                logger.error("Error 800: {} - Cuerpo: {}", clientResponse.statusCode(), errorBody);
+                                logger.error("Error del Agregador ({}): {}", clientResponse.statusCode(), errorBody);
+
                                 return Mono.error(new WebClientResponseException(
-                                        "Fallo del servicio de solicitudes (8080)",
+                                        errorBody,
                                         clientResponse.statusCode().value(),
                                         clientResponse.statusCode().toString(),
                                         clientResponse.headers().asHttpHeaders(),
                                         errorBody.getBytes(),
-                                        null));
-                            }))
+                                        null
+                                ));
+                            })
+                    )
                     .bodyToMono(Void.class)
                     .block();
-            long endTime = System.currentTimeMillis()-startTime;
+
+            long endTime = System.currentTimeMillis() - startTime;
             logger.info("Solicitud de eliminación creada correctamente. Tiempo Agregador: {} ms", endTime);
-        } catch (Exception e) {
-            logger.error("Fallo al procesar solicitud de eliminación", e);
+
+        } catch (WebClientResponseException e) {
             throw e;
+        } catch (Exception e) {
+            logger.error("Fallo inesperado al procesar solicitud de eliminación", e);
+            throw new RuntimeException("Error interno al conectar con el servicio de denuncias.", e);
         }
     }
 

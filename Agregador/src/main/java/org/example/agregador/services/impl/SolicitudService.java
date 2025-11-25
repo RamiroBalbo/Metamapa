@@ -80,16 +80,23 @@ public class SolicitudService implements ISolicitudService {
                 throw new ValidationException("La descripción de la solicitud no es válida");
             }
 
-            boolean esSpam = false;
             logger.debug("Verificando descripción con SpamCheckAI...");
             try {
-                esSpam = checkSpamApi(solicitud.getDescripcion());
+                boolean esSpam = checkSpamApi(solicitud.getDescripcion());
                 logger.info("Resultado de SpamCheckAI: esSpam = {}", esSpam);
+
+                if (esSpam) {
+                    logger.warn("Solicitud rechazada por ser detectada como SPAM.");
+                    throw new ValidationException("Su solicitud ha sido rechazada porque el sistema detectó contenido sospechoso.");
+                }
+
+            } catch (ValidationException ve) {
+                throw ve;
             } catch (Exception ex) {
-                logger.warn("SpamCheckAI falló, se guarda como Pendiente. Mensaje: {}", ex.getMessage());
+                logger.warn("SpamCheckAI falló, se asume NO es spam y se continúa. Mensaje: {}", ex.getMessage());
             }
 
-            solicitud.setEstado(esSpam ? Estado.Spam : Estado.Pendiente);
+            solicitud.setEstado(Estado.Pendiente);
 
             // TODO: Corregir esto el nombreUsuario no esta en la BD porq solo se gaurda el ID, codigo Legacy?
             String nombreUsuario = solicitudDTO.getContribuyenteUsuario();
@@ -106,7 +113,6 @@ public class SolicitudService implements ISolicitudService {
                     logger.debug("Usuario '{}' asociado a la solicitud.", nombreUsuario);
                 } catch (Exception e) {
                     logger.error("No se pudo asociar el usuario '{}' a la denuncia. Se guardará como anónima. Error: {}", nombreUsuario, e.getMessage());
-                    // System.out.println del código original, reemplazado por logger.error
                 }
             } else {
                 logger.debug("Solicitud cargada como anónima (sin nombreUsuario).");
@@ -115,10 +121,10 @@ public class SolicitudService implements ISolicitudService {
             solicitudRepository.save(solicitud);
             logger.info("Solicitud ID: {} guardada exitosamente con estado: {}", solicitud.getSolicitudId(), solicitud.getEstado());
 
-            if (!esSpam) {
-                hechoService.marcarHechoComoDenunciado(solicitudDTO.getHechoId());
-                logger.debug("Hecho ID: {} marcado como denunciado.", solicitudDTO.getHechoId());
-            }
+
+            hechoService.marcarHechoComoDenunciado(solicitudDTO.getHechoId());
+            logger.debug("Hecho ID: {} marcado como denunciado.", solicitudDTO.getHechoId());
+
 
         } catch (NotFoundException | ValidationException e) {
             logger.error("Error de negocio al cargar la denuncia: {}", e.getMessage());
@@ -152,16 +158,14 @@ public class SolicitudService implements ISolicitudService {
         }
 
         JsonNode json = objectMapper.readTree(resp.body());
-
         boolean isSpam = false;
-        if (json.has("spam")) isSpam = json.get("spam").asBoolean();
-        else if (json.has("content") && json.get("content").has("spam"))
-            isSpam = json.get("content").get("spam").asBoolean();
-        else {
-            double score =
-                    json.path("spam_score").asDouble(
-                            json.path("content").path("spam_score").asDouble(0.0));
-            isSpam = score > 0.5;
+
+        if (json.has("content") && json.get("content").has("spam")) {
+            JsonNode spamNode = json.get("content").get("spam");
+
+            if (spamNode.has("result")) {
+                isSpam = spamNode.get("result").asBoolean();
+            }
         }
 
         logger.debug("SpamCheckAI JSON parseado. Es spam: {}", isSpam);
@@ -226,7 +230,7 @@ public class SolicitudService implements ISolicitudService {
 
         if (nuevoEstado == Estado.Aceptada) {
             logger.warn("Solicitud {} aceptada. Iniciando borrado de hecho asociado y solicitudes relacionadas.", solicitudId);
-            // System.out.println del código original, reemplazado por logger.warn
+
 
             try{
                 UUID hechoId = solicitud.getHecho().getId();
