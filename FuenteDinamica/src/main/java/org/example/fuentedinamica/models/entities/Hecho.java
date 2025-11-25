@@ -45,7 +45,7 @@ public class Hecho {
     private Boolean consultado;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "contribuyente_id")
+    @JoinColumn(name = "contribuyente_id", nullable = true)
     private Persona contribuyente;
 
     @ElementCollection

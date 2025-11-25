@@ -5,8 +5,6 @@ import org.example.fuentedinamica.models.dtos.inputDTOs.HechoInputDTO;
 import org.example.fuentedinamica.models.dtos.outputDTOs.HechoOutputDTO;
 import org.example.fuentedinamica.models.entities.Hecho;
 import org.example.fuentedinamica.services.IHechoService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -22,15 +20,15 @@ public class HechoController {
     @Autowired
     private IHechoService hechoService;
 
-    private static final Logger logger = LoggerFactory.getLogger(HechoController.class);
+    //TODO: Falta editarHecho
 
-    @PostMapping("/{contribuyenteId}")
-    public ResponseEntity<UUID> createHecho(@PathVariable UUID contribuyenteId, @RequestBody HechoInputDTO dto) throws Exception {
-        logger.info("Recibida solicitud POST para la creacion de un hecho dinamico por Contribuyente ID: {}", contribuyenteId);
+    @PostMapping()
+    public ResponseEntity<UUID> createHecho(@RequestBody HechoInputDTO dto) throws Exception {
         UUID idHechoCreado = hechoService.create(dto);
-        logger.info("Hecho creado exitosamente, ID: {}", idHechoCreado);
+
         return new ResponseEntity<>(idHechoCreado, HttpStatus.CREATED);
     }
+
 
     @GetMapping
     public List<HechoOutputDTO> getAllHechos() throws Exception {

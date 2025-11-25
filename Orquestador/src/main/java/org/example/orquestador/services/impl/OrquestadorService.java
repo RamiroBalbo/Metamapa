@@ -253,16 +253,19 @@ public class OrquestadorService implements IOrquestadorService {
 
     @Override
     public UUID subirHecho(String username,HechoDTO hechoDTO){
-        Usuario usuario = usuarioRepository.findByUsername(username).
-                orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
-        UsuarioDTO userDto = UsuarioDTO.fromEntity(usuario);
+        UsuarioDTO userDto = null;
+        if (username != null) {
+            Usuario usuario = usuarioRepository.findByUsername(username)
+                    .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
+            userDto = UsuarioDTO.fromEntity(usuario);
+        }
         HechoDinamicaDTO hechoDin = hechoToHechoDin(hechoDTO, userDto);
         logger.debug("Subiendo un hecho dinamico: {}", hechoDin);
 
         try {
             long startTime = System.currentTimeMillis();
             UUID hechoId = webClientDin.post()
-                    .uri(uriBuilder -> uriBuilder.path("/hechos/{contribuyenteId}").build(usuario.getUsuarioId()))
+                    .uri("/hechos")
                     .contentType(MediaType.APPLICATION_JSON)
                     .bodyValue(hechoDin)
                     .retrieve()
