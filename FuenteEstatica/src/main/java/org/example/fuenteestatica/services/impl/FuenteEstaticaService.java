@@ -12,6 +12,8 @@ import org.example.utils.ErrorHandler.gloabalExceptions.InternalServerException;
 import org.example.utils.ErrorHandler.gloabalExceptions.ValidationException;
 import org.example.utils.MapperDTO.ModelMapperConfig;
 import org.modelmapper.ModelMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Import;
@@ -37,12 +39,16 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
     @Autowired
     private IHechoRepository hechoRepository;
 
+    private static final Logger logger = LoggerFactory.getLogger(FuenteEstaticaService.class);
+
     @Value("${app.upload.base-dir}")
     private String uploadBaseDir;
 
     @Override
     @Transactional
     public void create(FuenteInputDTO inputDTO) {
+        logger.info("Solicitud para crear nueva fuente estatica");
+        long starTime= System.currentTimeMillis();
         MultipartFile archivoMultipart = inputDTO.getArchivo();
         FormatoArchivo formato = inputDTO.getFormato();
 
@@ -60,7 +66,7 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
 
             Path target = fileDir.resolve(safeName).toAbsolutePath().normalize();
 
-            log.info("Recibida solicitud para crear fuente con archivo: {} en {}", original, target.toString());
+            logger.info("Recibida solicitud para crear fuente con archivo: {} en {}", original, target.toString());
 
             archivoMultipart.transferTo(target.toFile());
 
@@ -69,6 +75,7 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
             String extension = fuente.obtenerExtension();
             if (extension == null || !fuente.formatoDisponible(extension)) {
                 Files.deleteIfExists(target);
+                logger.error("Formato no soportado. Formato: {}",extension);
                 throw new ValidationException("Formato no soportado: " + extension);
             }
 
@@ -77,7 +84,8 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
             fuenteRepository.save(fuente);
             hechoRepository.saveAll(hechos);
 
-            log.info("Se guardaron {} hechos en la BD", hechos.size());
+            long endTime = System.currentTimeMillis()-starTime;
+            log.info("Se guardaron {} hechos en la BD. Tiempo: {} ms", hechos.size(), endTime);
 
         } catch (IOException e) {
             log.error("Error guardando archivo en {}", fileDir.toAbsolutePath().toString(), e);
