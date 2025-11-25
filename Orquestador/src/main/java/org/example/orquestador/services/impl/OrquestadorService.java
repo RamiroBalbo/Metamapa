@@ -260,7 +260,7 @@ public class OrquestadorService implements IOrquestadorService {
         logger.debug("Subiendo un hecho dinamico: {}", hechoDin);
 
         try {
-            long startTime = System.currentTimeMillis(); // sE inicia medicion de tiempo para ver cuanto tarda en realizar la tarea
+            long startTime = System.currentTimeMillis();
             UUID hechoId = webClientDin.post()
                     .uri(uriBuilder -> uriBuilder.path("/hechos/{contribuyenteId}").build(usuario.getUsuarioId()))
                     .contentType(MediaType.APPLICATION_JSON)
@@ -268,7 +268,7 @@ public class OrquestadorService implements IOrquestadorService {
                     .retrieve()
                     .bodyToMono(UUID.class)
                     .block();
-            long endTime= System.currentTimeMillis(); //finaliza
+            long endTime= System.currentTimeMillis();
             logger.info("Recibido id {} del servicio dinamico. Tiempo de respuesta: {} ms", hechoId, endTime-startTime);
             return hechoId;
 
@@ -371,11 +371,9 @@ public class OrquestadorService implements IOrquestadorService {
     public ColeccionDTO subirColeccion(ColeccionDTO coleccion) {
         logger.info("Iniciando creacion de nueva Coleccion: {}", coleccion.getTituloColeccion());
 
-        // Parseo filtrosJson -> lista (por si viene del form)
         List<FiltroRequestDTO> filtros = parseFiltrosJson(coleccion.getFiltrosJson());
         coleccion.setFiltrosDePertenencia(filtros);
 
-        // Armo el body que el Agregador entiende
         ColeccionInputDTO body = mapToInput(coleccion);
         long startTime = System.currentTimeMillis();
         try {
@@ -384,7 +382,7 @@ public class OrquestadorService implements IOrquestadorService {
                     .contentType(MediaType.APPLICATION_JSON)
                     .bodyValue(body)
                     .retrieve()
-                    .bodyToMono(ColeccionDTO.class) // lo que devuelva el agregador
+                    .bodyToMono(ColeccionDTO.class)
                     .block();
             long endTime = System.currentTimeMillis() -startTime;
             logger.info("Coleccion creada exitosamente. Id: {}. Tiempo: {}", resultado.getIdColeccion(), endTime);
@@ -401,27 +399,24 @@ public class OrquestadorService implements IOrquestadorService {
         Usuario usuario = usuarioRepository.findByUsername(nombre).orElseThrow();
         logger.info("Usuario Id {} editando coleccion ID: {}", usuario.getUsuarioId(),coleccionId);
 
-        // Parseo filtros del form si hace falta
         List<FiltroRequestDTO> filtros = parseFiltrosJson(coleccionDTO.getFiltrosJson());
         coleccionDTO.setFiltrosDePertenencia(filtros);
 
-        // Body que el agregador entiende
         ColeccionInputDTO body = mapToInput(coleccionDTO);
 
         long startTime = System.currentTimeMillis();
 
         try {
-            // Llamada al AGREGADOR (8080) → webClientAgr
             webClientAgr.put()
                     .uri("/colecciones/{id}", coleccionId)
                     .contentType(MediaType.APPLICATION_JSON)
                     .bodyValue(body)
                     .retrieve()
-                    .toBodilessEntity()   // el agregador devuelve 204 No Content
+                    .toBodilessEntity()
                     .block();
             long endTime = System.currentTimeMillis() -startTime;
             logger.info("Coleccion ID: {} actualizada correctamente. Tiempo: {}", coleccionId, endTime);
-            // Después de actualizar, leo la colección ya persistida
+
             return obtenerColeccion(coleccionId);
 
         } catch (WebClientResponseException e) {
@@ -474,7 +469,6 @@ public class OrquestadorService implements IOrquestadorService {
                     }
                     return clientResponse.bodyToMono(String.class)
                             .flatMap(errorBody -> {
-                                // Si el error del body es el confuso, se lanza uno mejor
                                 if (errorBody != null && errorBody.contains("El nombre de la colección es obligatorio")) {
                                     return Mono.error(new RuntimeException("Fallo en la eliminación. El Agregador devolvió un error de validación inesperado."));
                                 }
@@ -579,20 +573,16 @@ public class OrquestadorService implements IOrquestadorService {
         input.setTituloColeccion(dto.getTituloColeccion());
         input.setDescripcionColeccion(dto.getDescripcionColeccion());
 
-        // Enum -> String para el agregador
         input.setAlgoritmoDeConsenso(
                 dto.getAlgoritmoDeConsenso() != null
                         ? dto.getAlgoritmoDeConsenso().name()  // Ej: "SIN_ALGORITMO"
                         : null
         );
 
-        // Si querés mandar hechos (si no, dejalo en null)
         input.setHechos(dto.getHechos());
 
-        // --- Filtros ---
         List<FiltroRequestDTO> filtros = dto.getFiltrosDePertenencia();
 
-        // Si no está seteado pero viene filtrosJson desde el form, lo parseo
         if ((filtros == null || filtros.isEmpty())
                 && dto.getFiltrosJson() != null
                 && !dto.getFiltrosJson().isBlank()) {
@@ -609,7 +599,7 @@ public class OrquestadorService implements IOrquestadorService {
     @Override
     public List<String> subirArchivosMultimedia(List<MultipartFile> files) {
         System.out.println("Subiendo archivos multimedia..." + files.size() + " archivos ej: " + files.get(0).getName() + " - " + files.get(0).getContentType() + " - " + files.get(0).getSize() + " bytes");
-        // 1. Filtrar archivos no nulos o vacíos
+
         List<MultipartFile> validFiles = files.stream()
                 .filter(file -> file != null && !file.isEmpty())
                 .toList();
@@ -618,12 +608,10 @@ public class OrquestadorService implements IOrquestadorService {
             return Collections.emptyList();
         }
 
-        // 2. Construir el body multipart/form-data
+
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         try {
             for (MultipartFile file : validFiles) {
-                // IMPORTANTE: Asegúrate de que el nombre aquí "file" coincide con el
-                // @RequestParam("file") del servicio de multimedia real.
                 body.add("file", new MultipartFileResource(file));
             }
         } catch (IOException e) {
