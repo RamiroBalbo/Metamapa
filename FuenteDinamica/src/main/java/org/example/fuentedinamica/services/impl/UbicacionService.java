@@ -117,7 +117,7 @@ public class UbicacionService implements IUbicacionService {
         // ubicacion.setLatitud(dto.getLatitud());
         // ubicacion.setLongitud(dto.getLongitud());
 
-        if (dto.getProvincia() != null) {
+        if (dto.getProvincia() != null && !dto.getProvincia().isEmpty()) {
             Provincia provincia = provinciaRepository.findByNombre(dto.getProvincia());
             if (provincia == null) {
                 throw new NotFoundException("No se encontró la provincia: " + dto.getProvincia());
@@ -128,7 +128,7 @@ public class UbicacionService implements IUbicacionService {
         }
 
 
-        if (dto.getMunicipio() != null) {
+        if (dto.getMunicipio() != null && !dto.getMunicipio().isEmpty()) {
             Municipio municipio = municipioRepository.findByNombreAndProvincia_Codprovincia(dto.getMunicipio(), ubicacion.getProvincia().getCodprovincia());
             if (municipio == null) {
                 throw new NotFoundException("No se encontró el municipio: " + dto.getMunicipio());
@@ -137,7 +137,7 @@ public class UbicacionService implements IUbicacionService {
         }
 
 
-        if (dto.getCiudad() != null) {
+        if (dto.getCiudad() != null && !dto.getCiudad().isEmpty()) {
             Ciudad ciudad = ciudadRepository.findByNombreAndMunicipio_Id(dto.getCiudad(), ubicacion.getMunicipio().getId());
             if (ciudad == null) {
                 throw new NotFoundException("No se encontró la ciudad: " + dto.getCiudad());

@@ -30,7 +30,7 @@ public class HechoScheduler {
     private IHechoService hechoService;
 
 
-    @Scheduled(cron = "0 0 * * * *")
+    @Scheduled(fixedRate = 300000)
     @PostConstruct
     public void actualizarHechos() {
         List<Hecho> hechosTraidos = importadorDeFuentes.traerHechosDeFuentes();

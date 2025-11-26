@@ -31,6 +31,7 @@ public class HechoOutputDTO {
     private Integer altura;
     private Origen origen;
     private List<String> filePath;
+    private List<String> multimediaPaths;
 
     public static HechoOutputDTO fromEntity(Hecho e) {
         if (e == null) return null;

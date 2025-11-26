@@ -79,7 +79,9 @@ public class OrquestadorController {
 
     @GetMapping("/hechos/{hechoId}")
     public HechoDTO obtenerHecho(@PathVariable UUID hechoId){
-        return orquestadorService.obtenerHecho(hechoId);
+        HechoDTO dto = orquestadorService.obtenerHecho(hechoId);
+
+        return dto;
     }
 
     @GetMapping(value = "/hechosMapa", produces = MediaType.APPLICATION_JSON_VALUE)

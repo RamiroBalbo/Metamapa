@@ -30,7 +30,7 @@ public class SecurityConfig {
                     // --- 1. ENDPOINTS PÚBLICOS (acceso para todos) ---
                     auth.requestMatchers(
                             "/api/auth/registro","/api/auth/refresh","/api/auth","/api/auth/cambiar-password", // Todos los de autenticación
-                            "/api/oauth2/**"  // Endpoints de OAuth2
+                            "/api/oauth2/**" , "/api/multimediaProxy" // Endpoints de OAuth2
                     ).permitAll();
 
                     // Permite a CUALQUIERA leer datos (usando GET)

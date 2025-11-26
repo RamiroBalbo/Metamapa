@@ -173,11 +173,18 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
             hecho.setDescripcion(hechoDinamicoInputDTO.getDescripcion());
             hecho.setCategoria(categoriaService.create(hechoDinamicoInputDTO.getCategoria()));
 
-            Persona contribuyente = contribuyenteRepository.findById(hechoDinamicoInputDTO.getIdContribuyente()).orElse(null);
-            if (contribuyente == null) {
-                contribuyente = new Persona();
-                contribuyente.setId(hechoDinamicoInputDTO.getIdContribuyente());
-                contribuyenteRepository.save(contribuyente);
+            Persona contribuyente = null;
+            if (hechoDinamicoInputDTO.getIdContribuyente() != null) {
+
+                if(contribuyenteRepository.existsById(hechoDinamicoInputDTO.getIdContribuyente())) {
+                    contribuyente = contribuyenteRepository.findById(hechoDinamicoInputDTO.getIdContribuyente()).orElse(null);
+                } else {
+                    contribuyente = new Persona();
+                    contribuyente.setId(hechoDinamicoInputDTO.getIdContribuyente());
+                }
+                if (contribuyente != null) {
+                    contribuyenteRepository.save(contribuyente);
+                }
                 logger.debug("Nuevo contribuyente registrado ID: {}", hechoDinamicoInputDTO.getIdContribuyente());
             }
             hecho.setContribuyente(contribuyente);

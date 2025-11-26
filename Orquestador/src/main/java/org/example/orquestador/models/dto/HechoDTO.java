@@ -1,5 +1,6 @@
 package org.example.orquestador.models.dto;
 import lombok.Data;
+import lombok.Getter;
 import lombok.Setter;
 import org.example.orquestador.models.entities.Origen;
 
@@ -9,6 +10,7 @@ import java.util.UUID;
 
 @Data
 @Setter
+@Getter
 public class HechoDTO {
     private UUID id;
     private String titulo;
@@ -25,7 +27,7 @@ public class HechoDTO {
     private String calle;
     private Integer altura;
     private Origen origen;
-    private List<String> filePath;
+    private List<String> multimediaPaths;
 
     private List<String> multimedia;
 }

@@ -44,7 +44,7 @@ public class Hecho {
     @Column(name = "hechoConsultado", nullable = false)
     private Boolean consultado;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "contribuyente_id", nullable = true)
     private Persona contribuyente;
 
