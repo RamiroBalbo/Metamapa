@@ -288,8 +288,6 @@ public class ColeccionService implements IColeccionService {
             hechosFiltrados = filtro.aplicarFiltro(hechosFiltrados);
         }
 
-        coleccion.getHechos().clear();
-
         for (Hecho hecho : hechosFiltrados) {
             Hecho managedHecho = hechoRepository.findById(hecho.getId()).orElse(hecho);
             coleccion.getHechos().add(managedHecho);

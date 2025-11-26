@@ -314,6 +314,7 @@ public class OrquestadorService implements IOrquestadorService {
         hecho.setUbicacion(hechoToUbiDin(hechoDTO));
         hecho.setContribuyente(userDTO);
         hecho.setCategoria(hechoDTO.getCategoria().getNombre());
+        hecho.setMultimediaPaths(hechoDTO.getMultimediaPaths());
 
         return hecho;
     }

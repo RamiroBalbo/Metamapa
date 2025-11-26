@@ -8,6 +8,9 @@ import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.services.IColeccionService;
 import org.example.agregador.services.IHechoService;
 import org.example.agregador.services.IimportadorDeFuentes;
+import org.example.agregador.services.impl.ColeccionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -29,13 +32,15 @@ public class HechoScheduler {
     @Autowired
     private IHechoService hechoService;
 
+    private static final Logger logger = LoggerFactory.getLogger(ColeccionService.class);
+
 
     @Scheduled(fixedRate = 300000)
     @PostConstruct
     public void actualizarHechos() {
         List<Hecho> hechosTraidos = importadorDeFuentes.traerHechosDeFuentes();
         if (hechosTraidos == null || hechosTraidos.isEmpty()) {
-            System.out.println("No se trajeron hechos nuevos de las fuentes.");
+            logger.info("No se trajeron hechos nuevos de las fuentes.");
             return;
         }
 
@@ -54,21 +59,21 @@ public class HechoScheduler {
         if (!hechosParaGuardar.isEmpty()) {
             guardarHechos(hechosParaGuardar);
         } else {
-            System.out.println("No se encontraron hechos nuevos para guardar.");
+            logger.info("No se encontraron hechos nuevos para guardar.");
         }
     }
 
     private void guardarHechos(List<Hecho> hechosParaGuardar) {
 
-        System.out.println("Guardando " + hechosParaGuardar.size() + " hechos nuevos...");
+        logger.info("Guardando {} hechos nuevos...", hechosParaGuardar.size());
         List<Hecho> hechosGuardados = hechoRepository.saveAll(hechosParaGuardar);
-        System.out.println("Hechos guardados correctamente.");
+        logger.info("Hechos guardados correctamente.");
 
 
 
-        System.out.println("Actualizando colecciones con los nuevos hechos...");
+        logger.info("Actualizando colecciones con los nuevos hechos...");
         coleccionService.actualizarHechosDeColecciones(hechosGuardados);
-        System.out.println("Proceso de actualización de hechos completado.");
+        logger.info("Proceso de actualización de hechos completado.");
     }
 
 
