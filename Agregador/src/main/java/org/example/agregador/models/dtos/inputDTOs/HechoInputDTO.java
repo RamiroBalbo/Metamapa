@@ -16,7 +16,7 @@ public class HechoInputDTO {
 
     private String descripcion;
 
-    private String categoria;
+    private CategoriaInputDTO categoria;
 
     private ZonedDateTime fechaDelAcontecimiento;
 

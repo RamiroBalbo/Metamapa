@@ -157,8 +157,8 @@ public class HechoService implements IHechoService {
         if (dto.getDescripcion() != null) {
             hecho.setDescripcion(dto.getDescripcion());
         }
-        if (dto.getCategoria() != null) {
-            hecho.setCategoria(new Categoria(dto.getCategoria()));
+        if (dto.getCategoria().getNombre() != null) {
+            hecho.setCategoria(new Categoria(dto.getCategoria().getNombre()));
         }
         if (dto.getFechaDelAcontecimiento() != null) {
             hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
