@@ -17,9 +17,11 @@ import org.example.agregador.models.entities.ubicacion.Ciudad;
 import org.example.agregador.models.entities.ubicacion.Municipio;
 import org.example.agregador.models.entities.ubicacion.Provincia;
 import org.example.agregador.models.entities.ubicacion.Ubicacion;
+import org.example.agregador.models.repositories.ICategoriaRepository;
 import org.example.agregador.models.repositories.IColeccionesRepository;
 import org.example.agregador.models.repositories.IHechoRepository;
 import org.example.agregador.models.repositories.IUbicacionRepository;
+import org.example.agregador.services.ICategoriaService;
 import org.example.agregador.services.IHechoService;
 import org.example.agregador.services.IUbicacionService;
 import org.example.utils.ErrorHandler.gloabalExceptions.ConflictException;
@@ -56,6 +58,9 @@ public class HechoService implements IHechoService {
 
     @Autowired
     private IUbicacionService ubicacionService;
+
+    @Autowired
+    private ICategoriaRepository categoriaRepository;
 
     @Autowired
     private IColeccionesRepository coleccionRepository;
@@ -158,7 +163,8 @@ public class HechoService implements IHechoService {
             hecho.setDescripcion(dto.getDescripcion());
         }
         if (dto.getCategoria().getNombre() != null) {
-            hecho.setCategoria(new Categoria(dto.getCategoria().getNombre()));
+            Categoria cat = categoriaRepository.findByNombre(dto.getCategoria().getNombre());
+            hecho.setCategoria(cat);
         }
         if (dto.getFechaDelAcontecimiento() != null) {
             hecho.setFechaDelAcontecimiento(dto.getFechaDelAcontecimiento());
