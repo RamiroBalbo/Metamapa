@@ -27,6 +27,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api")
+@CrossOrigin(origins = "http://metamapa.ddns.net:8085")
 public class OrquestadorController {
 
     private static final Logger logger = LoggerFactory.getLogger(OrquestadorController.class);

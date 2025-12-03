@@ -79,7 +79,7 @@ public class HechoService implements IHechoService {
                 }
 
             } catch (IOException e) {
-                System.out.println("❌ Error importando hechos desde fuente: " + fuente);
+                System.out.println(" Error importando hechos desde fuente: " + fuente);
                 e.printStackTrace();
                 throw new RuntimeException("Error importando hechos desde " + fuente, e);
             }

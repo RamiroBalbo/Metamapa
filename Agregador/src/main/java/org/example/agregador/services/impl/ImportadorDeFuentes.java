@@ -183,7 +183,11 @@ public class ImportadorDeFuentes implements IimportadorDeFuentes {
                     contribuyente.setId(hechoDinamicoInputDTO.getIdContribuyente());
                 }
                 if (contribuyente != null) {
-                    contribuyenteRepository.save(contribuyente);
+                    try {
+                        contribuyenteRepository.save(contribuyente);
+                    } catch (Exception e) {
+                        logger.info(e.getMessage());
+                    }
                 }
                 logger.debug("Nuevo contribuyente registrado ID: {}", hechoDinamicoInputDTO.getIdContribuyente());
             }
