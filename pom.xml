@@ -14,12 +14,6 @@
     <name>MetaMap Root</name>
     <description>POM raíz multi-módulo</description>
 
-    <!-- Versiones comunes -->
-    <properties>
-        <java.version>17</java.version>
-        <spring-boot.version>3.5.0</spring-boot.version>
-    </properties>
-
     <!-- Manejo de versiones compartidas (opcional pero prolijo) -->
     <dependencyManagement>
         <dependencies>
@@ -49,4 +43,10 @@
         <!-- Entregas tampoco son módulos de build -->
     </modules>
 
+    <properties>
+        <java.version>17</java.version>
+        <spring-boot.version>3.5.0</spring-boot.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    </properties>
 </project>

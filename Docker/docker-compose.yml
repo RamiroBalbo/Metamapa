@@ -1,0 +1,244 @@
+services:
+  # --- INFRAESTRUCTURA (MinIO) ---
+  minio:
+    image: minio/minio
+    restart: always
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: "12345678"
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
+  createbuckets:
+    image: minio/mc
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set local http://127.0.0.1:9000 admin 12345678;
+      /usr/bin/mc mb local/prueba;
+      /usr/bin/mc anonymous set public local/prueba;
+      exit 0;
+      "
+
+  # --- SERVICIOS CON TRAZABILIDAD (Grafana Cloud) ---
+
+  agregador:
+    image: ghcr.io/tuuser/agregador:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./opentelemetry-javaagent.jar:/agent.jar
+    environment:
+      # Trazabilidad
+      JAVA_TOOL_OPTIONS: "-javaagent:/agent.jar"
+      OTEL_SERVICE_NAME: "agregador"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://otlp-gateway-prod-sa-east-1.grafana.net/otlp"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+      OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic MTQ2MTU1MzpnbGNfZXlKdklqb2lNVFl4TURVMU15SXNJbTRpT2lKMGNHUnBJaXdpYXlJNklsVTJiR0pWWVdNNWNUWXdNWEUzU2prNGNUVlBhM2xvTlNJc0ltMGlPbnNpY2lJNkluQnliMlF0YzJFdFpXRnpkQzB4SW4xOQ=="
+
+      # App Config
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/agregador_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 1234
+      SPRING_PROFILES_ACTIVE: prod
+      DINAMICA_URL: http://fuentedinamica:8083
+      ESTATICA_URL: http://fuenteestatica:8081
+      PROXY_URL: http://fuenteproxy:8082
+      ESTADISTICA_URL: http://estadistica:8086
+    depends_on:
+      - fuentedinamica
+      - fuenteestatica
+      - fuenteproxy
+      - estadistica
+
+  orquestador:
+    image: ghcr.io/tuuser/orquestador:latest
+    restart: unless-stopped
+    ports:
+      - "8084:8084"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./opentelemetry-javaagent.jar:/agent.jar
+    environment:
+      # Trazabilidad
+      JAVA_TOOL_OPTIONS: "-javaagent:/agent.jar"
+      OTEL_SERVICE_NAME: "orquestador"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://otlp-gateway-prod-sa-east-1.grafana.net/otlp"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+      OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic MTQ2MTU1MzpnbGNfZXlKdklqb2lNVFl4TURVMU15SXNJbTRpT2lKMGNHUnBJaXdpYXlJNklsVTJiR0pWWVdNNWNUWXdNWEUzU2prNGNUVlBhM2xvTlNJc0ltMGlPbnNpY2lJNkluQnliMlF0YzJFdFpXRnpkQzB4SW4xOQ=="
+
+      # App Config
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/orquestador_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 1234
+      SPRING_PROFILES_ACTIVE: prod
+      AGREGADOR_URL: http://agregador:8080
+      DINAMICA_URL: http://fuentedinamica:8083
+      ESTATICA_URL: http://fuenteestatica:8081
+      MULTIMEDIA_URL: http://multimediaproxy:8087
+      FRONT_URL: http://renderizador:8085
+      ADMIN_USERNAME: adminMetaMapa
+      ADMIN_PASSWORD: 1234MetaMapa
+    depends_on:
+      - agregador
+      - fuentedinamica
+      - fuenteestatica
+      - multimediaproxy
+
+  fuenteproxy:
+    image: ghcr.io/tuuser/fuenteproxy:latest
+    restart: on-failure
+    ports:
+      - "8082:8082"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./opentelemetry-javaagent.jar:/agent.jar
+    environment:
+      # Trazabilidad
+      JAVA_TOOL_OPTIONS: "-javaagent:/agent.jar"
+      OTEL_SERVICE_NAME: "fuenteproxy"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://otlp-gateway-prod-sa-east-1.grafana.net/otlp"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+      OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic MTQ2MTU1MzpnbGNfZXlKdklqb2lNVFl4TURVMU15SXNJbTRpT2lKMGNHUnBJaXdpYXlJNklsVTJiR0pWWVdNNWNUWXdNWEUzU2prNGNUVlBhM2xvTlNJc0ltMGlPbnNpY2lJNkluQnliMlF0YzJFdFpXRnpkQzB4SW4xOQ=="
+
+      # App Config
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/proxy-bd?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 1234
+      SPRING_PROFILES_ACTIVE: prod
+
+  fuentedinamica:
+    image: ghcr.io/tuuser/fuentedinamica:latest
+    restart: unless-stopped
+    ports:
+      - "8083:8083"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./opentelemetry-javaagent.jar:/agent.jar
+    environment:
+      # Trazabilidad
+      JAVA_TOOL_OPTIONS: "-javaagent:/agent.jar"
+      OTEL_SERVICE_NAME: "fuentedinamica"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://otlp-gateway-prod-sa-east-1.grafana.net/otlp"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+      OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic MTQ2MTU1MzpnbGNfZXlKdklqb2lNVFl4TURVMU15SXNJbTRpT2lKMGNHUnBJaXdpYXlJNklsVTJiR0pWWVdNNWNUWXdNWEUzU2prNGNUVlBhM2xvTlNJc0ltMGlPbnNpY2lJNkluQnliMlF0YzJFdFpXRnpkQzB4SW4xOQ=="
+
+      # App Config
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/fuenteDinamica_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 1234
+      SPRING_PROFILES_ACTIVE: prod
+
+  fuenteestatica:
+    image: ghcr.io/tuuser/fuenteestatica:latest
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Volumen del CSV original
+      - /home/ramabalbo/UTN/DDSI/2025-tpa-mi-no-grupo-06/FuenteEstatica/src/main/resources/CSV:/home/ramabalbo/UTN/DDSI/2025-tpa-mi-no-grupo-06/uploaded-sources/CSV
+      # Volumen del Agente
+      - ./opentelemetry-javaagent.jar:/agent.jar
+    environment:
+      # Trazabilidad
+      JAVA_TOOL_OPTIONS: "-javaagent:/agent.jar"
+      OTEL_SERVICE_NAME: "fuenteestatica"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://otlp-gateway-prod-sa-east-1.grafana.net/otlp"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+      OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic MTQ2MTU1MzpnbGNfZXlKdklqb2lNVFl4TURVMU15SXNJbTRpT2lKMGNHUnBJaXdpYXlJNklsVTJiR0pWWVdNNWNUWXdNWEUzU2prNGNUVlBhM2xvTlNJc0ltMGlPbnNpY2lJNkluQnliMlF0YzJFdFpXRnpkQzB4SW4xOQ=="
+
+      # App Config
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/fuenteEstatica_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 1234
+      SPRING_PROFILES_ACTIVE: prod
+
+  multimediaproxy:
+    image: ghcr.io/tuuser/multimediaproxy:latest
+    restart: unless-stopped
+    ports:
+      - "8087:8087"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./opentelemetry-javaagent.jar:/agent.jar
+    environment:
+      # Trazabilidad
+      JAVA_TOOL_OPTIONS: "-javaagent:/agent.jar"
+      OTEL_SERVICE_NAME: "multimediaproxy"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://otlp-gateway-prod-sa-east-1.grafana.net/otlp"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+      OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic MTQ2MTU1MzpnbGNfZXlKdklqb2lNVFl4TURVMU15SXNJbTRpT2lKMGNHUnBJaXdpYXlJNklsVTJiR0pWWVdNNWNUWXdNWEUzU2prNGNUVlBhM2xvTlNJc0ltMGlPbnNpY2lJNkluQnliMlF0YzJFdFpXRnpkQzB4SW4xOQ=="
+
+      # App Config
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/multimediaProxy_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 1234
+      SPRING_PROFILES_ACTIVE: prod
+      MINIO_URL: http://minio:9000
+      MINIO_ACCESS_KEY: admin
+      MINIO_SECRET_KEY: 12345678
+      MINIO_BUCKET_NAME: prueba
+    depends_on:
+      - minio
+      - createbuckets
+
+  estadistica:
+    image: ghcr.io/tuuser/estadistica:latest
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./opentelemetry-javaagent.jar:/agent.jar
+    environment:
+      # Trazabilidad
+      JAVA_TOOL_OPTIONS: "-javaagent:/agent.jar"
+      OTEL_SERVICE_NAME: "estadistica"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://otlp-gateway-prod-sa-east-1.grafana.net/otlp"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+      OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic MTQ2MTU1MzpnbGNfZXlKdklqb2lNVFl4TURVMU15SXNJbTRpT2lKMGNHUnBJaXdpYXlJNklsVTJiR0pWWVdNNWNUWXdNWEUzU2prNGNUVlBhM2xvTlNJc0ltMGlPbnNpY2lJNkluQnliMlF0YzJFdFpXRnpkQzB4SW4xOQ=="
+
+      # App Config
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/estadistica_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 1234
+      SPRING_PROFILES_ACTIVE: prod
+
+  renderizador:
+    image: ghcr.io/tuuser/renderizador:latest
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    volumes:
+      - ./opentelemetry-javaagent.jar:/agent.jar
+    environment:
+      # Trazabilidad
+      JAVA_TOOL_OPTIONS: "-javaagent:/agent.jar"
+      OTEL_SERVICE_NAME: "renderizador"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://otlp-gateway-prod-sa-east-1.grafana.net/otlp"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+      OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic MTQ2MTU1MzpnbGNfZXlKdklqb2lNVFl4TURVMU15SXNJbTRpT2lKMGNHUnBJaXdpYXlJNklsVTJiR0pWWVdNNWNUWXdNWEUzU2prNGNUVlBhM2xvTlNJc0ltMGlPbnNpY2lJNkluQnliMlF0YzJFdFpXRnpkQzB4SW4xOQ=="
+
+      # App Config
+      SPRING_PROFILES_ACTIVE: prod
+      BACKEND_URL: http://orquestador:8084
+    depends_on:
+      - orquestador
+
+volumes:
+  minio_data:

@@ -1,0 +1,13 @@
+Comandos para compilar, y crear las imágenes de docker
+
+# Acceder al directorio del proyecto  2025-tpa-mi-no-grupo-06
+./mvnw -f FuenteProxy/pom.xml      -Dmaven.test.skip=true jib:dockerBuild
+./mvnw -f FuenteDinamica/pom.xml   -Dmaven.test.skip=true jib:dockerBuild
+./mvnw -f FuenteEstatica/pom.xml   -Dmaven.test.skip=true jib:dockerBuild
+./mvnw -f MultimediaProxy/pom.xml  -Dmaven.test.skip=true jib:dockerBuild
+./mvnw -f Estadistica/pom.xml      -Dmaven.test.skip=true jib:dockerBuild
+./mvnw -f Orquestador/pom.xml      -Dmaven.test.skip=true jib:dockerBuild
+./mvnw -f Agregador/pom.xml        -Dmaven.test.skip=true jib:dockerBuild
+
+# Acceder al directorio del proyecto 2025-TP-06-RENDERIZADOR
+mvn -f pom.xml -Dmaven.test.skip=true jib:dockerBuild

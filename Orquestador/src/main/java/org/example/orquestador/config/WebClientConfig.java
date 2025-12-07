@@ -3,21 +3,26 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.boot.web.reactive.function.client.WebClientCustomizer;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.reactive.function.client.ExchangeStrategies;
 
 @Configuration
 public class WebClientConfig {
 
     @Bean
-    public WebClient.Builder webClientBuilder() {
-        final int sizeInBytes = 16 * 1024 * 1024;
+    public WebClientCustomizer webClientCustomizer() {
+        return builder -> {
+            final int sizeInBytes = 16 * 1024 * 1024; // 16MB
 
-        final ExchangeStrategies strategies = ExchangeStrategies.builder()
-                .codecs(codecs -> codecs
-                        .defaultCodecs()
-                        .maxInMemorySize(sizeInBytes))
-                .build();
+            final ExchangeStrategies strategies = ExchangeStrategies.builder()
+                    .codecs(codecs -> codecs
+                            .defaultCodecs()
+                            .maxInMemorySize(sizeInBytes))
+                    .build();
 
-        return WebClient.builder()
-                .exchangeStrategies(strategies);
+            builder.exchangeStrategies(strategies);
+        };
     }
 }
