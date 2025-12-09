@@ -13,18 +13,6 @@ services:
     volumes:
       - minio_data:/data
 
-  createbuckets:
-    image: minio/mc
-    depends_on:
-      - minio
-    entrypoint: >
-      /bin/sh -c "
-      /usr/bin/mc alias set local http://127.0.0.1:9000 admin 12345678;
-      /usr/bin/mc mb local/prueba;
-      /usr/bin/mc anonymous set public local/prueba;
-      exit 0;
-      "
-
   # --- SERVICIOS CON TRAZABILIDAD (Grafana Cloud) ---
 
   agregador:
@@ -96,7 +84,7 @@ services:
 
   fuenteproxy:
     image: ghcr.io/tuuser/fuenteproxy:latest
-    restart: on-failure
+    restart: unless-stopped
     ports:
       - "8082:8082"
     extra_hosts:
@@ -188,13 +176,12 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: 1234
       SPRING_PROFILES_ACTIVE: prod
-      MINIO_URL: http://minio:9000
+      MINIO_URL: http://metamapa.ddns.net:9000
       MINIO_ACCESS_KEY: admin
       MINIO_SECRET_KEY: 12345678
       MINIO_BUCKET_NAME: prueba
     depends_on:
       - minio
-      - createbuckets
 
   estadistica:
     image: ghcr.io/tuuser/estadistica:latest
